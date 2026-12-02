@@ -25,7 +25,7 @@ const fixtures = {
     lot('a-other','AAPL','10','10','150','Otro broker')
   ],hist:[],income:[],apyPositions:[],alerts:[],cedearExpenses:[],cedearSales:[],
   cedearValuations:[{id:'immutable-synthetic',date:'2026-08-04',sym:'AAPL',marketPriceARSDecimal:'24000'}],
-  snaps:[],aSnaps:{},selAsset:null,cedearCurrentCclDecimal:'1200',cedearCurrentCclUpdatedAt:quoteTime
+  snaps:[],aSnaps:{},selAsset:null,cedearCurrentMepDecimal:'1200',cedearCurrentMepUpdatedAt:quoteTime
 };
 
 (async () => {
@@ -84,7 +84,7 @@ const fixtures = {
     await page.keyboard.press('Escape');
 
     await page.evaluate(()=>{
-      ST.cedearCurrentCclDecimal='1500';renderAll();
+      ST.cedearCurrentMepDecimal='1500';renderAll();
     });
     assert((await allaria.innerText()).includes('16,00'),'Active view must re-render with current CCL');
     await page.evaluate(()=>{ST.otros.find(lot=>lot.id==='a1').totalCostDecimal=null;renderDCA();});

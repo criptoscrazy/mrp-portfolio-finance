@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Legacy inline handlers remain allowed; external script origins and static bytes are restricted. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://dddojedzyrcjqasyomso.supabase.co wss://dddojedzyrcjqasyomso.supabase.co https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://api.coingecko.com https://min-api.cryptocompare.com https://data-api.binance.vision https://api.allorigins.win https://r.jina.ai https://dolarapi.com https://dolarazo.com.ar; frame-src https://www.tradingview.com https://s.tradingview.com https://*.tradingview-widget.com; worker-src 'self'">
-<meta name="mrp-release" content="2026-11-23.2">
+<meta name="mrp-release" content="2026-12-02.1">
 <title>MRP Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -598,6 +598,11 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
 .liquidity-modal{max-width:640px;border-radius:8px}.liquidity-modal h3{font-size:16px;margin-bottom:18px}
 .liquidity-modal .modal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .liquidity-modal .modal-field label,.liquidity-funding label{font-size:10px;letter-spacing:0}
+.ced-correction-note{grid-column:1/-1}
+#cedCorrectionCredit .ced-correction-confirm{display:flex;align-items:flex-start;gap:8px;margin-top:8px;text-transform:none;font-size:12px}
+#cedCorrectionConfirmed{flex:none;width:16px;height:16px;accent-color:var(--cv)}
+#cedLotSalesSection{margin-top:16px}
+#cedLotSalesSection h3{margin-bottom:8px;font-size:13px}
 .liquidity-funding{min-width:220px;flex:1;grid-column:1/-1}.liquidity-funding input{margin-top:4px}
 [hidden]{display:none!important}
 @media(max-width:600px){.liquidity-totals{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.liquidity-total strong{font-size:18px}.liquidity-modal .modal-grid{grid-template-columns:1fr}.liquidity-funding{min-width:0;width:100%}}
@@ -1134,7 +1139,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
     <div>
       <div class="logo-name">MRP Portfolio</div>
       <div class="logo-sub" id="logoSub">Investment Tracker</div>
-      <div class="logo-version" title="Versión de la aplicación">v2026-11-23.2</div>
+      <div class="logo-version" title="Versión de la aplicación">v2026-12-02.1</div>
     </div>
   </div>
   <div class="topbar-right">
@@ -1619,14 +1624,14 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
   <!-- CEDEARs -->
   <div id="otrosSection-cedeares" style="display:none">
     <div style="padding:10px 14px;background:rgba(8,145,178,.08);border:1px solid rgba(8,145,178,.2);border-radius:10px;margin-bottom:12px;font-size:11px;color:var(--ct2)">
-      <i class="ti ti-info-circle"></i> <strong>CEDEARs:</strong> Para compras en USD MEP, la cartera se analiza en dólares: valor actual USD = cotización BYMA en ARS ÷ CCL actual. El CCL histórico no es necesario para la rentabilidad actual.
+      <i class="ti ti-info-circle"></i> <strong>CEDEARs:</strong> Valoración estimada en USD MEP: precio de BYMA en ARS ÷ dólar MEP actual. Para lotes comprados en USD MEP, la rentabilidad se compara con el coste real en dólares.
     </div>
     <div class="form-row" style="margin-bottom:12px">
-      <div class="f"><label>CCL actual (ARS por USD)</label><input id="cedCurrentCCL" class="inp-h" inputmode="decimal" placeholder="0,00"></div>
-      <div class="f"><label>Fuente del CCL</label><input id="cedCurrentCCLSource" class="inp-h" placeholder="Broker / fuente verificada"></div>
-      <div><span class="lph">.</span><button class="btn-snap" onclick="refreshCedearCurrentCCL({manual:true})"><i class="ti ti-refresh"></i> Actualizar CCL</button></div>
-      <div><span class="lph">.</span><button class="btn-snap" onclick="saveCedearCurrentCCL()"><i class="ti ti-check"></i> Usar manual</button></div>
-      <div style="align-self:end;font-size:9px;color:var(--tx3);padding-bottom:8px" id="cedCurrentCCLStatus">Sin CCL actual: métricas USD pendientes</div>
+      <div class="f"><label>MEP actual (ARS por USD)</label><input id="cedCurrentMEP" class="inp-h" inputmode="decimal" placeholder="0,00"></div>
+      <div class="f"><label>Fuente del MEP</label><input id="cedCurrentMEPSource" class="inp-h" placeholder="Broker / fuente verificada"></div>
+      <div><span class="lph">.</span><button class="btn-snap" onclick="refreshCedearCurrentMEP({manual:true})"><i class="ti ti-refresh"></i> Actualizar MEP</button></div>
+      <div><span class="lph">.</span><button class="btn-snap" onclick="saveCedearCurrentMEP()"><i class="ti ti-check"></i> Usar manual</button></div>
+      <div style="align-self:end;font-size:9px;color:var(--tx3);padding-bottom:8px" id="cedCurrentMEPStatus">Sin MEP actual: métricas USD pendientes</div>
     </div>
     <div class="form-row">
       <div class="f ac-wrap">
@@ -1678,9 +1683,13 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
         <tbody id="cedTb"></tbody>
       </table></div>
     </div>
+    <details id="cedClosedPositions" class="portfolio-disclosure" hidden>
+      <summary>Posiciones CEDEAR cerradas</summary>
+      <div id="cedClosedLots"></div>
+    </details>
     <div class="card" style="padding:0;overflow:hidden;margin-top:12px">
-      <div style="padding:12px 14px"><div class="card-head"><i class="ti ti-timeline" style="color:var(--cv3)"></i> Timeline histórica CEDEAR <span class="pill pill-t" style="margin-left:6px">Histórico · inmutable</span></div><div class="card-sub">Registro de compras y snapshots guardados en su fecha. No representa la valoración actual: la tabla superior utiliza la cotización y el CCL vigentes.</div></div>
-      <div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>Evento</th><th>Símbolo</th><th>Cantidad acumulada</th><th>Costos acumulados</th><th>Precio histórico ARS</th><th>CCL histórico</th><th>Valor histórico ARS</th><th>Valor histórico USD</th><th>Fuente / estado</th></tr></thead><tbody id="cedTimelineTb"></tbody></table></div>
+      <div style="padding:12px 14px"><div class="card-head"><i class="ti ti-timeline" style="color:var(--cv3)"></i> Timeline histórica CEDEAR <span class="pill pill-t" style="margin-left:6px">Histórico · inmutable</span></div><div class="card-sub">Compras, ventas y valoraciones guardadas. El precio histórico es de mercado. El precio de ejecución y el saldo afectado están en Historial.</div><button type="button" class="indicator-link" onclick="showCedearSalesHistory()">Ver ventas CEDEAR en Historial</button></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>Evento</th><th>Símbolo</th><th>Cantidad acumulada</th><th>Costos acumulados</th><th>Precio histórico ARS</th><th>Referencia histórica</th><th>Valor histórico ARS</th><th>Valor histórico USD</th><th>Fuente / estado</th></tr></thead><tbody id="cedTimelineTb"></tbody></table></div>
     </div>
   </div>
 
@@ -1757,7 +1766,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
 <div class="section" id="tab-dca">
   <div class="sect-t"><i class="ti ti-calculator"></i> <span id="dcaTitle">Coste medio por posición</span>
     <span class="tip-wrap" style="position:relative;margin-left:4px" onmouseenter="showTip('tipDCA',this)" onmouseleave="hideTip('tipDCA')"><i class="tip-icon">i</i>
-      <div class="tip-box" id="tipDCA"><div class="tip-box-title" id="dcaTipTitle">Coste medio por posición</div><span id="dcaTipText">Coste registrado de las unidades abiertas ÷ cantidad abierta. Cada custodio mantiene su propia posición. En CEDEARs se reutiliza el coste histórico USD; el precio actual comparable es cotización ARS ÷ CCL vigente. No sustituye al precio original de compra, que se conserva en posición e Historial. Los datos imprescindibles ausentes se muestran como N/D.</span></div>
+      <div class="tip-box" id="tipDCA"><div class="tip-box-title" id="dcaTipTitle">Coste medio por posición</div><span id="dcaTipText">Coste registrado de las unidades abiertas ÷ cantidad abierta. Cada custodio mantiene su propia posición. En CEDEARs se reutiliza el coste histórico USD; el precio actual comparable es cotización ARS ÷ MEP vigente. No sustituye al precio original de compra, que se conserva en posición e Historial. Los datos imprescindibles ausentes se muestran como N/D.</span></div>
     </span>
   </div>
   <div class="card card-mb" style="padding:0;overflow:hidden">
@@ -1969,7 +1978,8 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
 
 <!-- ═══ HISTORIAL ═══ -->
 <div class="section" id="tab-hist">
-  <div style="margin-bottom:12px"><label for="historyScope">Movimientos</label><select id="historyScope" onchange="renderHist()"><option value="all">Todos</option><option value="positions">Activos</option><option value="liquidity">Liquidez</option></select></div>
+  <div style="margin-bottom:12px"><label for="historyScope">Movimientos</label><select id="historyScope" onchange="renderHist()"><option value="all">Todos</option><option value="positions">Activos</option><option value="cedear-sales">Ventas CEDEAR</option><option value="liquidity">Liquidez</option></select></div>
+  <p id="historyCedearNotice" class="muted" role="status" hidden></p>
   <div style="padding:11px 14px;background:rgba(8,145,178,.08);border:1px solid rgba(8,145,178,.2);border-radius:8px;margin-bottom:12px;font-size:11px;color:var(--ct2)">
     <i class="ti ti-lock"></i> El Historial se genera automáticamente al usar <strong>Comprar</strong> o <strong>Vender</strong> en cada posición.
   </div>
@@ -2629,7 +2639,11 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
     <div class="modal-head" id="cedLotsTitle"><i class="ti ti-layers" style="color:var(--ct2)"></i> Compras / lotes</div>
     <div class="modal-sub" id="cedLotsSub">Cada compra conserva su moneda, gastos y trazabilidad.</div>
     <div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>Original</th><th>Disponible</th><th>Ratio</th><th>Moneda</th><th>P. unitario</th><th>Bruto</th><th>Gastos</th><th>Total</th><th>P. efectivo</th><th>Ticket</th><th>Acc.</th></tr></thead><tbody id="cedLotsTb"></tbody></table></div>
-    <div class="modal-actions"><button class="btn-save" onclick="closeCEDLots()">Cerrar</button></div>
+    <section id="cedLotSalesSection" aria-labelledby="cedLotSalesTitle" hidden>
+      <h3 id="cedLotSalesTitle">Ventas registradas</h3>
+      <div class="tbl-wrap"><table><thead><tr><th>Fecha de venta</th><th>Cantidad</th><th>Precio unitario vigente</th><th>Neto vigente</th><th>Liquidez</th><th>Acción</th></tr></thead><tbody id="cedLotSalesTb"></tbody></table></div>
+    </section>
+    <div class="modal-actions"><button type="button" class="btn-cancel" data-text="cedLotSales" onclick="showCedearSalesHistory()">Ver ventas en Historial</button><button type="button" class="btn-save" data-text="cedLotClose" onclick="closeCEDLots()">Cerrar</button></div>
   </div>
 </div>
 
@@ -3053,7 +3067,7 @@ const PALETTE = ['#7c3aed','#0891b2','#10b981','#f59e0b','#f43f5e','#ec4899','#8
 // STATE
 // ═══════════════════════════════════════════
 const SCHEMA_VERSION = 'position-v3';
-const APP_RELEASE = '2026-11-23.2';
+const APP_RELEASE = '2026-12-02.1';
 const PUBLIC_APP_URL = 'https://criptoscrazy.github.io/mrp-portfolio-finance/';
 const SKEY = 'mrp_portfolio_v3';
 const LEGACY_SKEY = 'mrp_portfolio_v2';
@@ -3156,14 +3170,14 @@ const STRING_STATE_KEYS = new Set([
   ,'purchaseCurrency','quantityDecimal','ratioDecimal','unitPriceDecimal','grossAmountDecimal',
   'totalCostDecimal','cclAtPurchaseDecimal','mepAtPurchaseDecimal','historicalArsEquivalentDecimal',
   'ticketNumber','informationSource','amountDecimal','lotId','concept','schemaVersion',
-  'cedearCurrentCclDecimal','cedearCurrentCclSource','cedearCurrentCclUpdatedAt','cedearCurrentCclSourceTimestamp','cedearCurrentCclRetrievedAt','cedearCurrentCclMethod','cedearCurrentCclMode','cedearPriceArsDecimal','cclDecimal',
+  'cedearCurrentMepDecimal','cedearCurrentMepSource','cedearCurrentMepUpdatedAt','cedearCurrentMepSourceTimestamp','cedearCurrentMepRetrievedAt','cedearCurrentMepMethod','cedearCurrentMepMode','cedearPriceArsDecimal','cclDecimal','mepDecimal','cedearConversion',
   'positionId','assetType','custodian','operationId','operationStatus','migrationStatus','legacyReason',
   'saleGroupId','currency','costCurrency','quantityBeforeDecimal','quantityAfterDecimal','costRemovedDecimal',
   'market','listingCurrency','isin','priceSymbol','instrumentId','instrumentSource','feeStatus','costFeeStatus',
   'operationSource','reconciliationStatus','brokerTradeId','brokerOrderId','executionTimestamp','externalSource',
   'liquidityId','fromLiquidityId','toLiquidityId','balanceDecimal','availability','product','assetKind',
   'rateUSDDecimal','valuedAt','balanceBeforeDecimal','balanceAfterDecimal','destinationAmountDecimal',
-  'liquidityAmountDecimal','liquidityCurrency','feeDecimal','fromCurrency','toCurrency','basisUSDDecimal','liquidityStartedAt','sourcePositionId'
+  'liquidityAmountDecimal','liquidityCurrency','liquidityDate','feeDecimal','fromCurrency','toCurrency','basisUSDDecimal','liquidityStartedAt','sourcePositionId','sourceOperationId'
 ]);
 
 function isPlainRecord(value) {
@@ -3209,7 +3223,7 @@ function validPortfolioSemantics(state) {
     if(Number.isFinite(expected)&&Math.abs(Number(asset.openCost)-expected)>Math.max(1e-6,Math.abs(expected)*1e-8))return false;
   }
   for(const records of Object.values(state.aSnaps||{}))for(const record of records)if(record.date&&!validCalendarDate(record.date))return false;
-  return true;
+  return validCedearSaleEvents(state);
 }
 
 function isValidStateRecord(record) {
@@ -4225,8 +4239,8 @@ async function updatePrices({ automatic = false } = {}) {
   $('refIco').classList.add('spin');
   $('btnTxt').textContent = t('btnUpdating');
   let updated = 0, failed = 0;
-  // Empieza CCL junto con el resto de fuentes para acotar el desfase temporal.
-  const cclRefreshPromise = refreshCedearCurrentCCL();
+  // Consultar MEP y cotizaciones en paralelo reduce el desfase entre fuentes.
+  const mepRefreshPromise = refreshCedearCurrentMEP();
 
   // ── CRYPTO: Binance Spot USDT (primary) → CoinGecko → CryptoCompare ──
   const cryptoUpdated = new Set();
@@ -4445,9 +4459,9 @@ async function updatePrices({ automatic = false } = {}) {
   updated += stockResults.reduce((total, result) => total + (result.ok ? result.count : 0), 0);
   failed += stockResults.reduce((total, result) => total + (result.ok ? 0 : result.count), 0);
 
-  // CCL actual para valorar CEDEARs en USD. Si las fuentes no responden,
+  // MEP actual para valorar CEDEARs en USD. Si las fuentes no responden,
   // se conserva el último valor válido o el respaldo manual, nunca cero.
-  await cclRefreshPromise;
+  await mepRefreshPromise;
 
   const now = new Date();
   $('updTime').textContent = (t('updPrefix') || 'Consultado ') + now.toLocaleTimeString(LANG === 'en' ? 'en-US' : 'es-ES', { timeZone:'Europe/Madrid', hour:'2-digit', minute:'2-digit' }) + ' Madrid';
@@ -4468,21 +4482,14 @@ async function updatePrices({ automatic = false } = {}) {
       if (!ST.snaps) ST.snaps = [];
       const todaySnap = ST.snaps.find(s => s.date === today());
       if (!todaySnap) {
-        ST.snaps.push({ date: today(), value: +snapTotal.toFixed(2) });
+        const cedearConversion=snapshotSummary.items.some(item=>item.assetClass==='CEDEARs')?'MEP':undefined;
+        ST.snaps.push({ date: today(), value: +snapTotal.toFixed(2),...(cedearConversion?{cedearConversion}:{}) });
         ST.snaps.sort((a, b) => a.date.localeCompare(b.date));
-      } else {
+      } else if(todaySnap.cedearConversion==='MEP'||!snapshotSummary.items.some(item=>item.assetClass==='CEDEARs')) {
         todaySnap.value = +snapTotal.toFixed(2);
       }
     }
-    const currentCCL=dec(ST.cedearCurrentCclDecimal);
-    if(decPositive(currentCCL)){
-      if(!ST.cedearValuations)ST.cedearValuations=[];
-      consolidateCedears().forEach(group=>{if(group.currentPriceARS){
-        const existing=ST.cedearValuations.find(item=>item.date===today()&&item.sym===group.sym);
-        const valuation={id:existing?.id||uid(),date:today(),sym:group.sym,cedearPriceArsDecimal:group.currentPriceARS,cclDecimal:currentCCL,source:`${group.priceSource||'BYMA'} · CCL: ${ST.cedearCurrentCclSource||'referencia manual'}`};
-        if(existing)Object.assign(existing,valuation);else ST.cedearValuations.push(valuation);
-      }});
-    }
+    recordCedearMEPValuations();
     });}catch(error){showToast(error.message,'err',6000);return;}
   }
   else if(!save(true,{scheduleSync:false,markChanged:false}))return;
@@ -4701,7 +4708,10 @@ function openPositionOperation(scope, positionId, type) {
     $('positionOperationPriceLabel').textContent='Precio unitario de venta';
   }
   $('positionOperationTitle').innerHTML = `<i class="ti ${type==='COMPRA'?'ti-shopping-cart-plus':'ti-cash'}" style="color:${type==='COMPRA'?'var(--cg2)':'var(--ca2)'}"></i> ${type==='COMPRA'?'Comprar':'Vender'} ${escapeHTML(asset.sym)}`;
-  $('positionOperationSub').textContent = type === 'VENTA' ? `Disponible: ${Number(asset.qty ?? asset.nominal).toLocaleString('es-AR',{maximumFractionDigits:8})}` : 'La posición y el Historial se actualizarán juntos.';
+  const quantity=Number(scope==='cedeaar'?asset.quantity:asset.qty??asset.nominal);
+  $('positionOperationSub').textContent = type === 'VENTA'
+    ? `Disponible: ${Number.isFinite(quantity)?quantity.toLocaleString('es-AR',{maximumFractionDigits:8}):'N/D'}`
+    : 'La posición y el Historial se actualizarán juntos.';
   $('positionOperationOverlay').classList.add('open');
   const cashSelect=document.getElementById('positionOperationLiquidity');if(cashSelect){cashSelect.value='';delete cashSelect.dataset.explicit;}
   const cashAmount=document.getElementById('positionOperationLiquidityAmount');if(cashAmount){cashAmount.value='';delete cashAmount.dataset.manual;}
@@ -4754,6 +4764,216 @@ function applyCedearSale(positionId, operation) {
   const realizedPnl=comparable?Number(decSub(proceeds,costRemoved)):null;
   const feeStatus=normalizedFeeStatus(operation.feeStatus,Number(commission));
   ST.hist.unshift({id:uid(),operationId:saleGroupId,operationStatus:'confirmed',positionId,assetType:'cedeaar',date:operation.date,type:'VENTA',sym:group.sym,qty:Number(requested),price:Number(price),comm:Number(commission),commission:Number(commission),feeStatus,grossAmount:Number(decMul(requested,price)),netProceeds:feeStatus==='not_recorded'?null:Number(proceeds),currency:operation.currency,custodian:group.broker||'sin-especificar',notes:operation.notes||'',realizedPnl});
+}
+
+const CEDEAR_SALE_CORRECTION='RECTIFICACION_VENTA';
+const CEDEAR_SALE_SETTLEMENT='LIQUIDACION_VENTA';
+
+function isCedearSaleEvent(entry) {
+  return entry.type===CEDEAR_SALE_CORRECTION||entry.type===CEDEAR_SALE_SETTLEMENT;
+}
+
+function projectCedearSale(sale, correction, settlement) {
+  if(!correction&&!settlement)return sale;
+  const current={...sale};
+  if(correction)for(const key of ['price','executionPrice','currency','comm','commission','feeStatus','grossAmount','netProceeds','realizedPnl']){
+    current[key]=correction[key];
+  }
+  if(settlement)for(const key of ['liquidityId','liquidityAmountDecimal','liquidityCurrency','liquidityDate']){
+    current[key]=settlement[key];
+  }
+  return current;
+}
+
+function effectiveCedearSale(sale,state=ST) {
+  if(sale.assetType!=='cedeaar'||!sale.operationId)return sale;
+  const events=(state.hist||[]).filter(entry=>entry.sourceOperationId===sale.operationId);
+  return projectCedearSale(sale,events.find(entry=>entry.type===CEDEAR_SALE_CORRECTION),
+    events.find(entry=>entry.type===CEDEAR_SALE_SETTLEMENT));
+}
+
+function validCedearSaleEvents(state) {
+  const history=state.hist||[];
+  if(!history.some(isCedearSaleEvent))return true;
+  const sales=new Map(),eventIds=new Set(),saleIds=new Set();
+  for(const entry of history){
+    if(entry.assetType==='cedeaar'&&entry.type==='VENTA'&&entry.operationId){
+      if(sales.has(entry.operationId))saleIds.add(entry.operationId);
+      sales.set(entry.operationId,entry);
+    }
+  }
+  const effective=new Map();
+  for(let i=history.length-1;i>=0;i--){
+    const entry=history[i];
+    if(!isCedearSaleEvent(entry))continue;
+    const source=sales.get(entry.sourceOperationId), sale=effective.get(entry.sourceOperationId)||source;
+    if(!source||source.legacy||source.operationStatus!=='confirmed'||saleIds.has(source.operationId)||sale.liquidityId||
+        entry.assetType!=='cedeaar'||entry.operationStatus!=='confirmed'||!entry.id||entry.operationId!==entry.id||
+        eventIds.has(entry.id)||sales.has(entry.id)||entry.positionId!==source.positionId||entry.sym!==source.sym||
+        entry.custodian!==source.custodian||!validLiquidityDate(entry.date)||!validLiquidityDate(source.date)||
+        entry.date<source.date||entry.qty!=null) return false;
+    eventIds.add(entry.id);
+    if(entry.type===CEDEAR_SALE_CORRECTION){
+      const fee=knownOperationCommission(entry),gross=decMul(source.qty,entry.price);
+      if(entry.liquidityId||!CEDEAR_CURRENCIES.includes(entry.currency)||!decPositive(entry.price)||
+        !sameRecordedAmount(entry.executionPrice,entry.price)||!sameRecordedAmount(entry.grossAmount,gross)||
+        (fee===null?entry.feeStatus!=='not_recorded'||entry.netProceeds!==null
+          :fee<0||decCmp(entry.netProceeds,'0')<0||!sameRecordedAmount(entry.netProceeds,decSub(gross,fee)))) return false;
+      effective.set(source.operationId,projectCedearSale(sale,entry,null));
+    }else{
+      if(!entry.liquidityId||entry.currency!==sale.currency||!sameRecordedAmount(entry.liquidityAmountDecimal,sale.netProceeds)||
+        entry.liquidityDate<source.date) return false;
+      effective.set(source.operationId,projectCedearSale(sale,null,entry));
+    }
+  }
+  return true;
+}
+
+function findCedearSaleForCorrection(operationId) {
+  if (!operationId) return null;
+  const matches = ST.hist.filter(entry=>entry.operationId===operationId);
+  if (matches.length!==1) return null;
+  const sale = matches[0];
+  if (sale.assetType!=='cedeaar'||sale.type!=='VENTA'||sale.operationStatus!=='confirmed'||sale.legacy||sale.liquidityId||
+      !sale.positionId||!validLiquidityDate(sale.date)||!CEDEAR_CURRENCIES.includes(sale.currency)||!decPositive(sale.qty)) return null;
+  const allocations = (ST.cedearSales||[]).filter(entry=>entry.saleGroupId===operationId);
+  if (!allocations.length || !allocations.every(entry=>entry.positionId===sale.positionId&&entry.sym===sale.sym&&
+      entry.date===sale.date&&entry.currency===sale.currency&&decPositive(entry.quantityDecimal)&&
+      ST.otros.some(lot=>lot.type==='cedeaar'&&lot.id===entry.lotId&&lot.positionId===sale.positionId))) return null;
+  if (decCmp(decSum(allocations.map(entry=>entry.quantityDecimal)),sale.qty)!==0) return null;
+  const current=effectiveCedearSale(sale);
+  return current.liquidityId?null:{sale,current};
+}
+
+function cedearSettlementAccounts(sale, currency) {
+  const cashCurrency=currency==='ARS'?'ARS':'USD';
+  const custodian=normalizedPositionPart(sale.custodian);
+  return liquidityAccounts().filter(account=>liquidityIsAvailable(account)&&account.currency===cashCurrency&&
+    custodian&&normalizedPositionPart(account.custodian)===custodian);
+}
+
+function correctCedearSale(operationId, {price:rawPrice, commission:rawFee, currency, funding}) {
+  const record=findCedearSaleForCorrection(operationId);
+  if(!record)throw new Error('La venta ya afecta Liquidez o no coincide con los lotes. Revisá el Historial antes de continuar.');
+  const {sale,current}=record;
+  const feeSpecified=rawFee.trim()!=='';
+  const price=dec(rawPrice), fee=feeSpecified?dec(rawFee):null;
+  const gross=decMul(sale.qty,price);
+  const net=fee===null?null:decSub(gross,fee);
+  if(!decPositive(price)||!decPositive(gross)||!Number.isFinite(Number(gross))||!CEDEAR_CURRENCIES.includes(currency)||
+      (feeSpecified&&(fee===null||decCmp(fee,'0')<0||decCmp(net,'0')<0))) {
+    throw new Error('Ingresá un precio positivo, una moneda y una comisión válida o dejala sin registrar.');
+  }
+  const feeStatus=fee===null?'not_recorded':fee==='0'?'confirmed_zero':'recorded';
+  const previousPrice=current.executionPrice??current.price;
+  const changed=decCmp(previousPrice,price)!==0||current.currency!==currency||
+    knownOperationCommission(current)!==(fee===null?null:Number(fee));
+  if(!funding.liquidityId&&!changed)return false;
+  if(funding.liquidityId) {
+    if(!funding.confirmed)throw new Error('Confirmá que el importe aún no está registrado en el saldo de la app.');
+    const account=cedearSettlementAccounts(sale,currency).find(item=>item.liquidityId===funding.liquidityId);
+    if(!account)throw new Error('Elegí un saldo del mismo custodio y en la moneda de liquidación.');
+    if(net===null)throw new Error('Registrá primero la comisión definitiva (0 si fue cero).');
+    if(!validLiquidityDate(funding.date)||funding.date<sale.date||funding.date<account.date)
+      throw new Error('La fecha de acreditación debe estar entre la venta y hoy, y no ser anterior al saldo inicial.');
+    // Both sales can settle on the same day. A credit dated before a later
+    // cash movement would invalidate that movement's recorded balance.
+    const laterMovement=ST.hist.some(entry=>
+      [entry.liquidityId,entry.fromLiquidityId,entry.toLiquidityId].includes(funding.liquidityId)&&
+      (entry.liquidityDate||entry.date)>funding.date);
+    if(laterMovement)throw new Error('La cuenta ya tiene movimientos posteriores a la acreditación. Conciliá el saldo antes de vincular la venta.');
+  }
+  const newEvent=type=>{
+    const id=uid();
+    return {id,operationId:id,sourceOperationId:sale.operationId,operationStatus:'confirmed',type,
+      date:today(),assetType:'cedeaar',sym:sale.sym,positionId:sale.positionId,custodian:sale.custodian,currency};
+  };
+  if(changed){
+    const corrected={...newEvent(CEDEAR_SALE_CORRECTION),price:Number(price),executionPrice:Number(price),
+      previousPrice,previousCurrency:current.currency,comm:Number(fee),commission:Number(fee),feeStatus,
+      grossAmount:Number(gross),netProceeds:net===null?null:Number(net),realizedPnl:null};
+    const evidence=cedearRealizedEvidence(projectCedearSale(sale,corrected,null),ST,sale.currency);
+    if(net!==null&&evidence)corrected.realizedPnl=Number(net)-evidence.cost;
+    ST.hist.unshift(corrected);
+  }
+  if(funding.liquidityId){
+    const credit={...effectiveCedearSale(sale),date:funding.date};
+    applyLiquidityFunding(credit,funding);
+    const {liquidityId,liquidityCurrency,liquidityAmountDecimal,balanceBeforeDecimal,balanceAfterDecimal}=credit;
+    ST.hist.unshift({...newEvent(CEDEAR_SALE_SETTLEMENT),liquidityDate:funding.date,liquidityId,
+      liquidityCurrency,liquidityAmountDecimal,balanceBeforeDecimal,balanceAfterDecimal});
+  }
+  return true;
+}
+
+function openCedearSaleCorrection(operationId) {
+  const record=findCedearSaleForCorrection(operationId);
+  if(!record){showToast('La venta no se puede rectificar desde sus lotes.', 'warn');return;}
+  const {sale,current}=record;
+  const commission=knownOperationCommission(current);
+  closeCEDLots();
+  showLiquidityModal('Rectificar venta · '+sale.sym,
+    liquidityInput('cedCorrectionId',operationId,'type="hidden"')+
+    '<p class="ced-correction-note muted">'+escapeHTML(sale.date+' · '+sale.qty+' unidades · '+sale.custodian)+
+    '. Cada rectificación se añade al Historial. Consultá el comprobante antes de guardar.</p>'+
+    liquidityField('cedCorrectionPrice','Precio unitario (sin separador de miles)',liquidityInput('cedCorrectionPrice',current.executionPrice??current.price,'inputmode="decimal" maxlength="32"'))+
+    liquidityField('cedCorrectionCurrency','Moneda de la venta',liquiditySelect('cedCorrectionCurrency',CEDEAR_CURRENCIES.map(code=>[code,currencyLabel(code)]),current.currency))+
+    liquidityField('cedCorrectionFee','Comisión (0 si fue cero)',liquidityInput('cedCorrectionFee',commission??'','inputmode="decimal" maxlength="32"'))+
+    liquidityField('cedCorrectionAccount','Acreditar en Liquidez',liquiditySelect('cedCorrectionAccount',[['','Sin afectar Liquidez']],''))+
+    '<p id="cedCorrectionAccountHint" class="ced-correction-note muted" hidden></p>'+
+    '<output id="cedCorrectionPreview" class="ced-correction-note muted" aria-live="polite"></output>'+
+    '<div id="cedCorrectionCredit" class="modal-field full" hidden><label for="cedCorrectionDate">Fecha efectiva de acreditación</label><input id="cedCorrectionDate" type="date"><label for="cedCorrectionAmount" id="cedCorrectionAmountLabel">Neto acreditado</label><input id="cedCorrectionAmount" inputmode="decimal" maxlength="32"><label class="ced-correction-confirm"><input id="cedCorrectionConfirmed" type="checkbox"> El neto ya está disponible en el broker y aún no está incluido en el saldo de esta app.</label></div>',
+    'saveCedearSaleCorrection');
+  const select=$('cedCorrectionAccount');
+  const updateCredit=()=>{
+    const account=findLiquidity(select.value);
+    $('cedCorrectionCredit').hidden=!account;
+    $('cedCorrectionAmount').value='';
+    $('cedCorrectionConfirmed').checked=false;
+    $('cedCorrectionAmountLabel').textContent=account?'Neto acreditado · '+account.currency:'Neto acreditado';
+    const date=$('cedCorrectionDate');
+    date.value='';
+    date.min=account&&account.date>sale.date?account.date:sale.date;
+    date.max=today();
+  };
+  const updateAccounts=()=>{
+    const accounts=cedearSettlementAccounts(sale,$('cedCorrectionCurrency').value);
+    select.replaceChildren(new Option('Sin afectar Liquidez',''),...accounts.map(account=>new Option(liquidityLabel(account),account.liquidityId)));
+    const hint=$('cedCorrectionAccountHint');
+    hint.hidden=accounts.length>0;
+    hint.textContent=accounts.length?'':'Para acreditar después de la liquidación, registrá primero un saldo del custodio en esa moneda en la pestaña Liquidez.';
+    updateCredit();
+  };
+  select.addEventListener('change',updateCredit);
+  $('cedCorrectionCurrency').addEventListener('change',updateAccounts);
+  const updatePreview=()=>{
+    const gross=decMul(sale.qty,$('cedCorrectionPrice').value);
+    const net=decSub(gross,$('cedCorrectionFee').value);
+    const currency=currencyLabel($('cedCorrectionCurrency').value);
+    $('cedCorrectionPreview').textContent=decPositive(gross)?
+      'Bruto: '+liquidityMoney(gross,currency)+' · Neto: '+(net===null?'pendiente de comisión':liquidityMoney(net,currency)):'';
+  };
+  $('liquidityOverlay').addEventListener('input',updatePreview);
+  updateAccounts();
+  updatePreview();
+}
+
+function saveCedearSaleCorrection() {
+  try {
+    const operationId=$('cedCorrectionId').value;
+    const positionId=ST.hist.find(entry=>entry.operationId===operationId)?.positionId;
+    const changed=commitLiquidityMutation(()=>correctCedearSale(operationId,{
+      price:$('cedCorrectionPrice').value,commission:$('cedCorrectionFee').value,currency:$('cedCorrectionCurrency').value,
+      funding:{liquidityId:$('cedCorrectionAccount').value,date:$('cedCorrectionDate').value,
+        amountDecimal:$('cedCorrectionAmount').value,confirmed:$('cedCorrectionConfirmed').checked}
+    }));
+    closeLiquidityModal();
+    if(positionId)openCEDLots(positionId);
+    showToast(changed?'Nuevo registro guardado':'Sin cambios en la venta');
+  } catch(error) {
+    if(error.saved)closeLiquidityModal();
+    showToast(error.message,'err',6000);
+  }
 }
 
 const formatARS = value => {
@@ -4835,22 +5055,22 @@ function consolidateCedears(lots=(ST.otros||[]).filter(item=>item.type==='cedeaa
     group.currencies=CEDEAR_CURRENCIES.filter(currency=>decPositive(group.costs[currency]));
     group.mixedCurrencies=group.currencies.length>1;
     // USD MEP is the primary analysis basis. Its real paid amount is already
-    // in USD, so it never needs CCL histórico to calculate current P/L.
+    // in USD, so the acquisition cost needs no historical FX conversion.
     const allBoughtInUSDMEP=openLots.length>0&&openLots.every(value=>value.currency==='USD_MEP'&&value.originalTotal!==null&&!value.crossCurrencyExpenses.length);
     group.historicalUSD=allBoughtInUSDMEP?decSum(openLots.map(value=>value.total)):null;
     group.feesComplete=openLots.every(value=>value.feesComplete);
-    const currentCCL=dec(ST.cedearCurrentCclDecimal);
-    group.currentValueUSD=group.currentValueARS&&decPositive(currentCCL)?decDiv(group.currentValueARS,currentCCL,8):null;
+    const currentMEP=dec(ST.cedearCurrentMepDecimal);
+    group.currentValueUSD=group.currentValueARS&&decPositive(currentMEP)?decDiv(group.currentValueARS,currentMEP,8):null;
     group.pnlUSD=group.currentValueUSD&&group.historicalUSD?decSub(group.currentValueUSD,group.historicalUSD):null;
     group.roiUSD=group.pnlUSD&&decPositive(group.historicalUSD)?decMul(decDiv(group.pnlUSD,group.historicalUSD,12),'100'):null;
     // Compatibilidad interna para la timeline y estados guardados de v9.4.
     group.currentImplicitUSD=group.currentValueUSD;
     group.pnlImplicitUSD=group.pnlUSD;
-    const cclTimestamp=ST.cedearCurrentCclSourceTimestamp||ST.cedearCurrentCclUpdatedAt;
+    const mepTimestamp=ST.cedearCurrentMepSourceTimestamp||ST.cedearCurrentMepUpdatedAt;
     const quoteTimestamp=group.priceSourceTimestamp||group.priceUpdatedAt;
-    const cclDate=new Date(cclTimestamp),quoteDate=new Date(quoteTimestamp);
-    group.quoteCclSkewMs=Number.isFinite(cclDate.getTime())&&Number.isFinite(quoteDate.getTime())
-      ? Math.abs(cclDate.getTime()-quoteDate.getTime())
+    const mepDate=new Date(mepTimestamp),quoteDate=new Date(quoteTimestamp);
+    group.quoteMepSkewMs=Number.isFinite(mepDate.getTime())&&Number.isFinite(quoteDate.getTime())
+      ? Math.abs(mepDate.getTime()-quoteDate.getTime())
       : null;
     group.averages={};CEDEAR_CURRENCIES.forEach(currency=>{if(decPositive(group.costs[currency])){
       const currencyQty=decSum(lotValues.filter(value=>value.currency===currency).map(value=>value.quantity));
@@ -4860,61 +5080,69 @@ function consolidateCedears(lots=(ST.otros||[]).filter(item=>item.type==='cedeaa
   }).sort((a,b)=>a.sym.localeCompare(b.sym));
 }
 
-async function refreshCedearCurrentCCL({manual=false} = {}) {
+async function refreshCedearCurrentMEP({manual=false} = {}) {
   const generation=syncGeneration;
   const sources=[
-    {
-      url:'https://dolarapi.com/v1/dolares/contadoconliqui',
-      label:'DolarApi.com · CCL venta',
-      read:data=>({value:data?.venta,updatedAt:data?.fechaActualizacion})
-    },
-    {
-      url:'https://dolarazo.com.ar/api/v1/cotizaciones/dolares/contadoconliqui',
-      label:'Dolarazo · CCL venta',
-      read:data=>({value:data?.data?.venta??data?.venta,updatedAt:data?.timestamp??data?.data?.fechaActualizacion})
-    }
+    {url:'https://dolarapi.com/v1/dolares/bolsa',label:'DolarApi.com · MEP venta'},
+    {url:'https://dolarapi.com/v1/ambito/dolares/bolsa',label:'Ámbito vía DolarApi.com · MEP venta'}
   ];
   for(const source of sources){
     try{
       const response=await fetchWithFallback(source.url,5000);
       if(!response?.ok)continue;
-      const parsed=source.read(await response.json()),value=dec(parsed.value);
-      if(!decPositive(value))continue;
-      const apiDate=new Date(parsed.updatedAt);
-      const sourceTimestamp=Number.isFinite(apiDate.getTime())?apiDate.toISOString():new Date().toISOString();
+      const data=await response.json(),value=dec(data?.venta);
+      const stamp=providerTime(Date.parse(data?.fechaActualizacion));
+      if(data?.casa!=='bolsa'||data?.moneda!=='USD'||!decPositive(value)||!Number.isFinite(Number(value))||!stamp)continue;
+      const sourceTimestamp=stamp.toISOString();
       if(generation!==syncGeneration)return false;
+      const previousTime=Date.parse(ST.cedearCurrentMepSourceTimestamp||ST.cedearCurrentMepUpdatedAt);
+      if(Number.isFinite(previousTime)&&stamp.getTime()<previousTime)continue;
       const applyQuote=()=>{
-      ST.cedearCurrentCclDecimal=value;
-      ST.cedearCurrentCclSource=source.label;
-      ST.cedearCurrentCclMethod='CCL venta';
-      ST.cedearCurrentCclMode='auto';
-      ST.cedearCurrentCclUpdatedAt=sourceTimestamp;
-      ST.cedearCurrentCclSourceTimestamp=sourceTimestamp;
-      ST.cedearCurrentCclRetrievedAt=new Date().toISOString();
+        ST.cedearCurrentMepDecimal=value;
+        ST.cedearCurrentMepSource=source.label;
+        ST.cedearCurrentMepMethod='MEP venta';
+        ST.cedearCurrentMepMode='auto';
+        ST.cedearCurrentMepUpdatedAt=sourceTimestamp;
+        ST.cedearCurrentMepSourceTimestamp=sourceTimestamp;
+        ST.cedearCurrentMepRetrievedAt=new Date().toISOString();
       };
       if(manual){
-        try{commitLiquidityMutation(applyQuote);showToast('CCL actualizado automáticamente desde '+source.label);}
+        try{commitLiquidityMutation(applyQuote);showToast('MEP actualizado automáticamente desde '+source.label);}
         catch(error){showToast(error.message,'err',6000);return false;}
       }else applyQuote();
       return true;
     }catch(e){}
   }
-  if(manual)showToast('No se pudo actualizar el CCL. Podés ingresarlo manualmente.','warn',5000);
+  if(manual)showToast('No se pudo actualizar el MEP. Podés ingresarlo manualmente.','warn',5000);
   return false;
 }
 
-function saveCedearCurrentCCL() {
-  const value=dec($('cedCurrentCCL')?.value),source=$('cedCurrentCCLSource')?.value.trim();
-  if(!decPositive(value)||!source){showToast('Indicá un CCL positivo y su fuente','warn');return;}
-  const timestamp=new Date().toISOString();
-  ST.cedearCurrentCclDecimal=value;ST.cedearCurrentCclSource=source;ST.cedearCurrentCclMethod='CCL manual';ST.cedearCurrentCclMode='manual';ST.cedearCurrentCclUpdatedAt=timestamp;ST.cedearCurrentCclSourceTimestamp=timestamp;ST.cedearCurrentCclRetrievedAt=timestamp;
-  if(!ST.cedearValuations)ST.cedearValuations=[];
-  consolidateCedears().forEach(group=>{if(group.currentPriceARS){
-    const existing=ST.cedearValuations.find(item=>item.date===today()&&item.sym===group.sym);
-    const snapshot={id:existing?.id||uid(),date:today(),sym:group.sym,cedearPriceArsDecimal:group.currentPriceARS,cclDecimal:value,source};
-    if(existing)Object.assign(existing,snapshot);else ST.cedearValuations.push(snapshot);
-  }});
-  save();renderOtros();showToast('Referencia CCL guardada');
+function recordCedearMEPValuations() {
+  const mepDecimal=dec(ST.cedearCurrentMepDecimal);
+  if(!decPositive(mepDecimal))return;
+  const date=today();
+  const valuations=(ST.cedearValuations||=[]);
+  for(const group of consolidateCedears()){
+    if(!decPositive(group.quantity)||!group.currentPriceARS||
+      valuations.some(item=>item.date===date&&item.sym===group.sym&&item.mepDecimal!=null))continue;
+    valuations.push({id:uid(),date,sym:group.sym,cedearPriceArsDecimal:group.currentPriceARS,mepDecimal,
+      source:`${group.priceSource||'BYMA'} · MEP: ${ST.cedearCurrentMepSource||'referencia manual'}`});
+  }
+}
+
+function saveCedearCurrentMEP() {
+  const value=dec($('cedCurrentMEP')?.value),source=$('cedCurrentMEPSource')?.value.trim();
+  if(!decPositive(value)||!Number.isFinite(Number(value))||!source){showToast('Indicá un MEP positivo y su fuente','warn');return;}
+  try{
+    commitLiquidityMutation(()=>{
+      const timestamp=new Date().toISOString();
+      Object.assign(ST,{cedearCurrentMepDecimal:value,cedearCurrentMepSource:source,cedearCurrentMepMethod:'MEP manual',
+        cedearCurrentMepMode:'manual',cedearCurrentMepUpdatedAt:timestamp,cedearCurrentMepSourceTimestamp:timestamp,
+        cedearCurrentMepRetrievedAt:timestamp});
+      recordCedearMEPValuations();
+    });
+    showToast('Referencia MEP guardada');
+  }catch(error){showToast(error.message,'err',6000);}
 }
 
 function showAssetDetails(title, subtitle, fields) {
@@ -5332,7 +5560,7 @@ function calc(a) {
 }
 
 const PORTFOLIO_BASE_CURRENCY = 'USD';
-const CEDEAR_CCL_SKEW_WARNING_MS = 15 * 60 * 1000;
+const CEDEAR_MEP_SKEW_WARNING_MS = 15 * 60 * 1000;
 const QUOTE_STATUS_LABELS = {
   realtime:'En tiempo real', delayed:'Cotización demorada', last_close:'Último cierre disponible',
   stale:'Cotización antigua', freshness_unknown:'Fecha de cotización desconocida',
@@ -5366,8 +5594,8 @@ function valuationUsesOldData(item) {
   return isValuationAvailable(item) && (item.conversionAgeWarning===true ||
     ['stale','freshness_unknown'].includes(item.status));
 }
-function cedearCCLAgeWarning() {
-  const time=Date.parse(ST.cedearCurrentCclSourceTimestamp||ST.cedearCurrentCclUpdatedAt);
+function cedearMEPAgeWarning() {
+  const time=Date.parse(ST.cedearCurrentMepSourceTimestamp||ST.cedearCurrentMepUpdatedAt);
   return !Number.isFinite(time)||Date.now()-time>96*60*60*1000;
 }
 function financialResult(amount,complete) {
@@ -5611,7 +5839,14 @@ function validateLiquidityState(state){
       if(!entry.liquidityId||!['SALDO_INICIAL','APORTE','RETIRO','COMISION','TRANSFERENCIA','RECLASIFICACION'].includes(entry.type)||dec(entry.amountDecimal)==null||decCmp(entry.amountDecimal,'0')<0||!validLiquidityDate(entry.date)||! /^[A-Z0-9._-]{2,20}$/.test(entry.currency))return false;
       if(entry.realizedPnl!=null&&Number(entry.realizedPnl)!==0)return false;
     }
-    if(entry.liquidityId&&['COMPRA','VENTA'].includes(entry.type)&&(!decPositive(entry.liquidityAmountDecimal)||entry.liquidityCurrency!==(state.liquidity||[]).find(a=>a.liquidityId===entry.liquidityId)?.currency))return false;
+    const account=entry.liquidityId&&(state.liquidity||[]).find(a=>a.liquidityId===entry.liquidityId);
+    if(entry.liquidityId&&['COMPRA','VENTA'].includes(entry.type)&&(!decPositive(entry.liquidityAmountDecimal)||entry.liquidityCurrency!==account?.currency))return false;
+    if(entry.type===CEDEAR_SALE_SETTLEMENT&&(!account||!validLiquidityDate(entry.liquidityDate)||entry.liquidityDate>entry.date||
+      entry.liquidityDate<account.date||entry.liquidityCurrency!==account.currency||
+      account.currency!==(entry.currency==='ARS'?'ARS':'USD')||
+      normalizedPositionPart(account.custodian)!==normalizedPositionPart(entry.custodian)||
+      !decPositive(entry.liquidityAmountDecimal)||
+      decCmp(decSub(entry.balanceAfterDecimal,entry.balanceBeforeDecimal),entry.liquidityAmountDecimal)!==0))return false;
     for(const key of ['balanceBeforeDecimal','balanceAfterDecimal','feeDecimal'])if(entry[key]!=null&&(dec(entry[key])==null||decCmp(entry[key],'0')<0))return false;
   }
   return true;
@@ -5931,7 +6166,15 @@ function renderLiquidity(){
   layoutPortfolioTable($('liquidityTb'));
   $('liquidityFxTb').innerHTML=[...new Set(liquidityAccounts().map(a=>a.currency))].map(currency=>{const q=liquidityFxFor(currency);return `<tr><td>${escapeHTML(currency)}</td><td class="num">${q?formatDec(q.rateUSDDecimal,{digits:8}):'N/D'}</td><td>${escapeHTML(q?.source||'—')}</td><td>${escapeHTML(q?.valuedAt?madridDateTime(q.valuedAt):q?'Moneda base':'—')}</td><td>${!q?'Pendiente':q.status==='stale'?'Antigua · pendiente':'Disponible'}</td></tr>`;}).join('');
   $('liquidityFxStatus').textContent='Sin cotización o con más de 96 horas, el equivalente queda pendiente.';
-  $('liquidityHistoryTb').innerHTML=(ST.hist||[]).filter(h=>h.liquidityId).slice(0,30).map(h=>`<tr><td>${escapeHTML(h.date)}</td><td>${escapeHTML(h.type)}</td><td>${h.fromLiquidityId||!['SALDO_INICIAL','APORTE'].includes(h.type)?escapeHTML(liquidityLabel(findLiquidity(h.fromLiquidityId||h.liquidityId))):'—'}</td><td>${h.toLiquidityId?escapeHTML(liquidityLabel(findLiquidity(h.toLiquidityId))):'—'}</td><td class="num">${liquidityMoney(h.liquidityAmountDecimal||h.amountDecimal||'0',h.liquidityCurrency||h.currency)}${h.destinationAmountDecimal?` → ${liquidityMoney(h.destinationAmountDecimal,h.toCurrency)}`:''}</td><td class="num">${liquidityHistoryFee(h)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Sin movimientos de liquidez</td></tr>';
+  $('liquidityHistoryTb').innerHTML=(ST.hist||[]).filter(h=>h.liquidityId)
+    .sort((a,b)=>String(b.liquidityDate||b.date||'').localeCompare(a.liquidityDate||a.date||'')).slice(0,30).map(h=>{
+    const saleCredit=h.type==='VENTA'||h.type===CEDEAR_SALE_SETTLEMENT;
+    const inflow=saleCredit||['SALDO_INICIAL','APORTE'].includes(h.type);
+    const source=h.fromLiquidityId||(!inflow?h.liquidityId:'');
+    const destination=h.toLiquidityId||(saleCredit?h.liquidityId:'');
+    const label=h.type===CEDEAR_SALE_SETTLEMENT?'Liquidación de venta · '+h.sym:h.type;
+    return `<tr><td>${escapeHTML(h.liquidityDate||h.date)}</td><td>${escapeHTML(label)}</td><td>${escapeHTML(liquidityLabel(findLiquidity(source)))}</td><td>${escapeHTML(liquidityLabel(findLiquidity(destination)))}</td><td class="num">${liquidityMoney(h.liquidityAmountDecimal||h.amountDecimal||'0',h.liquidityCurrency||h.currency)}${h.destinationAmountDecimal?` → ${liquidityMoney(h.destinationAmountDecimal,h.toCurrency)}`:''}</td><td class="num">${liquidityHistoryFee(h)}</td></tr>`;
+  }).join('')||'<tr><td colspan="6" class="empty">Sin movimientos de liquidez</td></tr>';
   labelLedgerRows($('liquidityFxTb'));
   labelLedgerRows($('liquidityHistoryTb'));
   mountLiquidityFunding();
@@ -6021,10 +6264,10 @@ function portfolioValuations() {
       id:group.positionId,sym:group.sym,name:group.name,assetClass:'CEDEARs',sourceAsset:group,
       costUSD:group.historicalUSD==null?null:Number(group.historicalUSD),
       currentUSD:group.currentValueUSD==null?null:Number(group.currentValueUSD),
-      pnlUSD:group.pnlUSD==null?null:Number(group.pnlUSD),feesComplete:group.feesComplete,conversionAgeWarning:cedearCCLAgeWarning(),
+      pnlUSD:group.pnlUSD==null?null:Number(group.pnlUSD),feesComplete:group.feesComplete,conversionAgeWarning:cedearMEPAgeWarning(),
       status:group.currentValueUSD==null?status:priceStatusFor({cur:group.currentPriceARS,priceStatus:group.priceStatus,priceSourceTimestamp:group.priceSourceTimestamp||group.priceUpdatedAt}),
       source:group.priceSource||'',sourceTimestamp:group.priceSourceTimestamp||group.priceUpdatedAt||null,
-      retrievedAt:group.priceRetrievedAt||null,marketState:'',quoteCclSkewMs:group.quoteCclSkewMs
+      retrievedAt:group.priceRetrievedAt||null,marketState:'',quoteMepSkewMs:group.quoteMepSkewMs
     });
   });
   return values;
@@ -6111,8 +6354,8 @@ function openAssetClass(assetClass) {
 function renderDashboardDetails(summary) {
   const en=LANG==='en';
   const stale=summary.valued.filter(item=>['stale','freshness_unknown'].includes(item.status));
-  const cclNeeded=summary.items.some(item=>item.assetClass==='CEDEARs');
-  const cclOld=cclNeeded&&cedearCCLAgeWarning();
+  const mepNeeded=summary.items.some(item=>item.assetClass==='CEDEARs');
+  const mepOld=mepNeeded&&cedearMEPAgeWarning();
   const issues=[];
   summary.items.forEach(item=>{
     const reasons=[];
@@ -6121,10 +6364,10 @@ function renderDashboardDetails(summary) {
     if(stale.includes(item))reasons.push(en?'old quote or unknown timestamp':'cotización antigua o fecha desconocida');
     if(item.pnlUSD!=null&&!item.feesComplete)reasons.push(en?'acquisition costs without full fee evidence':'coste de compra con comisiones sin confirmar');
     if(item.estimatedConversion&&isValuationAvailable(item))reasons.push(en?'estimated quote currency equivalence':'equivalencia de moneda de cotización estimada');
-    if(item.quoteCclSkewMs>CEDEAR_CCL_SKEW_WARNING_MS)reasons.push(en?'price and CCL at different times':'precio y CCL de horas diferentes');
+    if(item.quoteMepSkewMs>CEDEAR_MEP_SKEW_WARNING_MS)reasons.push(en?'price and MEP at different times':'precio y MEP de horas diferentes');
     if(reasons.length)issues.push(`${valuationLabel(item)}: ${reasons.join(' · ')}`);
   });
-  if(cclOld)issues.push(en?'CCL reference is old or undated':'Referencia CCL antigua o sin fecha');
+  if(mepOld)issues.push(en?'MEP reference is old or undated':'Referencia MEP antigua o sin fecha');
   $('dQualitySummary').textContent=[`${summary.pending.length} ${en?'without valuation':'sin valoración'}`,`${summary.missingCost.length} ${en?'without cost':'sin coste'}`,`${stale.length} ${en?'old or undated':'antiguas o sin fecha'}`].join(' · ');
   const times=summary.items.map(item=>new Date(item.retrievedAt||item.sourceAsset?.priceUpdatedAt||item.sourceTimestamp).getTime()).filter(Number.isFinite);
   $('dQualityTime').textContent=times.length?(en?'Latest query: ':'Última consulta: ')+madridDateTime(Math.max(...times)):(en?'No query timestamp':'Sin fecha de consulta');
@@ -6529,7 +6772,7 @@ function positionCostMeanRows() {
       quantity:Number(group.quantity),costUSD:cost!=null?Number(cost):null,averageUSD:average!=null?Number(average):null,
       currentUSD:current!=null?Number(current):null,count:group.lots.length,
       result:financialResult(cost!=null&&group.pnlUSD!==null?Number(group.pnlUSD):null,
-        group.feesComplete&&!cedearCCLAgeWarning()&&!['stale','freshness_unknown'].includes(priceStatusFor({
+        group.feesComplete&&!cedearMEPAgeWarning()&&!['stale','freshness_unknown'].includes(priceStatusFor({
           cur:group.currentPriceARS,priceStatus:group.priceStatus,priceSourceTimestamp:group.priceSourceTimestamp
         })))};
   });
@@ -6700,13 +6943,13 @@ function priorAcquisitionFeesKnown(sale,state) {
   }
   return false;
 }
-function cedearRealizedEvidence(sale,state) {
+function cedearRealizedEvidence(sale,state,originalCurrency=sale.currency) {
   const allocations=(state.cedearSales||[]).filter(entry=>entry.saleGroupId===sale.operationId);
   let feesComplete=true;
   if(!allocations.length||!sameRecordedAmount(decSum(allocations.map(entry=>entry.quantityDecimal)),sale.qty))return null;
   for(const entry of allocations){
     const lot=(state.otros||[]).find(item=>item.id===entry.lotId&&item.type==='cedeaar');
-    if(!lot||entry.positionId!==sale.positionId||entry.costCurrency!==sale.currency||entry.currency!==sale.currency||
+    if(!lot||entry.positionId!==sale.positionId||entry.costCurrency!==sale.currency||entry.currency!==originalCurrency||
       lot.purchaseCurrency!==sale.currency||!decPositive(entry.quantityDecimal)||!decPositive(entry.costRemovedDecimal)||
       (state.cedearExpenses||[]).some(expense=>expense.lotId===lot.id&&expense.currency!==sale.currency&&decPositive(expense.amountDecimal)))return null;
     const gross=dec(lot.grossAmountDecimal)||decMul(dec(lot.quantityDecimal??lot.qty),dec(lot.unitPriceDecimal??lot.buyARS));
@@ -6714,13 +6957,17 @@ function cedearRealizedEvidence(sale,state) {
   }
   return {feesComplete,cost:Number(decSum(allocations.map(entry=>entry.costRemovedDecimal)))};
 }
-function realizedResult(sale,state=ST) {
+function realizedResult(sale,state=ST,{original=false,revision=null}={}) {
   const insufficient=financialResult(null,false);
+  const originalCurrency=sale?.currency;
+  if(sale?.assetType==='cedeaar'&&sale.type==='VENTA'&&!original){
+    sale=revision?projectCedearSale(sale,revision,null):effectiveCedearSale(sale,state);
+  }
   if(sale?.type!=='VENTA'||sale.operationStatus!=='confirmed'||sale.legacy||knownOperationCommission(sale)===null||
     sale.realizedPnl==null||sale.realizedPnl===''||sale.netProceeds==null||sale.netProceeds===''||!Number.isFinite(Number(sale.netProceeds)))return insufficient;
   let evidence;
   if(sale.assetType==='cedeaar'){
-    evidence=cedearRealizedEvidence(sale,state);
+    evidence=cedearRealizedEvidence(sale,state,originalCurrency);
   }else if(Number(sale.openCostBefore)>0&&sale.openCostAfter!=null&&sale.openCostAfter!==''&&Number(sale.openCostAfter)>=0){
     evidence={feesComplete:priorAcquisitionFeesKnown(sale,state),cost:Number(sale.openCostBefore)-Number(sale.openCostAfter)};
   }
@@ -6731,10 +6978,11 @@ function recordedRealizedPnl(sale) {
   return realizedResult(sale).amount;
 }
 function profitReviewLastSale(positionId,state=ST) {
-  const sale=(state.hist||[]).filter(entry=>entry.positionId===positionId&&entry.type==='VENTA'&&entry.operationStatus==='confirmed'&&!entry.legacy).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
-  if(!sale)return null;
+  const original=(state.hist||[]).filter(entry=>entry.positionId===positionId&&entry.type==='VENTA'&&entry.operationStatus==='confirmed'&&!entry.legacy).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
+  if(!original)return null;
+  const sale=effectiveCedearSale(original,state);
   const remaining=sale.qtyBefore!=null&&sale.qtyAfter!=null&&Number(sale.qtyBefore)>0?Number(sale.qtyAfter)/Number(sale.qtyBefore)*100:null;
-  const result=realizedResult(sale,state);
+  const result=realizedResult(original,state);
   return {sale,remaining,realized:result.amount,result,currency:sale.currency||'USD',liquidityAmount:sale.liquidityId?sale.liquidityAmountDecimal:null,liquidityCurrency:sale.liquidityCurrency||null};
 }
 function openProfitReviewDetails(positionId) {
@@ -6919,11 +7167,56 @@ function renderIncome() {
 // ═══════════════════════════════════════════
 // RENDER HISTORIAL
 // ═══════════════════════════════════════════
+function showCedearSalesHistory() {
+  closeCEDLots();
+  showTab('hist');
+  $('historyScope').value='cedear-sales';
+  renderHist();
+  window.scrollTo(0,0);
+  $('historyScope').focus();
+}
+
+function renderCedearSaleEvent(entry, original, latest) {
+  const correction=entry.type===CEDEAR_SALE_CORRECTION;
+  const money=(amount,currency=entry.currency)=>escapeHTML(formatDec(amount,{digits:2,currency:currencyLabel(currency)}));
+  const result=correction&&original?realizedResult(original,ST,{revision:entry}):null;
+  const realized=result?(result.amount===null?'':money(result.amount)+' · ')+resultStatusLabel(result.status):'—';
+  const price=correction?money(entry.price)+`<div class="muted">Antes: ${money(entry.previousPrice,entry.previousCurrency)}</div>`:'—';
+  const fee=correction&&knownOperationCommission(entry)!==null?money(entry.commission):'—';
+  const total=correction?(entry.netProceeds==null?'Pendiente de comisión':money(entry.netProceeds)):
+    escapeHTML(liquidityMoney(entry.liquidityAmountDecimal,entry.liquidityCurrency));
+  const account=correction?escapeHTML(entry.custodian):escapeHTML(liquidityLabel(findLiquidity(entry.liquidityId)));
+  const status=correction?(latest?'Rectificación vigente':'Rectificación anterior'):'Acreditado el '+escapeHTML(entry.liquidityDate);
+  return `<td>${escapeHTML(entry.date)}</td><td><span class="pill pill-t">${correction?'Rectificación de venta':'Liquidación de venta'}</span><div class="muted">Venta del ${escapeHTML(original?.date||'—')}</div></td><td class="sym">${escapeHTML(entry.sym)}</td><td>—</td><td class="num">${price}</td><td class="num">${fee}</td><td class="num">${total}</td><td class="num">${realized}</td><td>${account}</td><td>${status}</td>`;
+}
+
 function renderHist() {
   const tb = $('hTb'); tb.innerHTML = '';
-  if (!ST.hist.length) { tb.innerHTML = `<tr><td colspan="10" class="empty"><i class="ti ti-history"></i><p>${t('emptyHist')}</p></td></tr>`; return; }
   const scope=$('historyScope')?.value||'all';
-  ST.hist.filter(h=>scope==='all'||(scope==='liquidity'?Boolean(h.liquidityId):h.assetType!=='liquidity')).forEach(h => {
+  const sales=new Map(ST.hist.filter(h=>h.assetType==='cedeaar'&&h.type==='VENTA').map(h=>[h.operationId,h]));
+  const notice=$('historyCedearNotice');
+  if(notice){
+    const missing=(scope==='all'||scope==='cedear-sales')&&(ST.cedearSales||[]).some(sale=>sale.saleGroupId&&!sales.has(sale.saleGroupId));
+    notice.hidden=!missing;
+    notice.textContent=missing?'Hay ventas descontadas de los lotes sin un asiento en Historial. Revisá el respaldo antes de registrar otra venta.':'';
+  }
+  if (!ST.hist.length) { tb.innerHTML = `<tr><td colspan="10" class="empty"><i class="ti ti-history"></i><p>${t('emptyHist')}</p></td></tr>`; return; }
+  const rows=ST.hist.filter(h=>{
+    if(scope==='cedear-sales')return h.assetType==='cedeaar'&&(h.type==='VENTA'||isCedearSaleEvent(h));
+    if(scope==='liquidity')return Boolean(h.liquidityId);
+    return scope==='all'||h.assetType!=='liquidity';
+  });
+  const latestCorrection=new Map();
+  for(const entry of ST.hist)if(entry.type===CEDEAR_SALE_CORRECTION&&!latestCorrection.has(entry.sourceOperationId)){
+    latestCorrection.set(entry.sourceOperationId,entry.id);
+  }
+  if(!rows.length)tb.innerHTML='<tr><td colspan="10" class="empty">Sin movimientos para este filtro.</td></tr>';
+  rows.forEach(h => {
+    if(isCedearSaleEvent(h)){
+      const tr=document.createElement('tr');
+      tr.innerHTML=renderCedearSaleEvent(h,sales.get(h.sourceOperationId),latestCorrection.get(h.sourceOperationId)===h.id);
+      tb.appendChild(tr);return;
+    }
     if(h.assetType==='liquidity'){
       const tr=document.createElement('tr'),account=findLiquidity(h.liquidityId);
       tr.innerHTML=`<td>${escapeHTML(h.date)}</td><td><span class="pill pill-t">${escapeHTML(h.type)}</span></td><td class="sym">${escapeHTML(h.sym)}${h.notes?`<button class="btn-view" title="Detalle" onclick="openHistoryNote(${inlineArg(h.operationId||h.id)})"><i class="ti ti-note"></i></button>`:''}</td><td class="num">${formatDec(h.amountDecimal||'0',{digits:8})}</td><td>—</td><td class="num">${h.feeDecimal?liquidityMoney(h.feeDecimal,h.currency):'—'}</td><td class="num">${liquidityMoney(h.amountDecimal||'0',h.currency)}${h.destinationAmountDecimal?` → ${liquidityMoney(h.destinationAmountDecimal,h.toCurrency)}`:''}</td><td>—</td><td>${escapeHTML(liquidityLabel(account))}${h.toLiquidityId&&h.toLiquidityId!==h.liquidityId?` → ${escapeHTML(liquidityLabel(findLiquidity(h.toLiquidityId)))}`:''}</td><td><i class="ti ti-lock" title="Generado automáticamente"></i></td>`;tb.appendChild(tr);return;
@@ -6944,11 +7237,15 @@ function renderHist() {
     const operationNoteButton = String(h.notes ?? '').trim()
       ? `<button class="btn-view" style="margin-left:6px" onclick="openHistoryNote(${inlineArg(h.operationId || h.id)})" title="Ver nota de la operación" aria-label="Ver nota de la operación"><i class="ti ti-note"></i></button>`
       : '';
-    const realized=realizedResult(h);
+    const realized=realizedResult(h,ST,{original:true});
     const realizedText=h.type!=='VENTA'?'—':realized.amount===null?resultStatusLabel(realized.status):
       formatHistoryMoney(realized.amount)+' · '+resultStatusLabel(realized.status);
     tr.innerHTML = `<td class="muted">${escapeHTML(h.date)}</td><td><span class="pill ${h.type==='COMPRA'?'pill-g':'pill-r'}">${escapeHTML(h.type)}</span></td><td class="sym" style="white-space:nowrap">${escapeHTML(h.sym)}${operationNoteButton}</td><td class="num">${h.qty}</td><td class="num">${formatHistoryMoney(h.executionPrice ?? h.price)}</td><td class="num muted">${feeText}</td><td class="num" style="font-weight:700">${totalText}</td><td class="num">${realizedText}</td><td class="muted">${escapeHTML(h.custodian||h.notes||'—')}</td><td>${h.legacy?'<span class="pill pill-t" title="Registro anterior conservado sin modificar posiciones">V2</span>':'<i class="ti ti-lock" title="Generado automáticamente"></i>'}</td>`;
-    if(h.liquidityId){const cell=tr.children[8];if(cell)cell.innerHTML+=`<div class="muted">Liquidez: ${escapeHTML(liquidityLabel(findLiquidity(h.liquidityId)))} · ${liquidityMoney(h.liquidityAmountDecimal,h.liquidityCurrency)}</div>`;}
+    if(h.liquidityId){const cell=tr.children[8];if(cell)cell.innerHTML+=`<div class="muted">Liquidez: ${escapeHTML(liquidityLabel(findLiquidity(h.liquidityId)))} · ${liquidityMoney(h.liquidityAmountDecimal,h.liquidityCurrency)}${h.liquidityDate?' · '+escapeHTML(h.liquidityDate):''}</div>`;}
+    if(h.assetType==='cedeaar'&&h.type==='VENTA'&&h.operationStatus==='confirmed'&&!h.legacy){
+      if(!h.liquidityId)tr.children[8].insertAdjacentHTML('beforeend','<div class="muted">Sin afectar Liquidez al registrar</div>');
+      if(latestCorrection.has(h.operationId))tr.children[9].textContent='Original · rectificada';
+    }
     tb.appendChild(tr);
   });
 }
@@ -7021,6 +7318,7 @@ function renderAEvol() {
 // TAB ROUTER
 // ═══════════════════════════════════════════
 const VIEW_COPY = {
+  cedLotSales:['Ver ventas en Historial','View sales in History'], cedLotClose:['Cerrar','Close'],
   navHome:['Inicio','Home'], navAssets:['Activos','Assets'], navMore:['Más','More'],
   navAnalysis:['Análisis','Analysis'], navMarket:['Mercado','Market'], navToken:['Tokenizadas','Tokenized assets'], navBonds:['Bonos','Bonds'],
   dashOverview:['Resumen de cartera','Portfolio overview'], dashValuation:['Detalle de valoración','Valuation breakdown'],
@@ -7289,7 +7587,7 @@ const I18N = {
     btnAdd: 'Agregar', btnRecord: 'Registrar', btnSave: 'Guardar',
     // DCA
     dcaTitle: 'Coste medio por posición',
-    dcaTipText: 'Coste registrado de las unidades abiertas ÷ cantidad abierta. Cada custodio mantiene su propia posición. En CEDEARs se reutiliza el coste histórico USD; el precio actual comparable es cotización ARS ÷ CCL vigente. No sustituye al precio original de compra, que se conserva en posición e Historial. Los datos imprescindibles ausentes se muestran como N/D.',
+    dcaTipText: 'Coste registrado de las unidades abiertas ÷ cantidad abierta. Cada custodio mantiene su propia posición. En CEDEARs se reutiliza el coste histórico USD; el precio actual comparable es cotización ARS ÷ MEP vigente. No sustituye al precio original de compra, que se conserva en posición e Historial. Los datos imprescindibles ausentes se muestran como N/D.',
     dcaChartTitle: 'Coste medio vs precio actual',
     dcaChartSub: 'Comparación por unidad en USD · posiciones separadas por custodio',
     dcaTypeHead:'Tipo',dcaMeanLabel:'Medio',dcaCurrentLabel:'Actual',dcaPending:'Pendiente',dcaEmpty:'Sin posiciones abiertas.',
@@ -7493,7 +7791,7 @@ const I18N = {
     btnAdd: 'Add', btnRecord: 'Record', btnSave: 'Save',
     // DCA
     dcaTitle: 'Average cost per position',
-    dcaTipText: 'Recorded cost of open units ÷ open quantity. Each custodian keeps a separate position. CEDEARs reuse historical USD cost; their comparable current price is the ARS quote ÷ current CCL. The original purchase price remains in the position and History. Missing required data is shown as N/D.',
+    dcaTipText: 'Recorded cost of open units ÷ open quantity. Each custodian keeps a separate position. CEDEARs reuse historical USD cost; their comparable current price is the ARS quote ÷ current MEP. The original purchase price remains in the position and History. Missing required data is shown as N/D.',
     dcaChartTitle: 'Average cost vs current price',
     dcaChartSub: 'Per-unit comparison in USD · positions separated by custodian',
     dcaTypeHead:'Type',dcaMeanLabel:'Average',dcaCurrentLabel:'Current',dcaPending:'Pending',dcaEmpty:'No open positions.',
@@ -7667,9 +7965,9 @@ function applyLang() {
     .forEach(([id,key]) => { const el=$(id); if (el) el.textContent=t(key); });
 
   // Modal buttons
-  const cancelBtns = document.querySelectorAll('.btn-cancel');
+  const cancelBtns = document.querySelectorAll('.btn-cancel:not([data-text])');
   cancelBtns.forEach(b => b.textContent = t('btnCancel'));
-  const saveBtns = document.querySelectorAll('.btn-save');
+  const saveBtns = document.querySelectorAll('.btn-save:not([data-text])');
   saveBtns.forEach(b => b.innerHTML = '<i class="ti ti-check"></i> ' + t('btnSaveChanges'));
 
   // Theme button title
@@ -8900,15 +9198,20 @@ function renderOtros() {
   const ceds = otros.filter(o=>o.type==='cedeaar');
   const cedTb=$('cedTb');
   if(cedTb){
-    const currentCCL=dec(ST.cedearCurrentCclDecimal);
-    if($('cedCurrentCCL'))$('cedCurrentCCL').value=currentCCL||'';
-    if($('cedCurrentCCLSource'))$('cedCurrentCCLSource').value=ST.cedearCurrentCclSource||'';
-    if($('cedCurrentCCLStatus'))$('cedCurrentCCLStatus').textContent=currentCCL
-      ? `CCL usado: ${formatDec(currentCCL,{digits:2,currency:'ARS'})} · ${ST.cedearCurrentCclMethod||'modalidad N/D'} · ${ST.cedearCurrentCclSource||'sin fuente'} · ${ST.cedearCurrentCclMode==='manual'?'manual':'automático'} · fuente ${madridDateTime(ST.cedearCurrentCclSourceTimestamp||ST.cedearCurrentCclUpdatedAt)} Madrid · consultado ${madridDateTime(ST.cedearCurrentCclRetrievedAt)} Madrid`
-      : 'Sin CCL actual: métricas USD pendientes';
+    const currentMEP=dec(ST.cedearCurrentMepDecimal);
+    if($('cedCurrentMEP'))$('cedCurrentMEP').value=currentMEP||'';
+    if($('cedCurrentMEPSource'))$('cedCurrentMEPSource').value=ST.cedearCurrentMepSource||'';
+    if($('cedCurrentMEPStatus'))$('cedCurrentMEPStatus').textContent=currentMEP
+      ? `MEP usado: ${formatDec(currentMEP,{digits:2,currency:'ARS'})} · ${ST.cedearCurrentMepMethod||'modalidad N/D'} · ${ST.cedearCurrentMepSource||'sin fuente'} · ${ST.cedearCurrentMepMode==='manual'?'manual':'automático'} · fuente ${madridDateTime(ST.cedearCurrentMepSourceTimestamp||ST.cedearCurrentMepUpdatedAt)} Madrid · consultado ${madridDateTime(ST.cedearCurrentMepRetrievedAt)} Madrid`
+      : 'Sin MEP actual: métricas USD pendientes';
+    const groups=consolidateCedears(ceds);
+    const closedIds=new Set(ST.hist.filter(entry=>entry.assetType==='cedeaar'&&entry.type==='VENTA').map(entry=>entry.positionId));
+    const closed=groups.filter(group=>!decPositive(group.quantity)&&closedIds.has(group.positionId));
+    $('cedClosedPositions').hidden=!closed.length;
+    $('cedClosedLots').innerHTML=closed.map(group=>`<button type="button" class="btn-snap" onclick="openCEDLots(${inlineArg(group.positionId)})">Ver compras / lotes de ${escapeHTML(group.sym+' · '+(group.broker||'Sin especificar'))}</button>`).join(' ');
     if(!ceds.length){cedTb.innerHTML='<tr><td colspan="12" class="empty"><i class="ti ti-building-bank"></i><p>Sin CEDEARs. Agregá tu primera compra.</p></td></tr>';}
     else{
-      const activeGroups=consolidateCedears(ceds).filter(group=>decPositive(group.quantity));
+      const activeGroups=groups.filter(group=>decPositive(group.quantity));
       cedTb.innerHTML=activeGroups.map(group=>{
         const pnlARSColor=group.pnlARS==null?'var(--tx3)':(decCmp(group.pnlARS,'0')>=0?'var(--cg2)':'var(--cr2)');
         const pnlUSDColor=group.pnlUSD==null?'var(--tx3)':(decCmp(group.pnlUSD,'0')>=0?'var(--cg2)':'var(--cr2)');
@@ -8916,7 +9219,7 @@ function renderOtros() {
         const representative=group.lots.find(lot=>lot.priceUpdatedAt===group.priceUpdatedAt)||group.lots[0];
         const recent=!['stale','freshness_unknown'].includes(priceStatusFor(representative));
         const arsResult=financialResult(group.pnlARS===null?null:Number(group.pnlARS),group.feesComplete&&recent);
-        const usdResult=financialResult(group.pnlUSD===null?null:Number(group.pnlUSD),group.feesComplete&&recent&&!cedearCCLAgeWarning());
+        const usdResult=financialResult(group.pnlUSD===null?null:Number(group.pnlUSD),group.feesComplete&&recent&&!cedearMEPAgeWarning());
         return `<tr>
           <td class="cedear-asset"><strong>${escapeHTML(group.sym)}</strong><span>${escapeHTML(group.name)}</span></td>
           <td class="cedear-actions"><div class="cedear-action-group">
@@ -8927,12 +9230,12 @@ function renderOtros() {
           <td class="muted">${escapeHTML(group.broker||'—')}</td>
           <td class="num">${formatDec(group.quantity,{digits:4})}</td><td><span class="pill pill-t">${group.lots.length}</span></td>
           <td class="num" style="font-weight:700">${group.historicalUSD?formatDec(group.historicalUSD,{digits:2,currency:'USD'}):'<span title="Solo se consolida si todos los lotes fueron comprados en USD MEP">Pendiente</span>'}</td>
-          <td class="num" style="font-weight:700">${group.currentValueUSD?formatDec(group.currentValueUSD,{digits:2,currency:'USD'}):'<span title="Falta cotización ARS o CCL actual">Pendiente</span>'}</td>
+          <td class="num" style="font-weight:700">${group.currentValueUSD?formatDec(group.currentValueUSD,{digits:2,currency:'USD'}):'<span title="Falta cotización ARS o MEP actual">Pendiente</span>'}</td>
           <td class="num" style="color:${pnlUSDColor};font-weight:700">${group.pnlUSD?formatDec(group.pnlUSD,{digits:2,currency:'USD'})+provisionalMarkup(usdResult):missing}</td>
           <td class="num" style="color:${roiUSDColor};font-weight:700">${group.roiUSD?`${decCmp(group.roiUSD,'0')>=0?'+':''}${formatDec(group.roiUSD,{digits:2})}%`:'Pendiente'}</td>
           <td class="num muted">${group.currentPriceARS?formatDec(group.currentPriceARS,{digits:2,currency:'ARS'})+renderPriceSource(representative):'<span style="color:var(--tx4)">Pendiente</span>'}</td>
           <td class="num" style="color:${pnlARSColor};font-weight:700">${group.pnlARS?formatDec(group.pnlARS,{digits:2,currency:'ARS'})+provisionalMarkup(arsResult):missing}</td>
-          <td class="muted cedear-quote-state">${group.priceUpdatedAt?`${QUOTE_STATUS_LABELS[priceStatusFor(representative)]||QUOTE_STATUS_LABELS.pending} · ${quoteUpdatedLabel(representative)}${group.quoteCclSkewMs!=null&&group.quoteCclSkewMs>CEDEAR_CCL_SKEW_WARNING_MS?` · desfase CCL ${Math.round(group.quoteCclSkewMs/60000)} min`:''}`:'Pendiente'}</td>
+          <td class="muted cedear-quote-state">${group.priceUpdatedAt?`${QUOTE_STATUS_LABELS[priceStatusFor(representative)]||QUOTE_STATUS_LABELS.pending} · ${quoteUpdatedLabel(representative)}${group.quoteMepSkewMs!=null&&group.quoteMepSkewMs>CEDEAR_MEP_SKEW_WARNING_MS?` · desfase MEP ${Math.round(group.quoteMepSkewMs/60000)} min`:''}`:'Pendiente'}</td>
         </tr>`;
       }).join('');
     }
@@ -9021,8 +9324,9 @@ function renderCedearTimeline(){
     const ids=[...new Set(lots.filter(lot=>lot.sym===valuation.sym).map(lot=>lot.positionId||`pos_cedear_${normalizedPositionPart(lot.sym)}_${normalizedPositionPart(lot.broker)}`))];
     return ids.map(positionId=>({date:valuation.date,type:'Valuación histórica',sym:valuation.sym,positionId,valuation}));
   });
+  const eventOrder={Compra:0,Venta:1,'Valuación histórica':2};
   const events=[...lots.map(lot=>({date:lot.date,type:'Compra',sym:lot.sym,positionId:lot.positionId||`pos_cedear_${normalizedPositionPart(lot.sym)}_${normalizedPositionPart(lot.broker)}`,lot})),...groupedSales.values(),...valuationEvents]
-    .sort((a,b)=>a.date.localeCompare(b.date)||(a.type==='Compra'?-1:1));
+    .sort((a,b)=>a.date.localeCompare(b.date)||eventOrder[a.type]-eventOrder[b.type]);
   if(!events.length){tb.innerHTML='<tr><td colspan="10" class="empty"><p>Sin eventos CEDEAR.</p></td></tr>';return;}
   const state=new Map();
   // Calculate running balances oldest first; only reverse the rendered rows.
@@ -9036,13 +9340,16 @@ function renderCedearTimeline(){
     }
     if(event.sales){event.sales.forEach(sale=>{running.quantity=decSub(running.quantity,sale.quantityDecimal);running.costs[sale.costCurrency]=decSub(running.costs[sale.costCurrency],sale.costRemovedDecimal);});}
     const valuation=event.valuation||(ST.cedearValuations||[]).find(item=>item.date===event.date&&item.sym===event.sym);
-    const price=valuation?.cedearPriceArsDecimal||null,ccl=valuation?.cclDecimal||null;
+    const price=valuation?.cedearPriceArsDecimal||null;
+    const conversion=valuation?.mepDecimal||valuation?.cclDecimal||null;
+    const reference=valuation?.mepDecimal?'MEP':'CCL';
     const valueARS=price?decMul(running.quantity,price):null;
-    const valueUSD=valueARS&&decPositive(ccl)?decDiv(valueARS,ccl,8):null;
+    const valueUSD=valueARS&&decPositive(conversion)?decDiv(valueARS,conversion,8):null;
     const costs=CEDEAR_CURRENCIES.filter(currency=>decPositive(running.costs[currency])).map(currency=>formatDec(running.costs[currency],{digits:2,currency:currencyLabel(currency)})).join(' · ')||'—';
-    const status=valuation?`Snapshot histórico · ${escapeHTML(valuation.source||'fuente no indicada')}`:event.type==='Venta'?`Venta registrada · ${escapeHTML(event.sales?.[0]?.custodian||'custodio no indicado')}`:'Pendiente: sin precio/CCL histórico';
+    const status=event.type==='Venta'?`Venta registrada · ${escapeHTML(event.sales[0]?.custodian||'custodio no indicado')}`
+      :valuation?`Snapshot histórico · ${escapeHTML(valuation.source||'fuente no indicada')}`:'Pendiente: sin precio o conversión histórica';
     const eventPill=event.type==='Compra'?'pill-g':event.type==='Venta'?'pill-r':'pill-t';
-    return `<tr><td>${escapeHTML(event.date)}</td><td><span class="pill ${eventPill}">${event.type}</span></td><td class="sym">${escapeHTML(event.sym)}</td><td class="num">${formatDec(running.quantity,{digits:4})}</td><td class="num">${costs}</td><td class="num">${price?formatDec(price,{digits:2,currency:'ARS'}):'Pendiente'}</td><td class="num">${ccl?formatDec(ccl,{digits:2,currency:'ARS'}):'Pendiente'}</td><td class="num">${valueARS?formatDec(valueARS,{digits:2,currency:'ARS'}):'Pendiente'}</td><td class="num">${valueUSD?formatDec(valueUSD,{digits:2,currency:'USD'}):'Pendiente'}</td><td class="muted">${status}</td></tr>`;
+    return `<tr><td>${escapeHTML(event.date)}</td><td><span class="pill ${eventPill}">${event.type}</span></td><td class="sym">${escapeHTML(event.sym)}</td><td class="num">${formatDec(running.quantity,{digits:4})}</td><td class="num">${costs}</td><td class="num">${price?formatDec(price,{digits:2,currency:'ARS'}):'Pendiente'}</td><td class="num">${conversion?reference+' · '+formatDec(conversion,{digits:2,currency:'ARS'}):'Pendiente'}</td><td class="num">${valueARS?formatDec(valueARS,{digits:2,currency:'ARS'}):'Pendiente'}</td><td class="num">${valueUSD?formatDec(valueUSD,{digits:2,currency:'USD'}):'Pendiente'}</td><td class="muted">${status}</td></tr>`;
   });
   tb.innerHTML=rows.reverse().join('');
 }
@@ -9070,6 +9377,19 @@ function openCEDLots(positionId) {
     }).filter(Boolean).join(' · ')||'—';
     if(values.unitemizedDifference)expenseText+=` · diferencia no desglosada ${formatDec(values.unitemizedDifference,{digits:2,currency:currencyLabel(values.currency)})}`;
     return `<tr><td>${escapeHTML(lot.date)}</td><td class="num">${formatDec(historical.quantity,{digits:4})}</td><td class="num">${formatDec(values.quantity,{digits:4})}</td><td class="num">${formatDec(values.ratio,{digits:4})}:1</td><td><span class="pill pill-t">${currencyLabel(values.currency)}</span></td><td class="num">${formatDec(values.unit,{digits:6,currency:currencyLabel(values.currency)})}</td><td class="num">${formatDec(historical.gross,{digits:2,currency:currencyLabel(values.currency)})}</td><td class="num">${expenseText}</td><td class="num">${formatDec(historical.total,{digits:2,currency:currencyLabel(values.currency)})}</td><td class="num">${formatDec(decDiv(historical.total,historical.quantity,8),{digits:6,currency:currencyLabel(values.currency)})}</td><td>${escapeHTML(lot.ticketNumber||'—')}</td><td style="white-space:nowrap"><button class="btn-view" onclick="openAssetDetails(&quot;otro&quot;,${inlineArg(lot.id)})" title="Más información"><i class="ti ti-eye"></i></button><button class="btn-edit" onclick="openOtroEdit(${inlineArg(lot.id)})" title="Editar lote"><i class="ti ti-pencil"></i></button></td></tr>`;
+  }).join('');
+  const sales=ST.hist.filter(entry=>entry.assetType==='cedeaar'&&entry.type==='VENTA'&&entry.positionId===positionId&&
+    entry.operationStatus==='confirmed'&&!entry.legacy);
+  $('cedLotSalesSection').hidden=!sales.length;
+  $('cedLotSalesTb').innerHTML=sales.map(sale=>{
+    const current=effectiveCedearSale(sale);
+    const currency=currencyLabel(current.currency);
+    const price=formatDec(current.executionPrice??current.price,{digits:2,currency});
+    const net=current.netProceeds==null?'Pendiente de comisión':formatDec(current.netProceeds,{digits:2,currency});
+    const liquidity=current.liquidityId?liquidityLabel(findLiquidity(current.liquidityId)):'Sin acreditar en MRP';
+    const action=findCedearSaleForCorrection(sale.operationId)?
+      `<button type="button" class="btn-snap" onclick="openCedearSaleCorrection(${inlineArg(sale.operationId)})">Rectificar venta</button>`:'—';
+    return `<tr><td>${escapeHTML(sale.date)}</td><td class="num">${escapeHTML(sale.qty)}</td><td class="num">${escapeHTML(price)}</td><td class="num">${escapeHTML(net)}</td><td>${escapeHTML(liquidity)}</td><td>${action}</td></tr>`;
   }).join('');
   $('cedLotsModalOverlay').classList.add('open');
 }
@@ -9996,12 +10316,11 @@ function portfolioStatesEqual(first, second) {
         derivedQuoteFields.forEach(field => { delete asset[field]; });
       });
     });
-    // El CCL automático es una cotización derivada, igual que los precios de
-    // mercado. Cada dispositivo puede actualizarlo en segundos distintos y
-    // eso no debe disparar una elección destructiva de datos.
-    if (sanitized.cedearCurrentCclMode === 'auto') {
-      ['cedearCurrentCclDecimal','cedearCurrentCclSource','cedearCurrentCclUpdatedAt','cedearCurrentCclSourceTimestamp','cedearCurrentCclRetrievedAt','cedearCurrentCclMethod','cedearCurrentCclMode']
-        .forEach(field => { delete sanitized[field]; });
+    // Both current and legacy automatic FX caches can differ by device.
+    for (const prefix of ['cedearCurrentMep','cedearCurrentCcl']) {
+      if(sanitized[prefix+'Mode']==='auto'){
+        for(const suffix of ['Decimal','Source','UpdatedAt','SourceTimestamp','RetrievedAt','Method','Mode'])delete sanitized[prefix+suffix];
+      }
     }
 
     const canonicalize = value => {
@@ -10199,7 +10518,7 @@ function transactionalMutation(action) {
     catch(error){showToast(error.message||'No se pudo guardar. La operación fue revertida.','err',6000);return false;}
   };
 }
-[saveEdit,saveOtroEdit,addIncome,removeIncome,addSnap,addASnap,saveTrade,removePosition,addJournalEntry,removeJournalEntry,toggleCheck,addChecklistItem,removeCheckItem,checkAll,saveDailyContext,saveRiskLimits,addWatchlistItem,removeWatchlistItem,savePsychEntry,addRule,removeRule,saveManifesto,addApyPosition,removeApyPosition,addAlert,removeAlert,saveCedearCurrentCCL,confirmCSVImport] = [saveEdit,saveOtroEdit,addIncome,removeIncome,addSnap,addASnap,saveTrade,removePosition,addJournalEntry,removeJournalEntry,toggleCheck,addChecklistItem,removeCheckItem,checkAll,saveDailyContext,saveRiskLimits,addWatchlistItem,removeWatchlistItem,savePsychEntry,addRule,removeRule,saveManifesto,addApyPosition,removeApyPosition,addAlert,removeAlert,saveCedearCurrentCCL,confirmCSVImport].map(transactionalMutation);
+[saveEdit,saveOtroEdit,addIncome,removeIncome,addSnap,addASnap,saveTrade,removePosition,addJournalEntry,removeJournalEntry,toggleCheck,addChecklistItem,removeCheckItem,checkAll,saveDailyContext,saveRiskLimits,addWatchlistItem,removeWatchlistItem,savePsychEntry,addRule,removeRule,saveManifesto,addApyPosition,removeApyPosition,addAlert,removeAlert,saveCedearCurrentMEP,confirmCSVImport] = [saveEdit,saveOtroEdit,addIncome,removeIncome,addSnap,addASnap,saveTrade,removePosition,addJournalEntry,removeJournalEntry,toggleCheck,addChecklistItem,removeCheckItem,checkAll,saveDailyContext,saveRiskLimits,addWatchlistItem,removeWatchlistItem,savePsychEntry,addRule,removeRule,saveManifesto,addApyPosition,removeApyPosition,addAlert,removeAlert,saveCedearCurrentMEP,confirmCSVImport].map(transactionalMutation);
 
 // Defaults contain no user records. They are copied, never merged from the previous account.
 const EMPTY_PORTFOLIO_TEMPLATE=JSON.stringify(ST);

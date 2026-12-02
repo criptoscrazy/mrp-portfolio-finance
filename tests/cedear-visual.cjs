@@ -36,8 +36,8 @@ const lot = (id, sym, date, quantity, unit, total, ticket, ratio = '10') => ({
     ST = {
       stocks: [], crypto: [], hist: [], income: [], apyPositions: [], alerts: [],
       otros: lots, cedearExpenses: [], cedearValuations: [], snaps: [], aSnaps: {}, selAsset: null,
-      cedearCurrentCclDecimal: '1200', cedearCurrentCclSource: 'Prueba visual',
-      cedearCurrentCclUpdatedAt: '2026-08-04T10:00:00.000Z'
+      cedearCurrentMepDecimal: '1200', cedearCurrentMepSource: 'Prueba visual',
+      cedearCurrentMepUpdatedAt: '2026-08-04T10:00:00.000Z'
     };
     ST.otros.forEach(item => { item.cur = 24000; item.ch = .01; item.priceSource = 'Yahoo Finance · BYMA'; item.priceUpdatedAt = '2026-08-04T10:00:00.000Z'; item.quoteSymbol = `${item.sym}.BA`; });
     renderAll(); showTab('otros'); showOtrosTab('cedeares');

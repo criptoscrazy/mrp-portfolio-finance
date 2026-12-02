@@ -9,9 +9,9 @@ vm.runInContext(outer.app+String.raw`
   const check=(condition,message)=>{assert(condition,message);checks++;};
   const original=JSON.parse(JSON.stringify(ST));
   const lot=(id,sym,qty,cost,date)=>({id,positionId:'pos_'+sym,type:'cedeaar',sym,name:sym==='AAPL'?'Apple Inc.':sym,broker:'Synthetic',date,purchaseCurrency:'USD_MEP',quantityDecimal:qty,qty:Number(qty),ratioDecimal:'10',ratio:10,unitPriceDecimal:decDiv(cost,qty,8),totalCostDecimal:cost,schemaVersion:'cedear-lots-v1',cur:100,quoteCurrency:'ARS',priceSource:'Yahoo Finance · BYMA',priceSourceTimestamp:'2020-01-01T00:00:00Z',priceUpdatedAt:'2020-01-01T00:00:00Z',priceStatus:'last_close'});
-  const reset=()=>{ST={...JSON.parse(JSON.stringify(original)),stocks:[],crypto:[],otros:[lot('a','AAPL','10','100','2026-01-01'),lot('t','TSLA','10','100','2026-01-01')],hist:[],liquidity:[],cedearValuations:[],cedearExpenses:[],cedearSales:[],cedearCurrentCclDecimal:'1000'};};
+  const reset=()=>{ST={...JSON.parse(JSON.stringify(original)),stocks:[],crypto:[],otros:[lot('a','AAPL','10','100','2026-01-01'),lot('t','TSLA','10','100','2026-01-01')],hist:[],liquidity:[],cedearValuations:[],cedearExpenses:[],cedearSales:[],cedearCurrentMepDecimal:'1000'};};
   renderAll=()=>{};updateMarketHours=()=>{};checkAlerts=()=>{};fetchBenchmarks=()=>{};renderAlerts=()=>{};showToast=()=>{};
-  scheduleCloudSync=()=>{};refreshCedearCurrentCCL=async()=>{};
+  scheduleCloudSync=()=>{};refreshCedearCurrentMEP=async()=>{};
   const prices={AAPL:16000,TSLA:11539};
   const response=(symbol,time=Date.now()/1000,currency='ARS')=>({ok:true,status:200,json:async()=>({chart:{result:[{meta:{regularMarketPrice:prices[symbol],chartPreviousClose:10000,currency,regularMarketTime:Math.floor(time)}}]}})});
   let readerCalls=[],standardCalls=[];

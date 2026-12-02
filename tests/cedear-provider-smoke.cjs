@@ -20,11 +20,11 @@ const expectedRelease=require('node:fs').readFileSync(path.resolve(__dirname,'..
     const result=await page.evaluate(async()=>{
       localStorage.clear();
       const lot=(sym,name,qty,cost)=>({id:'test_'+sym,positionId:'pos_test_'+sym,type:'cedeaar',sym,name,broker:'Synthetic broker',date:'2026-01-01',purchaseCurrency:'USD_MEP',quantityDecimal:String(qty),qty,ratioDecimal:'10',ratio:10,unitPriceDecimal:decDiv(String(cost),String(qty),8),totalCostDecimal:String(cost),schemaVersion:'cedear-lots-v1',cur:100,priceSource:'Yahoo Finance · BYMA',priceSourceTimestamp:'2020-01-01T00:00:00Z',priceUpdatedAt:'2020-01-01T00:00:00Z',priceStatus:'last_close'});
-      ST={...ST,stocks:[],crypto:[],otros:[lot('AAPL','Apple Inc.',80,900),lot('NVDA','NVIDIA',27,200),lot('TSLA','Tesla',7,150)],hist:[],liquidity:[],cedearSales:[],cedearExpenses:[],cedearValuations:[],snaps:[],cedearCurrentCclDecimal:'1600',cedearCurrentCclSource:'Synthetic fixed conversion',cedearCurrentCclSourceTimestamp:new Date().toISOString()};
+      ST={...ST,stocks:[],crypto:[],otros:[lot('AAPL','Apple Inc.',80,900),lot('NVDA','NVIDIA',27,200),lot('TSLA','Tesla',7,150)],hist:[],liquidity:[],cedearSales:[],cedearExpenses:[],cedearValuations:[],snaps:[],cedearCurrentMepDecimal:'1600',cedearCurrentMepSource:'Synthetic fixed conversion',cedearCurrentMepSourceTimestamp:new Date().toISOString()};
       const identity=()=>JSON.stringify(ST.otros.map(({id,positionId,quantityDecimal,totalCostDecimal,date,broker})=>({id,positionId,quantityDecimal,totalCostDecimal,date,broker})));
       const before=identity();
       // Simulate the observed unavailable browser/proxy route. Reader is real.
-      fetchWithFallback=async()=>null;refreshCedearCurrentCCL=async()=>{};fetchBenchmarks=()=>{};
+      fetchWithFallback=async()=>null;refreshCedearCurrentMEP=async()=>{};fetchBenchmarks=()=>{};
       await updatePrices({automatic:true});
       renderAll();showTab('otros');showOtrosTab('cedeares');
       const summary=portfolioSummary(),review=profitReviewData(summary);

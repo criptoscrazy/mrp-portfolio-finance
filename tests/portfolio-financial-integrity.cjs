@@ -77,7 +77,7 @@ const second=lot('second','mep','USD_MEP','2','8',{unitPriceDecimal:'4',grossAmo
 const other=lot('other','other','USD_MEP','2','30');
 ST.otros=[second,first,other];
 ST.cedearExpenses=[{id:'fee',lotId:first.id,concept:'Fees',currency:'USD_MEP',amountDecimal:'1'}];
-ST.cedearCurrentCclDecimal='1000';ST.cedearCurrentCclUpdatedAt=now;
+ST.cedearCurrentMepDecimal='1000';ST.cedearCurrentMepUpdatedAt=now;
 const one=sellLot(first.positionId,1,'USD_MEP',1,5);
 const two=sellLot(first.positionId,3,'USD_MEP',1,5);
 check(ST.cedearSales.filter(row=>row.saleGroupId===two.operationId).map(row=>row.lotId).join(',')==='mep,second','Oldest lot is consumed first; second custodian is excluded');

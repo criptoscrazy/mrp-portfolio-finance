@@ -16,7 +16,7 @@ vm.runInContext(outer.app+String.raw`
   ST.stocks=[position('stock','AAPL')];
   ST.crypto=[position('crypto','BTC')];
   renderAll=()=>{}; updateMarketHours=()=>{}; showToast=()=>{}; checkAlerts=()=>{};
-  renderAlerts=()=>{}; fetchBenchmarks=()=>{}; refreshCedearCurrentCCL=async()=>{};
+  renderAlerts=()=>{}; fetchBenchmarks=()=>{}; refreshCedearCurrentMEP=async()=>{};
   scheduleCloudSync=()=>{throw new Error('Automatic price refresh should not upload data');};
 
   const baseTime=Math.floor(Date.now()/1000)*1000-180000;

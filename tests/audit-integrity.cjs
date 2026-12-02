@@ -47,11 +47,11 @@ vm.runInNewContext(harness+'\nthis.context=context;this.app=appSource.slice(0,in
  replacePortfolioState(xss);check(!ST.stocks[0].name.includes('<'),'Normalization before persisted render');
  // Async refreshes commit their manual historical changes only after await.
  ST=fixture('ASYNC');save(true,{scheduleSync:false});const asyncStored=localStorage.getItem(SKEY),asyncBefore=JSON.stringify(ST);
- fetchWithFallback=async()=>({ok:true,json:async()=>({venta:1600,fechaActualizacion:new Date().toISOString()})});
+ fetchWithFallback=async()=>({ok:true,json:async()=>({moneda:'USD',casa:'bolsa',venta:1600,fechaActualizacion:new Date().toISOString()})});
  localStorage.setItem=(key,value)=>{if(key===SKEY)throw new Error('Synthetic async quota');write(key,value);};
- check(await refreshCedearCurrentCCL({manual:true})===false&&JSON.stringify(ST)===asyncBefore,'Manual CCL rolls back when persistence fails');
+ check(await refreshCedearCurrentMEP({manual:true})===false&&JSON.stringify(ST)===asyncBefore,'Manual MEP rolls back when persistence fails');
  fetchWithFallback=async()=>({ok:true,json:async()=>({chart:{result:[{meta:{regularMarketPrice:150,chartPreviousClose:140,currency:'USD',regularMarketTime:Math.floor(Date.now()/1000)}}]}})});
- refreshCedearCurrentCCL=async()=>false;fetchBenchmarks=()=>{};
+ refreshCedearCurrentMEP=async()=>false;fetchBenchmarks=()=>{};
  await updatePrices({automatic:false});
  check(ST.snaps.length===0&&localStorage.getItem(SKEY)===asyncStored,'Failed refresh cannot add an unpersisted historical snapshot');
  check($('toast').className.includes('err'),'Failed manual refresh never announces success');

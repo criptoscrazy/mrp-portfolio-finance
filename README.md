@@ -112,13 +112,13 @@ Las APIs externas pueden fallar, limitar solicitudes o devolver datos temporalme
 
 ### CEDEARs: precios, resultado y timeline
 
-Los precios actuales de CEDEAR se consultan con el ticker de BYMA en ARS (por ejemplo, `AAPL.BA`). Para compras realizadas en **USD MEP**, el importe realmente pagado en USD es el coste histórico principal: no se reconvierte a ARS ni requiere CCL histórico. El valor actual se calcula como `valor ARS / CCL actual`.
+Los precios actuales de CEDEAR se consultan con el ticker de BYMA en ARS (por ejemplo, `AAPL.BA`). El valor actual estimado en USD MEP es `valor ARS / MEP actual`. Para lotes comprados en USD MEP, la rentabilidad se compara con el coste realmente pagado en dólares.
 
-- Al actualizar precios, la aplicación consulta primero el CCL venta de DolarApi.com y conserva valor, fuente y fecha/hora. Si no está disponible, intenta Dolarazo. El botón **Actualizar CCL** permite reintentar; también podés introducir una referencia manual como respaldo.
-- Para una posición compuesta íntegramente por compras en USD MEP, la tabla destaca **coste histórico USD**, **valor actual USD**, **G/P USD** y **rentabilidad %**. No se exige CCL histórico para este cálculo.
-- El resultado nominal ARS queda como información secundaria y solo se muestra si cada lote tiene una base histórica ARS válida. Si una moneda, precio o CCL actual falta, se muestra `Pendiente`, nunca cero.
-- La timeline conserva las compras, ventas y snapshots con sus fechas reales. Las cotizaciones o referencias de CCL que no se hayan guardado para una fecha histórica se muestran como `Pendiente`, nunca como cero.
+- **Actualizar MEP** consulta la referencia MEP venta de DolarApi.com y, como respaldo, la de Ámbito vía DolarApi.com. La app muestra fuente y fecha. También admite una referencia MEP manual.
+- Si falta el precio en ARS o una referencia MEP, el valor en dólares queda pendiente. El resultado nominal ARS se muestra cuando hay base histórica válida.
+- La cronología conserva las valoraciones antiguas identificadas como CCL. Las nuevas se identifican como MEP. La conversión de referencia es una estimación; el importe ejecutado se registra con el comprobante del broker.
 - Una venta reduce las cantidades disponibles de los lotes sin reescribir su cantidad, coste, moneda, ratio, ticket ni fecha originales.
+- **Ver compras / lotes → Ventas registradas** permite rectificar una venta CEDEAR aún sin acreditar. El Historial conserva el asiento original y añade un registro vinculado por cada rectificación y por la liquidación efectiva.
 - **Comprar** prepara una nueva carga para la misma posición; **Vender** impide superar la cantidad disponible.
 
 ### Migración de CEDEARs anteriores
@@ -388,7 +388,7 @@ Con conexión, la copia local abre automáticamente la URL pública. La versión
 - PostgreSQL/Supabase con RLS para sincronización.
 - Estado V3 centrado en posiciones y tabla `portfolio_data_v3` separada de V2. Los ETF conservan `ticker + mercado`, ISIN, moneda de listado y símbolo de cotización como metadatos compatibles.
 - Chart.js para gráficos.
-- Binance Spot, CoinGecko, CryptoCompare, Yahoo Finance, DolarApi.com y Dolarazo para precios y CCL actual.
+- Binance Spot, CoinGecko, CryptoCompare y Yahoo Finance para precios; DolarApi.com para la referencia MEP.
 - TradingView para gráficos técnicos.
 
 ### Preparación para futuras conciliaciones de broker

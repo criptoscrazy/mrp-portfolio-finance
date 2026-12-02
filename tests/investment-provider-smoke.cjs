@@ -74,14 +74,14 @@ const providerHosts=new Set(['data-api.binance.vision','api.coingecko.com','min-
         return {id:item.id,symbol:asset.quoteSymbol||item.sym,unit:marketQuoteUnit(asset),price:Number(asset.cur)||null,
           source:item.source,time:item.sourceTimestamp,status:priceStatusFor(asset),pnl:item.pnlUSD};
       }),
-      ccl:ST.cedearCurrentCclDecimal, cclSource:ST.cedearCurrentCclSource,
+      mep:ST.cedearCurrentMepDecimal, mepSource:ST.cedearCurrentMepSource,
       same:portfolioStatesEqual(ST,window.syntheticBefore)
     }));
     console.log(JSON.stringify({mode:publicMode?'public':'local',release:expected,...first,responses:[...responses]}));
     assert(first.same,'Quote update altered a financial record');
     assert(first.quotes.every(quote=>quote.price>0&&Number.isFinite(Date.parse(quote.time))&&quote.pnl!==null&&
       !['pending','stale','freshness_unknown'].includes(quote.status)),'A required provider quote was missing or stale');
-    assert(Number(first.ccl)>0&&first.cclSource,'The CEDEAR conversion was not fetched');
+    assert(Number(first.mep)>0&&first.mepSource,'The CEDEAR conversion was not fetched');
     if(forceReader)assert(responses.has('r.jina.ai:200'),'The Yahoo reader did not receive a live response');
     // Later refreshes only need crypto. The first refresh exercises the full market pipeline.
     await page.route('**/*',route=>{

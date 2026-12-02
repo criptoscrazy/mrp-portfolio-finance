@@ -181,7 +181,7 @@ const tests = String.raw`
   assert.strictEqual(groups.find(group=>group.sym==='NVDA').averages.USD_MEP,'7.4401845','NVDA debe promediar 7.4401845');
   assert.strictEqual(groups.find(group=>group.sym==='TSLA').averages.USD_MEP,'21.64753623','TSLA debe promediar 21.64753623');
   assert.strictEqual(apple.pnlARS,null,'Sin equivalente histórico ARS el resultado nominal debe quedar pendiente');
-  assert.strictEqual(apple.pnlImplicitUSD,null,'Sin precio/CCL actual el resultado implícito debe quedar pendiente');
+  assert.strictEqual(apple.pnlImplicitUSD,null,'Sin precio/MEP actual el resultado implícito debe quedar pendiente');
 
   const mixedLot={...makeLot('mixed','AAPL','2025-10-01','1','10','10','MIXED'),purchaseCurrency:'USD_CABLE'};
   ST.cedearExpenses=[{id:'fee1',lotId:'mixed',concept:'Comisión ARS',amountDecimal:'100',currency:'ARS'}];
@@ -197,6 +197,9 @@ const tests = String.raw`
   assert(localStorage.getItem(CEDEAR_MIGRATION_BACKUP_KEY),'La carga debe generar backup antes de migrar');
   assert.strictEqual(ST.otros[0].schemaVersion,'cedear-lots-v1','La carga debe migrar el registro anterior');
   ST = sanitizePortfolioState({ ...base, otros:lots,cedearExpenses:[],cedearValuations:[],snaps:[] });
+  ST.otros[0].cur=24000;
+  ST.cedearCurrentCclDecimal='1800';
+  assert.strictEqual(consolidateCedears().find(group=>group.sym==='AAPL').currentValueUSD,null,'Un CCL previo no sustituye al MEP');
 
   renderAll = () => {};
   updateMarketHours = () => {};
@@ -207,7 +210,7 @@ const tests = String.raw`
   let scheduledSyncs = 0;
   scheduleCloudSync = () => { scheduledSyncs++; };
   fetchWithFallback = async url => {
-    if (url.includes('dolarapi.com/v1/dolares/contadoconliqui')) return { ok:true, json:async () => ({ venta:1200, fechaActualizacion:'2026-08-04T10:00:00.000Z' }) };
+    if (url.includes('dolarapi.com/v1/dolares/bolsa')) return { ok:true, json:async () => ({ moneda:'USD',casa:'bolsa',venta:1200, fechaActualizacion:'2026-08-04T10:00:00.000Z' }) };
     if (url.includes('MSFT')) return { ok:true, json:async () => ({ chart:{ result:[{ meta:{ regularMarketPrice:210, chartPreviousClose:205, currency:'USD', regularMarketTime:1785517200 } }] } }) };
     if (url.includes('AAPL.BA')||url.includes('NVDA.BA')||url.includes('TSLA.BA')) return { ok:true, json:async () => ({ chart:{ result:[{ meta:{ regularMarketPrice:24000, chartPreviousClose:23500, currency:'ARS', regularMarketTime:1785517200 } }] } }) };
     return null;
@@ -220,19 +223,19 @@ const tests = String.raw`
   assert.strictEqual(updatedCedear.quoteSymbol, 'AAPL.BA', 'Debe consultar el ticker BYMA');
   assert.strictEqual(updatedCedear.quoteCurrency, 'ARS', 'Debe conservar la moneda ARS');
   assert(updatedCedear.priceSource.includes('BYMA'), 'Debe identificar la fuente BYMA');
-  assert.strictEqual(ST.cedearCurrentCclDecimal, '1200', 'Debe guardar el CCL automático válido');
-  assert.strictEqual(ST.cedearCurrentCclMode, 'auto', 'Debe identificar la fuente automática del CCL');
-  assert.strictEqual(ST.cedearCurrentCclMethod, 'CCL venta', 'Debe conservar la modalidad de CCL utilizada');
-  assert(ST.cedearCurrentCclSourceTimestamp, 'Debe conservar el timestamp de la fuente del CCL');
-  assert(ST.cedearCurrentCclRetrievedAt, 'Debe conservar cuándo MRP consultó el CCL');
+  assert.strictEqual(ST.cedearCurrentMepDecimal, '1200', 'Debe guardar el MEP automático válido');
+  assert.strictEqual(ST.cedearCurrentMepMode, 'auto', 'Debe identificar la fuente automática del MEP');
+  assert.strictEqual(ST.cedearCurrentMepMethod, 'MEP venta', 'Debe conservar la modalidad de CCL utilizada');
+  assert(ST.cedearCurrentMepSourceTimestamp, 'Debe conservar el timestamp de la fuente del MEP');
+  assert(ST.cedearCurrentMepRetrievedAt, 'Debe conservar cuándo MRP consultó el CCL');
   assert(updatedCedear.priceSourceTimestamp, 'Debe conservar el timestamp de la cotización BYMA');
   assert(updatedCedear.priceRetrievedAt, 'Debe conservar cuándo MRP consultó la cotización BYMA');
   assert.strictEqual(updatedCedear.priceStatus, 'last_close', 'Una cotización antigua debe identificarse como último cierre, no como tiempo real');
   const valuedApple=consolidateCedears().find(group=>group.sym==='AAPL');
   assert.strictEqual(valuedApple.historicalUSD, '9042.97', 'El coste USD MEP debe ser el importe histórico real pagado');
-  assert.strictEqual(valuedApple.currentValueUSD, '16440', 'El valor actual USD debe ser ARS dividido por CCL actual');
-  assert.strictEqual(valuedApple.pnlUSD, '7397.03', 'La G/P USD no debe depender del CCL histórico');
-  assert(valuedApple.quoteCclSkewMs >= 0, 'La valoración CEDEAR debe conservar el desfase entre CCL y cotización');
+  assert.strictEqual(valuedApple.currentValueUSD, '16440', 'El valor actual USD debe ser ARS dividido por MEP actual');
+  assert.strictEqual(valuedApple.pnlUSD, '7397.03', 'La G/P USD no debe depender del MEP histórico');
+  assert(valuedApple.quoteMepSkewMs >= 0, 'La valoración CEDEAR debe conservar el desfase entre MEP y cotización');
   const consolidatedSummary=portfolioSummary();
   const consolidatedCedears=consolidatedSummary.valued.filter(item=>item.assetClass==='CEDEARs');
   assert.strictEqual(consolidatedCedears.length, 3, 'El Dashboard debe consolidar los seis lotes en tres posiciones CEDEAR sin duplicarlos');
@@ -248,7 +251,7 @@ const tests = String.raw`
     assert.strictEqual(row.quantity,quantity,symbol+' debe conservar cantidad abierta');
     assert.strictEqual(row.costUSD,cost,symbol+' debe reutilizar coste USD con gastos registrados');
     assert.strictEqual(row.averageUSD,average,symbol+' debe conservar promedio preciso');
-    assert.strictEqual(row.currentUSD,20,symbol+' debe usar 24000 ARS / 1200 CCL');
+    assert.strictEqual(row.currentUSD,20,symbol+' debe usar 24000 ARS / 1200 MEP');
     assert.strictEqual(row.count,count,symbol+' debe contar los lotes registrados');
     assert(Math.abs(row.currentUSD*quantity-Number(group.currentValueUSD))<1e-8,'El precio unitario debe coincidir con la valoración principal');
   }
@@ -272,21 +275,21 @@ const tests = String.raw`
     ST=JSON.parse(meanStateBefore);
     if(missing==='cost')ST.otros.find(lot=>lot.id==='a1').totalCostDecimal=null;
     if(missing==='price')ST.otros.filter(lot=>lot.sym==='AAPL').forEach(lot=>lot.cur=null);
-    if(missing==='ccl')ST.cedearCurrentCclDecimal=null;
+    if(missing==='ccl')ST.cedearCurrentMepDecimal=null;
     if(missing==='currency')ST.otros.find(lot=>lot.id==='a1').purchaseCurrency='ARS';
     const row=positionCostMeanRows().find(item=>item.sym==='AAPL');
     if(missing==='cost'||missing==='currency'){
       assert.strictEqual(row.costUSD,null,'Sin coste USD fiable no debe inventarse un total');
       assert.strictEqual(row.averageUSD,null,'No debe reconstruir el coste usando el precio original ni CCL histórico');
-    }else assert.strictEqual(row.currentUSD,null,'Sin cotización o CCL válido el precio debe ser N/D');
+    }else assert.strictEqual(row.currentUSD,null,'Sin cotización o MEP válido el precio debe ser N/D');
     renderDCA();
     const markup=$('dcaTb').children.find(item=>item.innerHTML.includes('Apple Inc.')).innerHTML;
     assert(markup.includes('Pendiente')&&markup.includes('N/D'),'Un dato imprescindible ausente debe quedar pendiente');
     assert(!markup.includes('Ganando')&&!markup.includes('Perdiendo'),'No debe inventar una comparación de rentabilidad');
   }
   for(const invalidCcl of ['0','-1','Infinity','invalid']){
-    ST=JSON.parse(meanStateBefore);ST.cedearCurrentCclDecimal=invalidCcl;
-    assert.strictEqual(positionCostMeanRows().find(row=>row.sym==='AAPL').currentUSD,null,'El CCL inválido no debe producir un precio');
+    ST=JSON.parse(meanStateBefore);ST.cedearCurrentMepDecimal=invalidCcl;
+    assert.strictEqual(positionCostMeanRows().find(row=>row.sym==='AAPL').currentUSD,null,'El MEP inválido no debe producir un precio');
   }
   for(const invalidCost of [undefined,'invalid','-1']){
     ST=JSON.parse(meanStateBefore);ST.otros.find(lot=>lot.id==='a1').totalCostDecimal=invalidCost;
@@ -320,12 +323,20 @@ const tests = String.raw`
   assert.strictEqual($('dcaTitle').textContent,'Average cost per position','La vista EN debe tener el nuevo nombre');
   LANG='es';renderDCA();
   assert.strictEqual(JSON.stringify(ST),meanStateBefore,'La revisión completa debe conservar los seis lotes, Historial y snapshots');
-  const retainedCCL=ST.cedearCurrentCclDecimal;
+  const retainedMEP=ST.cedearCurrentMepDecimal;
   fetchWithFallback = async () => null;
-  assert.strictEqual(await refreshCedearCurrentCCL(), false, 'Debe informar si no hay CCL automático disponible');
-  assert.strictEqual(ST.cedearCurrentCclDecimal, retainedCCL, 'Un fallo de fuente no debe reemplazar el CCL válido por cero');
+  assert.strictEqual(await refreshCedearCurrentMEP(), false, 'Debe informar si no hay MEP automático disponible');
+  assert.strictEqual(ST.cedearCurrentMepDecimal, retainedMEP, 'Un fallo de fuente no debe reemplazar el MEP válido por cero');
+  fetchWithFallback = async url => ({ok:true,json:async()=>url.includes('/ambito/')
+    ?{moneda:'USD',casa:'bolsa',venta:1210,fechaActualizacion:'2026-08-04T10:00:00.000Z'}
+    :{moneda:'USD',casa:'contadoconliqui',venta:2000,fechaActualizacion:'2026-08-04T10:00:00.000Z'}});
+  assert.strictEqual(await refreshCedearCurrentMEP(),true,'El MEP de respaldo sirve tras rechazar una respuesta CCL');
+  assert.strictEqual(ST.cedearCurrentMepDecimal,'1210');
+  fetchWithFallback=async()=>({ok:true,json:async()=>({moneda:'USD',casa:'bolsa',venta:2000})});
+  assert.strictEqual(await refreshCedearCurrentMEP(),false,'Una referencia sin fecha no se presenta como reciente');
+  assert.strictEqual(ST.cedearCurrentMepDecimal,'1210');
   fetchWithFallback = async url => {
-    if (url.includes('dolarapi.com/v1/dolares/contadoconliqui')) return { ok:true, json:async () => ({ venta:1200, fechaActualizacion:'2026-08-04T10:00:00.000Z' }) };
+    if (url.includes('dolarapi.com/v1/dolares/bolsa')) return { ok:true, json:async () => ({ moneda:'USD',casa:'bolsa',venta:1200, fechaActualizacion:'2026-08-04T10:00:00.000Z' }) };
     if (url.includes('MSFT')) return { ok:true, json:async () => ({ chart:{ result:[{ meta:{ regularMarketPrice:210, chartPreviousClose:205, currency:'USD', regularMarketTime:1785517200 } }] } }) };
     if (url.includes('AAPL.BA')||url.includes('NVDA.BA')||url.includes('TSLA.BA')) return { ok:true, json:async () => ({ chart:{ result:[{ meta:{ regularMarketPrice:24000, chartPreviousClose:23500, currency:'ARS', regularMarketTime:1785517200 } }] } }) };
     return null;
@@ -334,7 +345,14 @@ const tests = String.raw`
   assert.strictEqual(localStorage.getItem('mrp_last_local_change'), '2026-07-31T09:00:00Z', 'La actualización automática no debe cambiar el timestamp de usuario');
   assert.strictEqual(scheduledSyncs, 0, 'La actualización automática no debe subir cotizaciones a la nube');
 
+  const legacyValuation={id:'legacy-ccl-same-day',date:today(),sym:'AAPL',cedearPriceArsDecimal:'23000',cclDecimal:'1800',source:'Valoración CCL de prueba'};
+  ST.cedearValuations.push(legacyValuation);
   await updatePrices({ automatic:false });
+  assert.deepStrictEqual(ST.cedearValuations.find(row=>row.id===legacyValuation.id),legacyValuation,'El MEP no reescribe una valoración CCL anterior del mismo día');
+  assert.strictEqual(ST.cedearValuations.filter(row=>row.sym==='AAPL'&&row.date===today()&&row.mepDecimal==='1200').length,1);
+  const savedValuations=JSON.stringify(ST.cedearValuations);
+  recordCedearMEPValuations();
+  assert.strictEqual(JSON.stringify(ST.cedearValuations),savedValuations,'El mismo día conserva ambas referencias sin duplicar MEP');
   assert.strictEqual(ST.snaps.length, 1, 'La actualización manual sí debe mantener la evolución diaria');
   assert.notStrictEqual(localStorage.getItem('mrp_last_local_change'), '2026-07-31T09:00:00Z', 'La actualización manual debe sincronizar su snapshot');
   assert.strictEqual(scheduledSyncs, 1, 'La actualización manual sí debe programar la sincronización');

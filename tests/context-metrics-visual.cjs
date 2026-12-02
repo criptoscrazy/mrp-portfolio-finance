@@ -100,7 +100,7 @@ const chartAsset=process.env.MRP_TEST_CHART_ASSET;
     assert.equal(await page.evaluate(()=>metricAssetClass()),null,'Cross-category views retain global scope');
     assert.equal(await page.evaluate(()=>$('kV').textContent===fmt(portfolioSummary().totalUSD)),true);
     assert.equal(await page.evaluate(()=>JSON.stringify(ST)),before,'Navigation must not alter any financial data');
-    await page.evaluate(()=>{showTab('otros');showOtrosTab('cedeares');ST.cedearCurrentCclDecimal='1500';renderAll();});
+    await page.evaluate(()=>{showTab('otros');showOtrosTab('cedeares');ST.cedearCurrentMepDecimal='1500';renderAll();});
     assert.equal(await page.evaluate(()=>$('kV').textContent===fmt(portfolioSummary().byClass.CEDEARs)),true,'CCL refresh uses the common valuation');
     await page.evaluate(()=>{showTab('crypto');ST.crypto[0].cur=65000;renderAll();});
     assert.equal(await page.evaluate(()=>$('kV').textContent===fmt(portfolioSummary().byClass.Cripto)),true,'Price refresh uses the same Dashboard value');
