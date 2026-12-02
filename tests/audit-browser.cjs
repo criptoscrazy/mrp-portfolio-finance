@@ -34,6 +34,41 @@ const root=path.resolve(__dirname,'..');let checks=0;const check=(v,m)=>{assert(
     csvPendingOps=[2,3].map(i=>({sym:'BTC',date:'2026-01-03',type:'COMPRA',qty:1,price:100,comm:0,importId:'other-source:'+i}));showImportPreview(csvPendingOps,'synthetic.csv');confirmCSVImport();return {qty:ST.crypto[0].qty,count:ST.hist.length};
    });check(repeated.qty===12&&repeated.count===4,'Identical legitimate rows retain distinct source IDs');
   });
+  await scenario('Binance Spot CSV respeta la hora y conserva los gastos',async page=>{
+   await page.evaluate(()=>{
+    ST=emptyPortfolioState();
+    ST.crypto=[{id:'sol',positionId:'pos_sol',sym:'SOL',name:'Solana',wallet:'Binance',qty:0,buy:100,
+      openCost:0,status:'closed',date:'2000-01-01'}];
+    window.importSyntheticBinance=()=>processCSV(new File([[
+      'Date(UTC),Pair,Side,Price,Executed,Amount,Fee',
+      '2000-01-02 12:00:00,SOLUSDT,SELL,150,2SOL,300USDT,0.02BNB',
+      '2000-01-02 09:00:00,SOLUSDT,BUY,100,10SOL,1000USDT,1SOL'
+    ].join('\n')],'synthetic.csv',{type:'text/csv'}));
+    window.importSyntheticBinance();
+   });
+   const preview=page.locator('#csvModal');
+   await preview.waitFor();
+   assert.match(await preview.innerText(),/0\.02 BNB/);
+   assert.match(await preview.innerText(),/12:00:00 UTC/);
+   const sell=preview.locator('tbody tr').filter({hasText:'0.02 BNB'});
+   await sell.getByText('Conversión a USD',{exact:true}).click();
+   await sell.getByLabel('USD por unidad de la moneda del par').fill('1');
+   await sell.getByLabel('Comisión total en USD').fill('4');
+   await sell.getByLabel('Fuente de la conversión').fill('Extracto ficticio');
+   await preview.locator('#btnConfirmImport').click();
+   await preview.waitFor({state:'detached'});
+   const result=await page.evaluate(()=>{
+    const saved=JSON.parse(localStorage.getItem(SKEY));
+    return {snapshot:saved.hist.map(row=>[row.type,row.executionSequence,row.feeAsset,row.feeAmountDecimal]),
+      qty:saved.crypto[0].qty,fee:saved.hist[0]?.feeUsdDecimal,net:saved.hist[0]?.netProceeds};
+   });
+   assert.deepEqual(result,{snapshot:[['VENTA',2,'BNB','0.02'],['COMPRA',1,'SOL','1']],qty:7,fee:'4',net:296});
+   await page.evaluate(()=>window.importSyntheticBinance());
+   await preview.waitFor();
+   await preview.locator('#btnConfirmImport').click();
+   await preview.waitFor({state:'detached'});
+   check(await page.evaluate(()=>ST.hist.length===2),'Reimport does not change quantity or original records');
+  });
   await scenario('H03 backup JSON con disco lleno',async page=>{
    await page.evaluate(()=>{
     ST=emptyPortfolioState();ST.stocks=[{id:'test',positionId:'pos_test',sym:'OLD',name:'Original',qty:1,buy:100,openCost:100,date:'2026-01-01'}];save(true,{scheduleSync:false});

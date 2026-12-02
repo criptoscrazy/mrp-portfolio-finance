@@ -114,10 +114,10 @@ Las APIs externas pueden fallar, limitar solicitudes o devolver datos temporalme
 
 Los precios actuales de CEDEAR se consultan con el ticker de BYMA en ARS (por ejemplo, `AAPL.BA`). El valor actual estimado en USD MEP es `valor ARS / MEP actual`. Para lotes comprados en USD MEP, la rentabilidad se compara con el coste realmente pagado en dólares.
 
-- **Actualizar MEP** consulta la referencia MEP venta de DolarApi.com y, como respaldo, la de Ámbito vía DolarApi.com. La app muestra fuente y fecha. También admite una referencia MEP manual.
+- **Actualizar MEP** consulta MEP venta de DolarApi.com. Si falla, prueba CriptoYa (MEP AL30, contado inmediato) y después Ámbito vía DolarApi.com. La app muestra la metodología, fuente y fecha de la referencia usada. También admite una referencia MEP manual.
 - Si falta el precio en ARS o una referencia MEP, el valor en dólares queda pendiente. El resultado nominal ARS se muestra cuando hay base histórica válida.
 - La cronología conserva las valoraciones antiguas identificadas como CCL. Las nuevas se identifican como MEP. La conversión de referencia es una estimación; el importe ejecutado se registra con el comprobante del broker.
-- Una venta reduce las cantidades disponibles de los lotes sin reescribir su cantidad, coste, moneda, ratio, ticket ni fecha originales.
+- Una venta consume primero los lotes más antiguos (FIFO). La posición y la cronología aplican el mismo prorrateo de gastos sobre las unidades remanentes, conservando la moneda de cada gasto y el lote original.
 - **Ver compras / lotes → Ventas registradas** permite rectificar una venta CEDEAR aún sin acreditar. El Historial conserva el asiento original y añade un registro vinculado por cada rectificación y por la liquidación efectiva.
 - **Comprar** prepara una nueva carga para la misma posición; **Vender** impide superar la cantidad disponible.
 
@@ -155,9 +155,11 @@ V3 utiliza `mrp_portfolio_v3` en el navegador y `portfolio_data_v3` en Supabase.
 
 **Historial es un registro cronológico automático y de solo lectura.** No es una segunda pantalla para modificar la cartera. Las compras y ventas se introducen una sola vez desde la posición correspondiente.
 
+Las nuevas operaciones se validan por posición y custodio. Cuando se informa la hora, se registra en UTC. Para operaciones manuales sin hora y para horas iguales se usa el orden de registro. Las importaciones procesan primero las ejecuciones con hora de cada día, en orden, y luego las filas sin hora, en el orden del archivo. Fechas anteriores a una operación ya registrada y horas que contradicen la secuencia conocida quedan fuera. Cuando falta un paso para una posición en la importación, sus ejecuciones posteriores requieren revisión.
+
 La aplicación admite:
 
-- Archivos Binance XLSX compatibles.
+- CSV y XLSX de operaciones Spot de Binance. La vista previa muestra el importe y el activo original de la comisión. Una comisión en el activo negociado ajusta las unidades. Las comisiones en la moneda del par se imputan con la referencia empleada para el par. Si se cobraron en otro activo, se puede aportar su equivalente en USD y la fuente en la vista previa. Si falta ese equivalente, la comisión queda pendiente y el resultado afectado se indica como provisional o insuficiente según el cálculo. La importación se aplica a la posición del activo negociado. El valor base de las stablecoins se estima a 1 USD si no se informa una conversión documentada.
 - CSV genérico con vista previa y detección de duplicados.
 
 Para un CSV genérico utiliza encabezados reconocibles como:
@@ -388,7 +390,7 @@ Con conexión, la copia local abre automáticamente la URL pública. La versión
 - PostgreSQL/Supabase con RLS para sincronización.
 - Estado V3 centrado en posiciones y tabla `portfolio_data_v3` separada de V2. Los ETF conservan `ticker + mercado`, ISIN, moneda de listado y símbolo de cotización como metadatos compatibles.
 - Chart.js para gráficos.
-- Binance Spot, CoinGecko, CryptoCompare y Yahoo Finance para precios; DolarApi.com para la referencia MEP.
+- Binance Spot, CoinGecko, CryptoCompare y Yahoo Finance para precios. DolarApi.com y CriptoYa para la referencia MEP.
 - TradingView para gráficos técnicos.
 
 ### Preparación para futuras conciliaciones de broker

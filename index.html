@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Legacy inline handlers remain allowed; external script origins and static bytes are restricted. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://dddojedzyrcjqasyomso.supabase.co wss://dddojedzyrcjqasyomso.supabase.co https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://api.coingecko.com https://min-api.cryptocompare.com https://data-api.binance.vision https://api.allorigins.win https://r.jina.ai https://dolarapi.com https://dolarazo.com.ar; frame-src https://www.tradingview.com https://s.tradingview.com https://*.tradingview-widget.com; worker-src 'self'">
-<meta name="mrp-release" content="2026-12-02.1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://dddojedzyrcjqasyomso.supabase.co wss://dddojedzyrcjqasyomso.supabase.co https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://api.coingecko.com https://min-api.cryptocompare.com https://data-api.binance.vision https://api.allorigins.win https://r.jina.ai https://dolarapi.com https://dolarazo.com.ar https://criptoya.com/api/dolar; frame-src https://www.tradingview.com https://s.tradingview.com https://*.tradingview-widget.com; worker-src 'self'">
+<meta name="mrp-release" content="2026-12-02.2">
 <title>MRP Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1139,7 +1139,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
     <div>
       <div class="logo-name">MRP Portfolio</div>
       <div class="logo-sub" id="logoSub">Investment Tracker</div>
-      <div class="logo-version" title="Versión de la aplicación">v2026-12-02.1</div>
+      <div class="logo-version" title="Versión de la aplicación">v2026-12-02.2</div>
     </div>
   </div>
   <div class="topbar-right">
@@ -1465,6 +1465,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
 
 <!-- ═══ ACCIONES ═══ -->
 <div class="section" id="tab-stocks">
+  <p class="muted" style="font-size:11px;margin:0 0 8px">PMP · Precio medio ponderado</p>
   <div class="form-row">
     <div class="f ac-wrap">
       <label>Símbolo</label>
@@ -1482,6 +1483,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
     <div class="f"><label>Precio compra (USD)</label><input id="sP" class="inp-h" type="number" placeholder="0.00" min="0" step="0.01"></div>
     <div class="f"><label>Comisión (USD)</label><input id="sComm" class="inp-h" type="number" placeholder="Sin dato" min="0" step="0.01"></div>
     <div class="f"><label>Fecha compra</label><input id="sD" class="inp-h" type="date"></div>
+      <div class="f"><label for="sExecTime">Hora UTC (opcional)</label><input id="sExecTime" class="inp-h" type="time" step="1"></div>
     <div class="f"><label>Stop Loss</label><input id="sSL" class="inp-h" type="number" placeholder="0.00" step="0.01"></div>
     <div class="f"><label>Target</label><input id="sTG" class="inp-h" type="number" placeholder="0.00" step="0.01"></div>
       <div class="f"><label>Broker / Custodio</label>
@@ -1526,6 +1528,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
 
 <!-- ═══ CRIPTO ═══ -->
 <div class="section" id="tab-crypto">
+  <p class="muted" style="font-size:11px;margin:0 0 8px">PMP · Precio medio ponderado</p>
   <div class="form-row">
     <div class="f ac-wrap">
       <label>Símbolo</label>
@@ -1539,6 +1542,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
     <div class="f"><label>Precio compra (USD)</label><input id="cP" class="inp-h" type="number" placeholder="0.00" min="0" step="0.01"></div>
     <div class="f"><label>Comisión (USD)</label><input id="cComm" class="inp-h" type="number" placeholder="Sin dato" min="0" step="0.01"></div>
     <div class="f"><label>Fecha compra</label><input id="cD" class="inp-h" type="date"></div>
+      <div class="f"><label for="cExecTime">Hora UTC (opcional)</label><input id="cExecTime" class="inp-h" type="time" step="1"></div>
     <div class="f"><label>Tipo custodia</label>
       <select id="cCust" style="height:34px;background:var(--input-bg);border:1px solid var(--br2);border-radius:8px;color:var(--tx1);padding:0 10px;width:100%">
         <option value="exchange">Exchange</option>
@@ -1623,6 +1627,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
 
   <!-- CEDEARs -->
   <div id="otrosSection-cedeares" style="display:none">
+  <p class="muted" style="font-size:11px;margin:0 0 8px">FIFO · Lotes más antiguos primero</p>
     <div style="padding:10px 14px;background:rgba(8,145,178,.08);border:1px solid rgba(8,145,178,.2);border-radius:10px;margin-bottom:12px;font-size:11px;color:var(--ct2)">
       <i class="ti ti-info-circle"></i> <strong>CEDEARs:</strong> Valoración estimada en USD MEP: precio de BYMA en ARS ÷ dólar MEP actual. Para lotes comprados en USD MEP, la rentabilidad se compara con el coste real en dólares.
     </div>
@@ -1648,6 +1653,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
       <div class="f"><label id="cedUnitPriceLabel">Precio unitario (USD MEP) *</label><input id="cedUnitPrice" class="inp-h" inputmode="decimal" placeholder="0,00" oninput="calcCEDPreview()"></div>
       <div class="f"><label id="cedTotalLabel">Costo total (USD MEP) *</label><input id="cedTotalCost" class="inp-h" inputmode="decimal" placeholder="incluye gastos" oninput="calcCEDPreview()"></div>
       <div class="f"><label>Fecha compra *</label><input id="cedDate" class="inp-h" type="date"></div>
+      <div class="f"><label for="cedExecTime">Hora UTC (opcional)</label><input id="cedExecTime" class="inp-h" type="time" step="1"></div>
       <div class="f"><label>Broker</label><input id="cedBroker" class="inp-h" list="platformsList" placeholder="IOL, Balanz, PPI..."></div>
       <div class="f"><label>N.º ticket / comprobante</label><input id="cedTicket" class="inp-h" placeholder="874213"></div>
       <div class="f"><label>Notas</label><input id="cedNote" class="inp-h" placeholder=""></div>
@@ -2567,6 +2573,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
       <div class="modal-field"><label>Comisión registrada</label><input id="positionOperationCommission" type="number" min="0" step="any" placeholder="Sin dato"></div>
       <div class="modal-field" id="positionOperationCurrencyWrap" style="display:none"><label>Moneda</label><select id="positionOperationCurrency"><option value="USD_MEP">USD MEP</option><option value="USD_CABLE">USD cable</option><option value="ARS">ARS</option></select></div>
       <div class="modal-field"><label>Fecha</label><input id="positionOperationDate" type="date"></div>
+      <div class="modal-field"><label for="positionOperationTime">Hora UTC (opcional)</label><input id="positionOperationTime" type="time" step="1"></div>
       <div class="modal-field full"><label>Notas (opcional)</label><textarea id="positionOperationNotes" placeholder="Detalle breve de la operación"></textarea></div>
     </div>
     <div class="modal-actions">
@@ -3067,7 +3074,7 @@ const PALETTE = ['#7c3aed','#0891b2','#10b981','#f59e0b','#f43f5e','#ec4899','#8
 // STATE
 // ═══════════════════════════════════════════
 const SCHEMA_VERSION = 'position-v3';
-const APP_RELEASE = '2026-12-02.1';
+const APP_RELEASE = '2026-12-02.2';
 const PUBLIC_APP_URL = 'https://criptoscrazy.github.io/mrp-portfolio-finance/';
 const SKEY = 'mrp_portfolio_v3';
 const LEGACY_SKEY = 'mrp_portfolio_v2';
@@ -3157,9 +3164,9 @@ const NUMERIC_STATE_KEYS = new Set([
   'rate', 'capital', 'ter', 'ratio', 'buyARS', 'ccl', 'buyUSD', 'priceUSD',
   'capitalUSD', 'nominal', 'buyPct', 'capUSD', 'annualInterest',
   'avgBuy', 'openCost', 'realizedPnl', 'qtyBefore', 'qtyAfter', 'avgBefore', 'avgAfter',
-  'openCostBefore', 'openCostAfter', 'executionPrice', 'grossAmount', 'commission', 'totalCost', 'netProceeds'
+  'openCostBefore', 'openCostAfter', 'executionPrice', 'grossAmount', 'commission', 'totalCost', 'netProceeds', 'executionSequence'
 ]);
-const BOOLEAN_STATE_KEYS = new Set(['checked', 'triggered', 'costUnknown', 'basisKnown']);
+const BOOLEAN_STATE_KEYS = new Set(['checked', 'triggered', 'costUnknown', 'basisKnown', 'accountingQuoteEstimated']);
 const STRING_STATE_KEYS = new Set([
   'id', 'sym', 'symbol', 'ticker', 'name', 'date', 'type', 'notes', 'note',
   'sector', 'broker', 'custody', 'wallet', 'addr', 'platform', 'expiry', 'dir',
@@ -3175,6 +3182,8 @@ const STRING_STATE_KEYS = new Set([
   'saleGroupId','currency','costCurrency','quantityBeforeDecimal','quantityAfterDecimal','costRemovedDecimal',
   'market','listingCurrency','isin','priceSymbol','instrumentId','instrumentSource','feeStatus','costFeeStatus',
   'operationSource','reconciliationStatus','brokerTradeId','brokerOrderId','executionTimestamp','externalSource',
+  'executedQuantityDecimal','tradePriceDecimal','tradeQuoteCurrency','quoteUsdRateDecimal','feeAmountDecimal',
+  'feeAsset','feeReported','feeApplication','feeUsdDecimal','conversionSource',
   'liquidityId','fromLiquidityId','toLiquidityId','balanceDecimal','availability','product','assetKind',
   'rateUSDDecimal','valuedAt','balanceBeforeDecimal','balanceAfterDecimal','destinationAmountDecimal',
   'liquidityAmountDecimal','liquidityCurrency','liquidityDate','feeDecimal','fromCurrency','toCurrency','basisUSDDecimal','liquidityStartedAt','sourcePositionId','sourceOperationId'
@@ -3190,6 +3199,59 @@ function validCalendarDate(value) {
   if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))?$/.test(value))return false;
   const day=value.slice(0,10),date=new Date(day+'T00:00:00Z');
   return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===day&&Number.isFinite(Date.parse(value));
+}
+function parseExecutionDate(value) {
+  const raw=String(value??'').trim();
+  if(/^\d{4}-\d{2}-\d{2}$/.test(raw)&&validCalendarDate(raw))return {date:raw,executionTimestamp:null};
+  const match=raw.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})(?::(\d{2})(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})?$/);
+  if(!match||!validCalendarDate(match[1])||Number(match[2])>23||Number(match[3])>59||Number(match[4]||0)>59)return null;
+  const [,day,hour,minute,seconds='00',fraction='',zone='Z']=match;
+  const time=Date.parse(`${day}T${hour}:${minute}:${seconds}${fraction}${zone}`);
+  if(!Number.isFinite(time))return null;
+  const executionTimestamp=new Date(time).toISOString();
+  return {date:executionTimestamp.slice(0,10),executionTimestamp};
+}
+
+function manualExecution(date,time) {
+  const execution=parseExecutionDate(time?`${date}T${time}Z`:date);
+  if(!execution)throw new Error('Indicá una fecha y hora UTC válidas.');
+  return execution;
+}
+
+// Append only. Replaying a retroactive trade could change previously booked costs.
+function nextExecution(operation, records=[]) {
+  const next=parseExecutionDate(operation.executionTimestamp||operation.date);
+  if(!next||next.date!==operation.date||next.date>today()||
+    (next.executionTimestamp&&Date.parse(next.executionTimestamp)>Date.now()+300000)){
+    throw new Error('Indicá una fecha de ejecución válida y no futura.');
+  }
+  let sequence=0;
+  for(const entry of records){
+    const priorDate=String(entry.date||'').slice(0,10);
+    if(priorDate>next.date||(priorDate===next.date&&next.executionTimestamp&&entry.executionTimestamp&&
+      Date.parse(entry.executionTimestamp)>Date.parse(next.executionTimestamp))){
+      throw new Error('La ejecución es anterior a una operación registrada de esta posición. Revisá la fecha y hora.');
+    }
+    if(priorDate===next.date)sequence=Math.max(sequence,Number(entry.executionSequence)||0);
+  }
+  return {...next,executionSequence:sequence+1};
+}
+
+function cedearPositionId(lot) {
+  return lot.positionId||`pos_cedear_${normalizedPositionPart(lot.sym)}_${normalizedPositionPart(lot.broker)}`;
+}
+
+function cedearExecutionHistory(positionId) {
+  return [...positionHistoryEntries({positionId}),
+    ...ST.otros.filter(lot=>lot.type==='cedeaar'&&cedearPositionId(lot)===positionId),
+    ...(ST.cedearSales||[]).filter(sale=>sale.positionId===positionId)];
+}
+
+function cedearFifoLots(lots) {
+  // Lots without a sequence precede new entries from the same day. The lot
+  // list stores recent purchases first; replay that registration order.
+  return [...lots].reverse().sort((a,b)=>a.date.localeCompare(b.date)||
+    (a.executionSequence||0)-(b.executionSequence||0));
 }
 function validPortfolioSemantics(state) {
   const numericDomain=['qty','nominal','buy','buyPct','openCost','avgBuy','capital','price','entry','comm','commission'];
@@ -3392,7 +3454,7 @@ function positionHasUnrecordedFee(asset) {
   if(!asset?.positionId)return false;
   for(const entry of ST.hist||[]){
     if(entry.positionId!==asset.positionId||entry.type!=='COMPRA'||entry.operationStatus==='reversed')continue;
-    if(knownOperationCommission(entry)===null)return true;
+    if(knownOperationCommission(entry)===null||entry.accountingQuoteEstimated)return true;
     if(entry.operationStatus==='confirmed'&&sameRecordedAmount(entry.qtyBefore,0))break;
   }
   return false;
@@ -3808,6 +3870,71 @@ function parseBinanceValue(str) {
   return { qty: parseFloat(s) || 0, sym: null };
 }
 
+const BINANCE_ASSET_CODE=/^(?=[A-Z0-9]*[A-Z])[A-Z0-9]{1,20}$/;
+const BINANCE_NUMERIC_ASSETS=['1000SATS','1INCH'];
+
+function binanceAmount(value,assets=[]) {
+  const raw=String(value??'').trim();
+  const suffix=[...assets,...BINANCE_NUMERIC_ASSETS].filter(Boolean).sort((a,b)=>b.length-a.length)
+    .find(asset=>raw.toUpperCase().endsWith(asset)&&/^[\d.,]+\s*$/.test(raw.slice(0,-asset.length)));
+  const parts=suffix?[raw,raw.slice(0,-suffix.length).trim(),suffix]:
+    raw.match(/^([\d.,]+)(?:\s+([A-Z0-9]{1,20})|([A-Z][A-Z0-9]{0,19}))?$/i);
+  if(!parts)return null;
+  const amount=dec(parts[1]),asset=(parts[2]||parts[3]||'').toUpperCase();
+  return amount!==null&&Number.isFinite(Number(amount))&&(!asset||BINANCE_ASSET_CODE.test(asset))?{amount,asset}:null;
+}
+
+const BINANCE_DOLLAR_QUOTES=new Set(['USDT','USDC','BUSD','FDUSD','TUSD','DAI','USDP']);
+const BINANCE_QUOTE_ASSETS=[...BINANCE_DOLLAR_QUOTES,'USD','ARS','EUR','BRL','GBP','BTC','ETH','BNB']
+  .sort((a,b)=>b.length-a.length);
+
+function binancePair(raw,baseHint='',quoteHint='') {
+  const pair=String(raw).toUpperCase().replace(/\s/g,'');
+  const split=pair.match(/^([A-Z0-9]{1,20})[/_-]([A-Z0-9]{1,20})$/);
+  if(split)return {base:split[1],quote:split[2]};
+  if(!/^[A-Z0-9]{2,40}$/.test(pair))return null;
+  if(baseHint&&pair.startsWith(baseHint)&&pair.length>baseHint.length)return {base:baseHint,quote:pair.slice(baseHint.length)};
+  const quote=quoteHint&&pair.endsWith(quoteHint)?quoteHint:BINANCE_QUOTE_ASSETS.find(asset=>pair.endsWith(asset)&&pair!==asset);
+  return quote?{base:pair.slice(0,-quote.length),quote}:null;
+}
+
+function binanceAccounting(operation) {
+  const {sym,tradeQuoteCurrency,tradePriceDecimal,executedQuantityDecimal,feeAmountDecimal,feeAsset,type}=operation;
+  const explicitRate=dec(operation.quoteUsdRateDecimal),source=operation.conversionSource?.trim();
+  if(operation.quoteUsdRateDecimal&&!decPositive(explicitRate)||
+      operation.feeUsdDecimal&&!decPositive(operation.feeUsdDecimal)||source?.length>300){
+    throw new Error('Revisá los valores documentados de conversión a USD.');
+  }
+  const estimated=tradeQuoteCurrency!=='USD'&&!decPositive(explicitRate)&&BINANCE_DOLLAR_QUOTES.has(tradeQuoteCurrency);
+  const rate=tradeQuoteCurrency==='USD'?'1':decPositive(explicitRate)&&source?explicitRate:estimated?'1':null;
+  if(!rate||(decPositive(explicitRate)&&tradeQuoteCurrency!=='USD'&&!source))
+    throw new Error('Falta la conversión a USD de la moneda del par y su fuente.');
+  const gross=decMul(decMul(executedQuantityDecimal,tradePriceDecimal),rate);
+  let quantity=executedQuantityDecimal,commission=null,feeApplication='unknown';
+  if(feeAmountDecimal==='0'){
+    commission='0';feeApplication='zero';
+  }else if(decPositive(feeAmountDecimal)){
+    if(feeAsset===sym){
+      quantity=type==='COMPRA'?decSub(quantity,feeAmountDecimal):decAdd(quantity,feeAmountDecimal);
+      commission='0';feeApplication='base_units';
+    }else if(feeAsset===tradeQuoteCurrency||feeAsset==='USD'){
+      commission=decMul(feeAmountDecimal,feeAsset==='USD'?'1':rate);feeApplication='quote';
+    }else if(feeAsset&&source&&decPositive(operation.feeUsdDecimal)){
+      commission=dec(operation.feeUsdDecimal);feeApplication='converted';
+    }else feeApplication='pending_conversion';
+  }
+  if(!decPositive(quantity)||!decPositive(gross)||
+      ![quantity,gross,commission??'0'].every(value=>Number.isFinite(Number(value)))||
+      (type==='VENTA'&&commission!==null&&decCmp(commission,gross)>0)){
+    throw new Error('La comisión supera el importe o las unidades ejecutadas.');
+  }
+  return {qty:Number(quantity),price:Number(decMul(tradePriceDecimal,rate)),grossAmount:Number(gross),
+    comm:Number(commission??0),feeStatus:commission===null?'not_recorded':commission==='0'?'confirmed_zero':'recorded',
+    executedQuantityDecimal,tradePriceDecimal,tradeQuoteCurrency,quoteUsdRateDecimal:rate,
+    feeAmountDecimal,feeAsset,feeApplication,feeUsdDecimal:commission,
+    conversionSource:source||null,accountingQuoteEstimated:estimated};
+}
+
 function extractBaseSym(pair) {
   // "SOLUSDT" → "SOL", "BTCUSDT" → "BTC", "USDTARS" → "USDT"
   const stables = ['USDT','BUSD','USDC','TUSD','DAI','ARS','EUR','BRL','BTC','ETH','BNB'];
@@ -3890,7 +4017,51 @@ function showImportPreview(ops, filename) {
       </div>
     </div>`;
   document.body.appendChild(modal);
+  csvPendingOps=ops;
   csvFilterChange();
+}
+
+function operationDateMarkup(operation) {
+  const time=parseExecutionDate(operation.executionTimestamp)?.executionTimestamp;
+  return escapeHTML(operation.date)+(time?`<br><small class="muted">${time.slice(11,23).replace(/\.000$/,'')} UTC</small>`:'');
+}
+
+function binanceFeeMarkup(operation) {
+  if(operation.feeAmountDecimal==null)return 'N/D';
+  return escapeHTML(operation.feeAmountDecimal+' '+(operation.feeAsset||
+    (operation.feeAmountDecimal==='0'?'':LANG==='en'?'(currency unknown)':'(moneda no informada)')));
+}
+
+function setBinanceImportConversion(index,field,value) {
+  const operation=csvPendingOps[index];
+  if(!operation?.binanceTrade||!['quoteUsdRateDecimal','feeUsdDecimal','conversionSource'].includes(field))return;
+  operation[field]=String(value).trim();
+  const status=csvImportStatus(operation).status;
+  const cell=$('csvImportStatus_'+index);
+  if(cell)cell.innerHTML=importStatusMarkup(status,operation);
+}
+
+function binanceConversionInputs(operation,index) {
+  const needsRate=operation.tradeQuoteCurrency!=='USD';
+  const needsFee=decPositive(operation.feeAmountDecimal)&&operation.feeAsset&&
+    ![operation.sym,operation.tradeQuoteCurrency,'USD'].includes(operation.feeAsset);
+  if(!needsRate&&!needsFee)return '';
+  const input=(key,label,type)=>`<label class="field">${label}<input type="${type}" ${type==='number'?'step="any" min="0" inputmode="decimal"':'maxlength="300"'} value="${escapeHTML(operation[key]||'')}" oninput="setBinanceImportConversion(${index},'${key}',this.value)"></label>`;
+  return `<details><summary>${LANG==='en'?'USD conversion':'Conversión a USD'}</summary>
+    ${needsRate?input('quoteUsdRateDecimal',LANG==='en'?'USD per quote unit':'USD por unidad de la moneda del par','number'):''}
+    ${needsFee?input('feeUsdDecimal',LANG==='en'?'Total fee in USD':'Comisión total en USD','number'):''}
+    ${input('conversionSource',LANG==='en'?'Conversion source':'Fuente de la conversión','text')}</details>`;
+}
+
+function importStatusMarkup(status,operation) {
+  if(status==='duplicate')return `<span class="pill pill-y">${LANG==='en'?'Duplicate':'Duplicado'}</span>`;
+  if(status==='review')return `<span class="pill pill-y">${LANG==='en'?'Needs review':'Requiere revisión'}</span>`;
+  if(operation.binanceTrade){
+    const accounting=binanceAccounting(operation);
+    if(accounting.feeStatus==='not_recorded')return `<span class="pill pill-y">${LANG==='en'?'Fee pending':'Comisión pendiente'}</span>`;
+    if(accounting.accountingQuoteEstimated)return `<span class="pill pill-y">${LANG==='en'?'Estimated USD':'USD estimado'}</span>`;
+  }
+  return `<span class="pill pill-g">${LANG==='en'?'New':'Nuevo'}</span>`;
 }
 
 function csvFilterChange() {
@@ -3905,17 +4076,15 @@ function csvFilterChange() {
   tb.innerHTML = filtered.slice(0, 100).map(o => {
     const status = csvImportStatus(o).status;
     const isDup = status === 'duplicate';
-    const statusPill = isDup
-      ? `<span class="pill pill-y">${LANG === 'en' ? 'Duplicate' : 'Duplicado'}</span>`
-      : status === 'review' ? `<span class="pill pill-y">${LANG === 'en' ? 'Needs review' : 'Requiere revisión'}</span>` : `<span class="pill pill-g">${LANG === 'en' ? 'New' : 'Nuevo'}</span>`;
+    const index=csvPendingOps.indexOf(o);
     return `<tr style="${isDup ? 'opacity:.5' : ''}">
-      <td style="padding:7px 10px;border-bottom:1px solid var(--br);color:var(--tx2);font-size:10px">${escapeHTML(o.date)}</td>
+      <td style="padding:7px 10px;border-bottom:1px solid var(--br);color:var(--tx2);font-size:10px">${operationDateMarkup(o)}</td>
       <td style="padding:7px 10px;border-bottom:1px solid var(--br)"><span class="pill ${o.type === 'COMPRA' ? 'pill-g' : 'pill-r'}">${escapeHTML(o.type)}</span></td>
       <td style="padding:7px 10px;border-bottom:1px solid var(--br);font-weight:700;color:var(--cv3)">${escapeHTML(o.sym)}</td>
       <td style="padding:7px 10px;border-bottom:1px solid var(--br);font-variant-numeric:tabular-nums">${escapeHTML(o.qty)}</td>
-      <td style="padding:7px 10px;border-bottom:1px solid var(--br);font-variant-numeric:tabular-nums">${o.price ? fmt(o.price) : '—'}</td>
-      <td style="padding:7px 10px;border-bottom:1px solid var(--br);color:var(--tx3)">${o.comm ? fmt(o.comm) : '—'}</td>
-      <td style="padding:7px 10px;border-bottom:1px solid var(--br)">${statusPill}</td>
+      <td style="padding:7px 10px;border-bottom:1px solid var(--br);font-variant-numeric:tabular-nums">${o.binanceTrade?escapeHTML(o.tradePriceDecimal+' '+o.tradeQuoteCurrency):o.price?fmt(o.price):'—'}</td>
+      <td style="padding:7px 10px;border-bottom:1px solid var(--br);color:var(--tx3)">${o.binanceTrade?binanceFeeMarkup(o)+(isDup?'':binanceConversionInputs(o,index)):o.comm?fmt(o.comm):'—'}</td>
+      <td id="csvImportStatus_${index}" style="padding:7px 10px;border-bottom:1px solid var(--br)">${importStatusMarkup(status,o)}</td>
     </tr>`;
   }).join('');
 
@@ -3925,14 +4094,17 @@ function csvFilterChange() {
 
 function resolveImportedPosition(operation) {
   let candidates=Object.entries(standardPositionCollections()).flatMap(([scope,items])=>
-    items.filter(item=>item.sym===operation.sym&&!positionIsClosed(item,scope)).map(asset=>({scope,asset}))
+    items.filter(item=>item.sym===operation.sym).map(asset=>({scope,asset}))
   );
   if(operation.custodian)candidates=candidates.filter(item=>normalizedPositionPart(positionCustodian(item.asset,item.scope))===normalizedPositionPart(operation.custodian));
-  if(String(operation.notes||'').toLowerCase().includes('binance')){
+  if(operation.binanceTrade){
+    candidates=candidates.filter(item=>item.scope==='crypto'&&/\bbinance\b/i.test(positionCustodian(item.asset,item.scope)));
+  }else if(String(operation.notes||'').toLowerCase().includes('binance')){
     const binance=candidates.filter(item=>item.scope==='crypto'&&String(item.asset.wallet||'').toLowerCase().includes('binance'));
     if(binance.length)candidates=binance;
   }
-  return candidates.length===1?candidates[0]:null;
+  const active=candidates.filter(item=>!positionIsClosed(item.asset,item.scope));
+  return active.length===1?active[0]:candidates.length===1?candidates[0]:null;
 }
 
 function csvOperationKey(operation, target) {
@@ -3944,28 +4116,54 @@ function csvImportStatus(operation) {
   const importId=operation.importId || csvOperationKey(operation,target);
   if ((ST.hist||[]).some(h=>h.operationSource==='csv' && h.brokerTradeId===importId)) return {status:'duplicate',target,importId};
   if(!target || !['COMPRA','VENTA'].includes(operation.type) || !validCalendarDate(operation.date) || operation.qty<=0 || operation.price<=0 || !Number.isFinite(operation.qty*operation.price)) return {status:'review',target,importId};
-  const match=(ST.hist||[]).some(h=>!(h.operationSource==='csv' && h.brokerTradeId && h.brokerTradeId.slice(0,h.brokerTradeId.lastIndexOf(':'))===importId.slice(0,importId.lastIndexOf(':'))) && h.positionId===target.asset.positionId && h.type===operation.type && h.sym===operation.sym && h.date===operation.date && Number(h.qty)===Number(operation.qty) && Number(h.executionPrice??h.price)===Number(operation.price) && Number(h.commission??h.comm??0)===Number(operation.comm||0));
+  if(operation.binanceTrade){
+    try{binanceAccounting(operation);}catch{return {status:'review',target,importId};}
+  }
+  const fileIdentity=id=>id.slice(0,id.lastIndexOf(':'));
+  const match=(ST.hist||[]).some(h=>
+    !(h.operationSource==='csv'&&h.brokerTradeId&&fileIdentity(h.brokerTradeId)===fileIdentity(importId))&&
+    h.positionId===target.asset.positionId&&h.type===operation.type&&h.sym===operation.sym&&h.date===operation.date&&
+    (!h.executionTimestamp||!operation.executionTimestamp||h.executionTimestamp===operation.executionTimestamp)&&
+    Number(h.executedQuantityDecimal??h.qty)===Number(operation.qty)&&Number(h.tradePriceDecimal??h.executionPrice??h.price)===Number(operation.price)&&
+    Number(h.feeAmountDecimal??h.commission??h.comm??0)===Number(operation.feeAmountDecimal??operation.comm??0)&&
+    (!h.tradeQuoteCurrency||!operation.tradeQuoteCurrency||h.tradeQuoteCurrency===operation.tradeQuoteCurrency)&&
+    (!h.feeAsset||!operation.feeAsset||h.feeAsset===operation.feeAsset));
   // A different source may contain the same execution. Never silently discard it or apply it twice.
   if(match)return {status:'review',target,importId};
   return {status:'new',target,importId};
 }
 function confirmCSVImport() {
   const symF=$('csvSymFilter')?.value||'all',typeF=$('csvTypeFilter')?.value||'all';
-  const selected=csvPendingOps.filter(o=>(symF==='all'||o.sym===symF)&&(typeF==='all'||o.type===typeF));
+  const pending=csvPendingOps.map((o,index)=>o.importId?o:{...o,importId:'preview:'+csvOperationKey(o,resolveImportedPosition(o))+':'+index})
+    .sort((a,b)=>a.date.localeCompare(b.date)||(a.executionTimestamp||'~').localeCompare(b.executionTimestamp||'~'));
   let added=0,skipped=0,ambiguous=0;
-  // Distinct rows remain distinct, including identical legitimate executions in one file.
-  selected.forEach((o,index)=>{
-    if(!o.importId)o={...o,importId:'preview:'+csvOperationKey(o,resolveImportedPosition(o))+':'+index};
-    const decision=csvImportStatus(o);
-    if(decision.status==='duplicate'){skipped++;return;}
-    if(decision.status==='review'){ambiguous++;return;}
-    try {
-      applyPositionOperation(decision.target.asset,decision.target.scope,o.type,{qty:o.qty,price:o.price,comm:o.comm||0,feeStatus:o.feeStatus,date:o.date,notes:o.notes||'Importación CSV',operationSource:'csv',brokerTradeId:decision.importId,externalSource:o.externalSource||'CSV'});
-      added++;
-    } catch(error) { ambiguous++; }
-  });
-  ST.hist.sort((a,b)=>b.date.localeCompare(a.date));
-  save();renderAll();
+  try{
+    commitLiquidityMutation(()=>{
+      // Stop at a failed execution for its position. Later fills could otherwise consume the wrong basis.
+      const blocked=new Set();
+      for(const o of pending){
+        if(symF!=='all'&&o.sym!==symF)continue;
+        const decision=csvImportStatus(o),positionId=decision.target?.asset.positionId;
+        if(typeF!=='all'&&o.type!==typeF){
+          if(positionId&&decision.status!=='duplicate')blocked.add(positionId);
+          continue;
+        }
+        if(decision.status==='duplicate'){skipped++;continue;}
+        if(decision.status==='review'||blocked.has(positionId)){
+          if(positionId)blocked.add(positionId);
+          ambiguous++;continue;
+        }
+        try{
+          applyPositionOperation(decision.target.asset,decision.target.scope,o.type,{...o,notes:o.notes||'Importación CSV',operationSource:'csv',brokerTradeId:decision.importId,externalSource:o.externalSource||'CSV'});
+          added++;
+        }catch{
+          blocked.add(positionId);ambiguous++;
+        }
+      }
+    });
+  }catch(error){
+    showToast(error.message,'err',6000);return;
+  }
   $('csvModal')?.remove();
   $('csvPreview').textContent=`${added} importados · ${skipped} ya importados · ${ambiguous} requieren revisión`;
   showToast(`${added} operaciones importadas · ${ambiguous} requieren revisión`,ambiguous?'warn':'ok',5000);
@@ -3997,6 +4195,11 @@ function processCSV(file) {
       const separator=firstLine.includes(';')?';':',';
       const rows=parseCSVRows(text,separator),fingerprint=await importFingerprint(new TextEncoder().encode(text));
       if(rows.length<2)throw new Error('Archivo vacío o inválido.');
+      const binanceColumns=binanceTradeColumns(rows[0]);
+      if(binanceColumns&&binanceColumns.fee>=0){
+        previewBinanceTrades(file,rows,fingerprint,'Binance CSV');
+        return;
+      }
       const headers=rows[0].map(h=>h.trim().toLowerCase());
       const normalizedHeader=value=>value.replace(/[^a-z0-9áéíóúñ]/g,'');
       const column=(...keys)=>{
@@ -4014,14 +4217,14 @@ function processCSV(file) {
         const cell=col=>String(cols[col]??'').trim();
         const sym=extractBaseSym(cell(symColumn).toUpperCase());
         const qty=parseBinanceValue(cell(qtyColumn)).qty,price=Number(cell(priceColumn)),comm=feeColumn>=0&&cell(feeColumn)!==''?Number(cell(feeColumn)):0;
-        const date=dateColumn>=0?cell(dateColumn).split(' ')[0]:today(),rawType=typeColumn>=0?cell(typeColumn).toUpperCase():'BUY';
+        const execution=parseExecutionDate(cell(dateColumn)),rawType=cell(typeColumn).toUpperCase();
         const type=/^(BUY|COMPRA)$/.test(rawType)?'COMPRA':/^(SELL|VENTA)$/.test(rawType)?'VENTA':null;
         const custodian=brokerColumn>=0?cell(brokerColumn):'';
-        if(!/^[A-Z0-9.^_-]{1,24}$/.test(sym)||!type||!validCalendarDate(date)||!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<=0||!Number.isFinite(comm)||comm<0){rejected++;return;}
+        if(!/^[A-Z0-9.^_-]{1,24}$/.test(sym)||!type||!execution||!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<=0||!Number.isFinite(comm)||comm<0){rejected++;return;}
         const externalId=idColumn>=0?cell(idColumn):'';
         if(externalId.length>120||custodian.length>100){rejected++;return;}
         const importId=externalId&&custodian?'execution:'+JSON.stringify([custodian,sym,externalId]):fingerprint+':'+(index+2);
-        csvPendingOps.push({date,type,sym,qty,price,comm,custodian,importId,externalSource:'CSV',notes:'CSV import',feeStatus:feeColumn>=0&&cell(feeColumn)!==''?(comm===0?'confirmed_zero':'recorded'):'not_recorded'});
+        csvPendingOps.push({...execution,type,sym,qty,price,comm,custodian,importId,externalSource:'CSV',notes:'CSV import',feeStatus:feeColumn>=0&&cell(feeColumn)!==''?(comm===0?'confirmed_zero':'recorded'):'not_recorded'});
       });
       if(!csvPendingOps.length)throw new Error('No se encontraron operaciones válidas. Revisá fecha, tipo, precio y cantidad.');
       showImportPreview(csvPendingOps,file.name);
@@ -4052,64 +4255,57 @@ async function parseBinanceXLSX(file) {
   finally {clearTimeout(timer);worker?.terminate();}
 }
 
+function binanceTradeColumns(row) {
+  const headers=row.map(value=>String(value??'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,''));
+  const column=(...names)=>headers.findIndex(header=>names.includes(header));
+  const columns={date:column('dateutc','timeutc','tiempoutc','fechautc','date','time','tiempo','fecha'),
+    pair:column('par','pair','market'),side:column('side','lado','type','tipo'),price:column('price','precio','averageprice'),
+    executed:column('executed','ejecutado','filled','qty'),amount:column('amount','cantidad','total'),
+    fee:column('fee','tarifa','commission','comision'),feeAsset:column('feeasset','feecoin','feecurrency','monedacomision'),
+    rate:column('quoteusdrate','cotizacionusd'),feeUsd:column('feeusd','comisionusd'),source:column('conversionsource','fuentedeconversion'),
+    tradeId:column('tradeid','executionid','idoperacion')};
+  return ['date','pair','side','price','executed'].every(key=>columns[key]>=0)?columns:null;
+}
+
+function readBinanceTradeRows(rows,fingerprint,externalSource) {
+  const headerRow=rows.slice(0,15).findIndex(row=>binanceTradeColumns(row));
+  if(headerRow<0)throw new Error('Formato de operaciones Binance no reconocido.');
+  const columns=binanceTradeColumns(rows[headerRow]),operations=[];
+  let rejected=0;
+  for(let i=headerRow+1;i<rows.length;i++){
+    const row=rows[i];
+    if(row.every(value=>!String(value??'').trim()))continue;
+    const cell=key=>String(row[columns[key]]??'').trim();
+    const execution=parseExecutionDate(cell('date')),rawSide=cell('side').toUpperCase();
+    const type=/^(BUY|COMPRA)$/.test(rawSide)?'COMPRA':/^(SELL|VENTA)$/.test(rawSide)?'VENTA':null;
+    const rawExecuted=cell('executed'),rawPrice=cell('price'),feeReported=cell('fee');
+    const pair=binancePair(cell('pair'),binanceAmount(rawExecuted)?.asset,binanceAmount(cell('amount'))?.asset||binanceAmount(rawPrice)?.asset);
+    const executed=binanceAmount(rawExecuted,[pair?.base]),price=binanceAmount(rawPrice,[pair?.quote]);
+    const feeAssetHint=cell('feeAsset').toUpperCase(),tradeId=cell('tradeId');
+    const fee=binanceAmount(feeReported,[feeAssetHint,pair?.base,pair?.quote]);
+    if(!execution||!type||!pair||pair.base===pair.quote||!decPositive(executed?.amount)||!decPositive(price?.amount)||
+        executed.asset&&executed.asset!==pair.base||price.asset&&price.asset!==pair.quote||cell('fee')&&!fee||
+        feeAssetHint&&!BINANCE_ASSET_CODE.test(feeAssetHint)||fee?.asset&&feeAssetHint&&fee.asset!==feeAssetHint||tradeId.length>120){
+      rejected++;continue;
+    }
+    operations.push({...execution,type,sym:pair.base,qty:Number(executed.amount),price:Number(price.amount),
+      tradeQuoteCurrency:pair.quote,executedQuantityDecimal:executed.amount,tradePriceDecimal:price.amount,
+      feeAmountDecimal:fee?.amount??null,feeAsset:(fee?.asset||feeAssetHint)||null,feeReported:feeReported||null,
+      quoteUsdRateDecimal:cell('rate'),feeUsdDecimal:cell('feeUsd'),conversionSource:cell('source'),
+      binanceTrade:true,importId:tradeId?'binance-execution:'+JSON.stringify([pair.base,pair.quote,tradeId]):fingerprint+':'+(i+1),externalSource,notes:'Binance'});
+  }
+  return {operations,rejected};
+}
+
+function previewBinanceTrades(file,rows,fingerprint,externalSource) {
+  const {operations,rejected}=readBinanceTradeRows(rows,fingerprint,externalSource);
+  if(!operations.length)throw new Error('No se encontraron operaciones Binance con fecha, par, precio y unidades válidos.');
+  showImportPreview(operations,file.name);
+  if(rejected)showToast(`${rejected} filas inválidas no se cargaron en la vista previa.`,'warn',6000);
+}
+
 function doParseBinanceXLSX(file,rows,fingerprint) {
-      // Find header row (contains "Tiempo" or "Time" or "Par")
-      let headerRow = -1;
-      for (let i = 0; i < Math.min(rows.length, 15); i++) {
-        const r = rows[i].map(v => String(v||'').toLowerCase());
-        if (r.some(v => v.includes('tiempo') || v.includes('time') || v.includes('par'))) {
-          headerRow = i; break;
-        }
-      }
-      if (headerRow < 0) { showToast(LANG === 'en' ? 'Binance format not recognized' : 'Formato Binance no reconocido', 'err'); return; }
-
-      const headers = rows[headerRow].map(v => String(v||'').toLowerCase().trim());
-      const findCol = (...keys) => { for (const k of keys) { const i = headers.findIndex(h => h.includes(k)); if (i >= 0) return i; } return -1; };
-      const colDate  = findCol('tiempo','time','fecha','date');
-      const colPair  = findCol('par','pair','symbol');
-      const colSide  = findCol('lado','side','type','tipo');
-      const colPrice = findCol('precio','price');
-      const colExec  = findCol('ejecutado','executed','filled','qty');
-      const colAmt   = findCol('cantidad','amount','total');
-      const colFee   = findCol('tarifa','fee','commission');
-
-      csvPendingOps = [];
-      for (let i = headerRow + 1; i < rows.length; i++) {
-        const row = rows[i];
-        if (!row || row.every(v => !v)) continue;
-
-        const rawDate  = String(row[colDate] || '').trim();
-        const rawPair  = String(row[colPair] || '').trim().toUpperCase();
-        const rawSide  = String(row[colSide] || '').trim().toUpperCase();
-        const rawPrice = String(row[colPrice] || '').trim();
-        const rawExec  = String(row[colExec]  || '').trim();
-        const rawFee   = String(row[colFee]   || '').trim();
-
-        if (!rawDate || !rawPair) continue;
-
-        // Parse symbol from pair
-        const sym = extractBaseSym(rawPair);
-        if (!sym || sym.length > 10) continue;
-
-        // Skip pure stablecoin pairs (USDTARS etc where base is USDT)
-        const stables = ['USDT','BUSD','USDC','TUSD','DAI'];
-        if (stables.includes(sym)) continue;
-
-        // Parse qty from "Ejecutado" field like "3.877SOL"
-        const { qty } = parseBinanceValue(rawExec);
-        if (!qty || qty <= 0) continue;
-
-        const price = parseFloat(rawPrice) || 0;
-        const { qty: feeQty } = parseBinanceValue(rawFee);
-        const date = rawDate.split(' ')[0]; // "2026-06-09 20:32:02" → "2026-06-09"
-        const type=/^(BUY|COMPRA)$/.test(rawSide)?'COMPRA':/^(SELL|VENTA)$/.test(rawSide)?'VENTA':null;
-        if(!type||!validCalendarDate(date)||price<=0)continue;
-
-        csvPendingOps.push({ date, type, sym, qty, price, comm: feeQty || 0, importId:fingerprint+':'+(i+1),externalSource:'Binance XLSX',notes:'Binance' });
-      }
-
-      if (!csvPendingOps.length) { showToast(LANG === 'en' ? 'No operations found' : 'No se encontraron operaciones', 'warn'); return; }
-      showImportPreview(csvPendingOps, file.name);
+  previewBinanceTrades(file,rows,fingerprint,'Binance XLSX');
 }
 
 // ═══════════════════════════════════════════
@@ -4517,6 +4713,7 @@ function addAssetCore(type) {
   const buy = parseFloat($(p+'P').value);
   const date = $(p+'D').value;
   if (!sym || !name || !qty || !buy || !date) { showToast(t('toastFillFields'), 'warn'); return; }
+  const execution=manualExecution(date,$(p+'ExecTime')?.value);
   let commission;
   try { commission=readOptionalCommission(type === 'stock' ? 'sComm' : 'cComm'); }
   catch (error) { showToast(error.message, 'warn'); return; }
@@ -4526,17 +4723,18 @@ function addAssetCore(type) {
   );
   if (existing && !positionIsClosed(existing,type)) { showToast(`${sym} ya existe en ese custodio. Usá Comprar en su fila.`, 'warn', 5000); return; }
   if (existing) {
-    applyPositionOperation(existing, type, 'COMPRA', { qty, price:buy, ...commission, date, notes:'Reapertura de posición', operationSource:'manual' });
+    applyPositionOperation(existing, type, 'COMPRA', { qty, price:buy, ...commission, ...execution, notes:'Reapertura de posición', operationSource:'manual' });
     if(type==='stock'){
-      [$('sS'),$('sN'),$('sQ'),$('sP'),$('sComm'),$('sSec'),$('sSL'),$('sTG')].forEach(el=>el.value='');
+      [$('sS'),$('sN'),$('sQ'),$('sP'),$('sComm'),$('sExecTime'),$('sSec'),$('sSL'),$('sTG')].forEach(el=>el.value='');
       $('sNote').value='';if($('sBroker'))$('sBroker').value='';
     }else{
-      [$('cS'),$('cN'),$('cQ'),$('cP'),$('cComm'),$('cW'),$('cAddr')].forEach(el=>el.value='');$('cNote').value='';
+      [$('cS'),$('cN'),$('cQ'),$('cP'),$('cComm'),$('cExecTime'),$('cW'),$('cAddr')].forEach(el=>el.value='');$('cNote').value='';
     }
     save(); renderAll();
     showToast(`${sym} reabierto en ${custodian || 'ese custodio'}`);
     return;
   }
+  const firstExecution=nextExecution(execution);
   const id = uid();
   const obj = { id, positionId:`pos_${type}_${id}`, assetType:type, sym, name, qty, buy, avgBuy:(qty*buy+commission.comm)/qty, openCost:qty*buy+commission.comm, costFeeStatus:commission.feeStatus==='not_recorded'?'fees_incomplete':'fees_recorded', status:'active', date, cur:null, ch:null, instrumentSource:'manual' };
   if (type === 'stock') {
@@ -4546,7 +4744,7 @@ function addAssetCore(type) {
     obj.broker = $('sBroker')?.value || '';
     obj.note = $('sNote').value.trim();
     ST.stocks.push(obj);
-    [$('sS'),$('sN'),$('sQ'),$('sP'),$('sComm'),$('sSec'),$('sSL'),$('sTG')].forEach(el=>el.value='');
+    [$('sS'),$('sN'),$('sQ'),$('sP'),$('sComm'),$('sExecTime'),$('sSec'),$('sSL'),$('sTG')].forEach(el=>el.value='');
     $('sNote').value = '';
     if($('sBroker')) $('sBroker').value = '';
   } else {
@@ -4555,10 +4753,10 @@ function addAssetCore(type) {
     obj.addr = $('cAddr').value.trim();
     obj.note = $('cNote').value.trim();
     ST.crypto.push(obj);
-    [$('cS'),$('cN'),$('cQ'),$('cP'),$('cComm'),$('cW'),$('cAddr')].forEach(el=>el.value='');
+    [$('cS'),$('cN'),$('cQ'),$('cP'),$('cComm'),$('cExecTime'),$('cW'),$('cAddr')].forEach(el=>el.value='');
     $('cNote').value = '';
   }
-  appendPositionHistory(obj, type, 'COMPRA', { qty, price:buy, ...commission, date, notes:'Carga inicial', operationSource:'manual' }, { qty:0, openCost:0, avgBuy:0 });
+  appendPositionHistory(obj, type, 'COMPRA', { qty, price:buy, ...commission, ...firstExecution, notes:'Carga inicial', operationSource:'manual' }, { qty:0, openCost:0, avgBuy:0 });
   save(); renderAll();
   showToast(`${sym} ${t('toastAdded')}`);
 }
@@ -4634,18 +4832,29 @@ function appendPositionHistory(asset, scope, type, operation, before) {
     operationSource:operation.operationSource || 'manual', reconciliationStatus:operation.reconciliationStatus || 'manual',
     brokerTradeId:operation.brokerTradeId || '', brokerOrderId:operation.brokerOrderId || '',
     executionTimestamp:operation.executionTimestamp || null, externalSource:operation.externalSource || '',
+    ...(operation.executionSequence?{executionSequence:operation.executionSequence}:{}),
+    ...(operation.binanceTrade?{
+      executedQuantityDecimal:operation.executedQuantityDecimal,tradePriceDecimal:operation.tradePriceDecimal,
+      tradeQuoteCurrency:operation.tradeQuoteCurrency,quoteUsdRateDecimal:operation.quoteUsdRateDecimal,
+      feeAmountDecimal:operation.feeAmountDecimal,feeAsset:operation.feeAsset,feeReported:operation.feeReported,feeApplication:operation.feeApplication,
+      feeUsdDecimal:operation.feeUsdDecimal,conversionSource:operation.conversionSource,accountingQuoteEstimated:operation.accountingQuoteEstimated
+    }:{}),
     notes:operation.notes || '', custodian:positionCustodian(asset, scope), qtyBefore:Number(before.qty)||0, qtyAfter,
     avgBefore:Number(before.avgBuy)||0, avgAfter, openCostBefore:Number(before.openCost)||0,
-    openCostAfter:asset.costUnknown?null:Number(asset.openCost)||0, realizedPnl:type==='VENTA'&&Number.isFinite(operation.realizedPnl)?operation.realizedPnl:null
+    openCostAfter:asset.costUnknown?null:Number(asset.openCost)||0,
+    realizedPnl:type==='VENTA'&&(!operation.binanceTrade||feeStatus!=='not_recorded')&&Number.isFinite(operation.realizedPnl)?operation.realizedPnl:null
   };
   ST.hist.unshift(entry);
   return entry;
 }
 
 function applyPositionOperation(asset, scope, type, operation) {
-  const qty = Number(operation.qty), price = Number(operation.price), comm = Number(operation.comm) || 0;
   if (!asset || !['COMPRA','VENTA'].includes(type)) throw new Error('Operación no válida');
+  const accounting=operation.binanceTrade&&scope==='crypto'?binanceAccounting({...operation,type}):null;
+  if(accounting)Object.assign(operation,accounting);
+  const qty = Number(operation.qty), price = Number(operation.price), comm = Number(operation.comm) || 0;
   if (!Number.isFinite(qty) || qty <= 0 || !Number.isFinite(price) || price <= 0 || comm < 0) throw new Error('Cantidad, precio y comisión no son válidos');
+  Object.assign(operation,nextExecution(operation,[{date:asset.date},...positionHistoryEntries(asset)]));
   const feeStatus=normalizedFeeStatus(operation.feeStatus,comm);
   const quantityField = scope === 'bono' ? 'nominal' : 'qty';
   const currentQty = Number(asset[quantityField]) || 0;
@@ -4654,7 +4863,7 @@ function applyPositionOperation(asset, scope, type, operation) {
     scope==='bono' ? Number(asset.capUSD ?? NaN) : currentQty*positionAverage(asset);
   const costKnown = currentQty===0 || (!asset.costUnknown&&Number.isFinite(currentOpenCost)&&currentOpenCost>0);
   const before = { qty:currentQty, openCost:currentOpenCost, avgBuy:positionAverage(asset) };
-  const grossCost = scope === 'bono' ? qty * price / 100 : qty * price;
+  const grossCost = accounting?accounting.grossAmount:scope==='bono'?qty*price/100:qty*price;
   operation.comm=comm; operation.feeStatus=feeStatus; operation.grossAmount=grossCost;
   if (type === 'COMPRA') {
     const nextQty = currentQty + qty;
@@ -4664,7 +4873,7 @@ function applyPositionOperation(asset, scope, type, operation) {
     asset.avgBuy = !costKnown?null:scope === 'bono' ? nextCost / nextQty * 100 : nextCost / nextQty;
     if(!costKnown)asset.costUnknown=true;
     else if(currentQty===0&&asset.costUnknown)asset.costUnknown=false;
-    asset.costFeeStatus = knownOperationCommission(operation)===null ||
+    asset.costFeeStatus = knownOperationCommission(operation)===null || operation.accountingQuoteEstimated ||
       (currentQty>0&&!acquisitionFeesKnown(asset)) ? 'fees_incomplete' : 'fees_recorded';
     if (scope === 'bono') asset.capUSD = asset.openCost;
     asset.status = 'active';
@@ -4698,6 +4907,7 @@ function openPositionOperation(scope, positionId, type) {
   $('positionOperationPrice').value = '';
   $('positionOperationCommission').value = '';
   $('positionOperationDate').value = today();
+  $('positionOperationTime').value = '';
   $('positionOperationNotes').value = '';
   $('positionOperationPriceLabel').textContent = scope === 'bono' ? 'Precio (%)' : 'Precio unitario (USD)';
   $('positionOperationSave').innerHTML = `<i class="ti ti-check"></i> ${t('btnRecord')}`;
@@ -4726,7 +4936,7 @@ function savePositionOperation() {
   try {
     const date=$('positionOperationDate').value;
     if (!date) throw new Error('Indicá la fecha de la operación');
-    const operation={qty:Number($('positionOperationQty').value),price:Number($('positionOperationPrice').value),...readOptionalCommission('positionOperationCommission'),date,notes:$('positionOperationNotes').value.trim(),currency:$('positionOperationCurrency').value,operationSource:'manual'};
+    const operation={qty:Number($('positionOperationQty').value),price:Number($('positionOperationPrice').value),...readOptionalCommission('positionOperationCommission'),...manualExecution(date,$('positionOperationTime').value),notes:$('positionOperationNotes').value.trim(),currency:$('positionOperationCurrency').value,operationSource:'manual'};
     const funding=readLiquidityFunding('positionOperation');
     commitLiquidityMutation(()=>{
       if(scope==='cedeaar') applyCedearSale(positionId,operation); else applyPositionOperation(findPosition(positionId,scope),scope,type,operation);
@@ -4744,9 +4954,10 @@ function applyCedearSale(positionId, operation) {
   if(!group||!decPositive(requested)||!decPositive(price)||commission===null||decCmp(commission,'0')<0||
     !CEDEAR_CURRENCIES.includes(operation.currency)||!operation.date)throw new Error('Cantidad, precio, comisión, moneda o fecha no son válidos');
   if(decCmp(requested,group.quantity)>0)throw new Error(`No podés vender más de ${formatDec(group.quantity,{digits:8})} CEDEARs`);
+  const execution=nextExecution(operation,cedearExecutionHistory(positionId));
   if(!Array.isArray(ST.cedearSales))ST.cedearSales=[];
   let pending=requested,costRemoved='0',comparable=true;
-  const saleGroupId=uid(),ordered=[...group.lots].sort((a,b)=>a.date.localeCompare(b.date));
+  const saleGroupId=uid(),ordered=cedearFifoLots(group.lots);
   ordered.forEach(lot=>{
     if(!decPositive(pending))return;
     const values=cedearLotValues(lot),available=values.quantity;
@@ -4757,13 +4968,13 @@ function applyCedearSale(positionId, operation) {
     if(values.currency===operation.currency && !values.crossCurrencyExpenses.length && decPositive(values.originalTotal) && lotCost!==null){
       costRemoved=decAdd(costRemoved,lotCost);
     }else comparable=false;
-    ST.cedearSales.push({id:uid(),saleGroupId,positionId,lotId:lot.id,sym:group.sym,date:operation.date,quantityDecimal:allocated,price:Number(price),currency:operation.currency,costRemovedDecimal:lotCost,costCurrency:values.currency,custodian:group.broker||'sin-especificar'});
+    ST.cedearSales.push({id:uid(),saleGroupId,positionId,lotId:lot.id,sym:group.sym,...execution,quantityDecimal:allocated,price:Number(price),currency:operation.currency,costRemovedDecimal:lotCost,costCurrency:values.currency,custodian:group.broker||'sin-especificar'});
     pending=decSub(pending,allocated);
   });
   const proceeds=decSub(decMul(requested,price),commission);
   const realizedPnl=comparable?Number(decSub(proceeds,costRemoved)):null;
   const feeStatus=normalizedFeeStatus(operation.feeStatus,Number(commission));
-  ST.hist.unshift({id:uid(),operationId:saleGroupId,operationStatus:'confirmed',positionId,assetType:'cedeaar',date:operation.date,type:'VENTA',sym:group.sym,qty:Number(requested),price:Number(price),comm:Number(commission),commission:Number(commission),feeStatus,grossAmount:Number(decMul(requested,price)),netProceeds:feeStatus==='not_recorded'?null:Number(proceeds),currency:operation.currency,custodian:group.broker||'sin-especificar',notes:operation.notes||'',realizedPnl});
+  ST.hist.unshift({id:uid(),operationId:saleGroupId,operationStatus:'confirmed',positionId,assetType:'cedeaar',...execution,type:'VENTA',sym:group.sym,qty:Number(requested),price:Number(price),comm:Number(commission),commission:Number(commission),feeStatus,grossAmount:Number(decMul(requested,price)),netProceeds:feeStatus==='not_recorded'?null:Number(proceeds),currency:operation.currency,custodian:group.broker||'sin-especificar',notes:operation.notes||'',realizedPnl});
 }
 
 const CEDEAR_SALE_CORRECTION='RECTIFICACION_VENTA';
@@ -5005,8 +5216,9 @@ function cedearFeesKnown(lot,originalGross,originalTotal) {
   return (lot.feeStatus==='confirmed_zero'&&decCmp(originalTotal,originalGross)===0) ||
     decCmp(originalTotal,originalGross)>0;
 }
-function cedearLotValues(lot, { historical = false } = {}) {
-  const currency=lot.purchaseCurrency||'ARS',originalQuantity=dec(lot.quantityDecimal??lot.qty),sold=historical?'0':cedearLotSoldQuantity(lot.id);
+function cedearLotValues(lot, { historical = false, soldQuantity = null } = {}) {
+  const currency=lot.purchaseCurrency||'ARS',originalQuantity=dec(lot.quantityDecimal??lot.qty);
+  const sold=historical?'0':soldQuantity??cedearLotSoldQuantity(lot.id);
   const quantity=historical?originalQuantity:decSub(originalQuantity,sold),ratio=dec(lot.ratioDecimal??lot.ratio??1);
   const unit=dec(lot.unitPriceDecimal??lot.buyARS),originalGross=dec(lot.grossAmountDecimal)||decMul(originalQuantity,unit);
   const originalTotal=dec(lot.totalCostDecimal)||originalGross;
@@ -5029,18 +5241,24 @@ function cedearLotValues(lot, { historical = false } = {}) {
     historicalARS,historicalUSD,equivalentShares:decDiv(quantity,ratio,8)};
 }
 
+function addCedearLotCosts(totals, values, direction) {
+  const combine=direction<0?decSub:decAdd;
+  for(const [currency,amount] of [[values.currency,values.total],...values.crossCurrencyExpenses.map(item=>[item.currency,item.amountDecimal])]){
+    if(Object.hasOwn(totals,currency))totals[currency]=combine(totals[currency],amount)??totals[currency];
+  }
+}
+
 function consolidateCedears(lots=(ST.otros||[]).filter(item=>item.type==='cedeaar')) {
   const groups=new Map();
   lots.forEach(lot=>{
     const symbol=String(lot.sym||'').toUpperCase();if(!symbol)return;
-    const positionId=lot.positionId||`pos_cedear_${normalizedPositionPart(symbol)}_${normalizedPositionPart(lot.broker)}`;
+    const positionId=cedearPositionId(lot);
     const key=positionId;
     if(!groups.has(key))groups.set(key,{positionId,sym:symbol,name:normalizedCedearName(symbol,lot.name),broker:lot.broker||'',lots:[],costs:{ARS:'0',USD_MEP:'0',USD_CABLE:'0'},quantity:'0',equivalentShares:'0'});
     const group=groups.get(key),values=cedearLotValues(lot);group.lots.push(lot);
     group.quantity=decAdd(group.quantity,values.quantity)||group.quantity;
     group.equivalentShares=decAdd(group.equivalentShares,values.equivalentShares)||group.equivalentShares;
-    group.costs[values.currency]=decAdd(group.costs[values.currency],values.total)||group.costs[values.currency];
-    values.crossCurrencyExpenses.forEach(expense=>{group.costs[expense.currency]=decAdd(group.costs[expense.currency],expense.amountDecimal)||group.costs[expense.currency];});
+    addCedearLotCosts(group.costs,values,1);
     if(Number.isFinite(Number(lot.cur))&&Number(lot.cur)>0&&(group.priceUpdatedAt==null||String(lot.priceUpdatedAt||'')>group.priceUpdatedAt)){
       group.currentPriceARS=dec(lot.cur);group.ch=lot.ch;group.priceSource=lot.priceSource;group.priceUpdatedAt=lot.priceUpdatedAt;group.priceSourceTimestamp=lot.priceSourceTimestamp||lot.priceUpdatedAt;group.priceRetrievedAt=lot.priceRetrievedAt;group.priceStatus=lot.priceStatus;group.quoteSymbol=lot.quoteSymbol;
     }
@@ -5083,16 +5301,19 @@ function consolidateCedears(lots=(ST.otros||[]).filter(item=>item.type==='cedeaa
 async function refreshCedearCurrentMEP({manual=false} = {}) {
   const generation=syncGeneration;
   const sources=[
-    {url:'https://dolarapi.com/v1/dolares/bolsa',label:'DolarApi.com · MEP venta'},
-    {url:'https://dolarapi.com/v1/ambito/dolares/bolsa',label:'Ámbito vía DolarApi.com · MEP venta'}
+    {url:'https://dolarapi.com/v1/dolares/bolsa',label:'DolarApi.com · MEP venta',method:'MEP venta'},
+    {url:'https://criptoya.com/api/dolar',label:'CriptoYa · MEP AL30 (contado inmediato)',method:'MEP AL30 · CI',al30:true},
+    {url:'https://dolarapi.com/v1/ambito/dolares/bolsa',label:'Ámbito vía DolarApi.com · MEP venta',method:'MEP venta'}
   ];
   for(const source of sources){
     try{
-      const response=await fetchWithFallback(source.url,5000);
+      const response=await fetchWithFallback(source.url,source.al30?5000:2500);
       if(!response?.ok)continue;
-      const data=await response.json(),value=dec(data?.venta);
-      const stamp=providerTime(Date.parse(data?.fechaActualizacion));
-      if(data?.casa!=='bolsa'||data?.moneda!=='USD'||!decPositive(value)||!Number.isFinite(Number(value))||!stamp)continue;
+      const data=await response.json(),al30=data?.mep?.al30?.ci;
+      if(!source.al30&&(data?.casa!=='bolsa'||data?.moneda!=='USD'))continue;
+      const value=dec(source.al30?al30?.price:data?.venta);
+      const stamp=providerTime(source.al30?Number(al30?.timestamp)*1000:Date.parse(data?.fechaActualizacion));
+      if(!decPositive(value)||!Number.isFinite(Number(value))||!stamp)continue;
       const sourceTimestamp=stamp.toISOString();
       if(generation!==syncGeneration)return false;
       const previousTime=Date.parse(ST.cedearCurrentMepSourceTimestamp||ST.cedearCurrentMepUpdatedAt);
@@ -5100,7 +5321,7 @@ async function refreshCedearCurrentMEP({manual=false} = {}) {
       const applyQuote=()=>{
         ST.cedearCurrentMepDecimal=value;
         ST.cedearCurrentMepSource=source.label;
-        ST.cedearCurrentMepMethod='MEP venta';
+        ST.cedearCurrentMepMethod=source.method;
         ST.cedearCurrentMepMode='auto';
         ST.cedearCurrentMepUpdatedAt=sourceTimestamp;
         ST.cedearCurrentMepSourceTimestamp=sourceTimestamp;
@@ -6936,7 +7157,7 @@ function priorAcquisitionFeesKnown(sale,state) {
     if(entry.positionId!==sale.positionId||entry.operationStatus==='reversed')continue;
     if(!['COMPRA','VENTA'].includes(entry.type)||entry.legacy||entry.operationStatus!=='confirmed'||
       entry.currency!==sale.currency||!sameRecordedAmount(entry.qtyAfter,qty)||!sameRecordedAmount(entry.openCostAfter,cost))return false;
-    if(entry.type==='COMPRA'&&knownOperationCommission(entry)===null)return false;
+    if(entry.type==='COMPRA'&&(knownOperationCommission(entry)===null||entry.accountingQuoteEstimated))return false;
     if(entry.type==='COMPRA'&&sameRecordedAmount(entry.qtyBefore,0)&&sameRecordedAmount(entry.openCostBefore,0))return true;
     if(!(Number(entry.qtyBefore)>0)||!(Number(entry.openCostBefore)>0))return false;
     qty=entry.qtyBefore;cost=entry.openCostBefore;
@@ -6972,7 +7193,7 @@ function realizedResult(sale,state=ST,{original=false,revision=null}={}) {
     evidence={feesComplete:priorAcquisitionFeesKnown(sale,state),cost:Number(sale.openCostBefore)-Number(sale.openCostAfter)};
   }
   if(!evidence||!(evidence.cost>0)||!sameRecordedAmount(Number(sale.netProceeds)-evidence.cost,sale.realizedPnl))return insufficient;
-  return financialResult(Number(sale.realizedPnl),evidence.feesComplete);
+  return financialResult(Number(sale.realizedPnl),evidence.feesComplete&&!sale.accountingQuoteEstimated);
 }
 function recordedRealizedPnl(sale) {
   return realizedResult(sale).amount;
@@ -7205,7 +7426,7 @@ function renderHist() {
     if(scope==='cedear-sales')return h.assetType==='cedeaar'&&(h.type==='VENTA'||isCedearSaleEvent(h));
     if(scope==='liquidity')return Boolean(h.liquidityId);
     return scope==='all'||h.assetType!=='liquidity';
-  });
+  }).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const latestCorrection=new Map();
   for(const entry of ST.hist)if(entry.type===CEDEAR_SALE_CORRECTION&&!latestCorrection.has(entry.sourceOperationId)){
     latestCorrection.set(entry.sourceOperationId,entry.id);
@@ -7232,7 +7453,11 @@ function renderHist() {
       feeUnknown||!Number.isFinite(grossAmount)||grossAmount<=0 ? null : (h.type==='COMPRA'?grossAmount+commission:grossAmount-commission);
     const tr = document.createElement('tr');
     const formatHistoryMoney=value=>h.currency?formatDec(value,{digits:2,currency:escapeHTML(h.currency.startsWith('USD_')?currencyLabel(h.currency):h.currency)}):fmt(value);
-    const feeText=feeUnknown ? '<span title="Comisión no registrada">N/D</span>' : formatHistoryMoney(commission);
+    const feeText=h.tradeQuoteCurrency?binanceFeeMarkup(h)+
+      (h.feeApplication==='base_units'?'<br><small class="muted">En unidades</small>':
+        h.feeApplication==='pending_conversion'?'<br><small class="muted">Conversión pendiente</small>':
+        commission>0&&h.feeAsset!=='USD'?'<br><small class="muted">'+(h.accountingQuoteEstimated?'≈ ':'')+formatHistoryMoney(commission)+'</small>':''):
+      feeUnknown?'<span title="Comisión no registrada">N/D</span>':formatHistoryMoney(commission);
     const totalText=total == null ? '<span title="Total pendiente: falta comisión registrada">N/D</span>' : formatHistoryMoney(total);
     const operationNoteButton = String(h.notes ?? '').trim()
       ? `<button class="btn-view" style="margin-left:6px" onclick="openHistoryNote(${inlineArg(h.operationId || h.id)})" title="Ver nota de la operación" aria-label="Ver nota de la operación"><i class="ti ti-note"></i></button>`
@@ -7240,7 +7465,10 @@ function renderHist() {
     const realized=realizedResult(h,ST,{original:true});
     const realizedText=h.type!=='VENTA'?'—':realized.amount===null?resultStatusLabel(realized.status):
       formatHistoryMoney(realized.amount)+' · '+resultStatusLabel(realized.status);
-    tr.innerHTML = `<td class="muted">${escapeHTML(h.date)}</td><td><span class="pill ${h.type==='COMPRA'?'pill-g':'pill-r'}">${escapeHTML(h.type)}</span></td><td class="sym" style="white-space:nowrap">${escapeHTML(h.sym)}${operationNoteButton}</td><td class="num">${h.qty}</td><td class="num">${formatHistoryMoney(h.executionPrice ?? h.price)}</td><td class="num muted">${feeText}</td><td class="num" style="font-weight:700">${totalText}</td><td class="num">${realizedText}</td><td class="muted">${escapeHTML(h.custodian||h.notes||'—')}</td><td>${h.legacy?'<span class="pill pill-t" title="Registro anterior conservado sin modificar posiciones">V2</span>':'<i class="ti ti-lock" title="Generado automáticamente"></i>'}</td>`;
+    const executed=h.executedQuantityDecimal!=null&&Number(h.executedQuantityDecimal)!==Number(h.qty)
+      ?`<br><small class="muted">${escapeHTML(h.executedQuantityDecimal)} ejecutadas</small>`:'';
+    const priceText=h.tradeQuoteCurrency?escapeHTML(h.tradePriceDecimal+' '+h.tradeQuoteCurrency):formatHistoryMoney(h.executionPrice??h.price);
+    tr.innerHTML = `<td class="muted">${operationDateMarkup(h)}</td><td><span class="pill ${h.type==='COMPRA'?'pill-g':'pill-r'}">${escapeHTML(h.type)}</span></td><td class="sym" style="white-space:nowrap">${escapeHTML(h.sym)}${operationNoteButton}</td><td class="num">${h.qty}${executed}</td><td class="num">${priceText}</td><td class="num muted">${feeText}</td><td class="num" style="font-weight:700">${h.accountingQuoteEstimated&&total!=null?'≈ ':''}${totalText}</td><td class="num">${realizedText}</td><td class="muted">${escapeHTML(h.custodian||h.notes||'—')}</td><td>${h.legacy?'<span class="pill pill-t" title="Registro anterior conservado sin modificar posiciones">V2</span>':'<i class="ti ti-lock" title="Generado automáticamente"></i>'}</td>`;
     if(h.liquidityId){const cell=tr.children[8];if(cell)cell.innerHTML+=`<div class="muted">Liquidez: ${escapeHTML(liquidityLabel(findLiquidity(h.liquidityId)))} · ${liquidityMoney(h.liquidityAmountDecimal,h.liquidityCurrency)}${h.liquidityDate?' · '+escapeHTML(h.liquidityDate):''}</div>`;}
     if(h.assetType==='cedeaar'&&h.type==='VENTA'&&h.operationStatus==='confirmed'&&!h.legacy){
       if(!h.liquidityId)tr.children[8].insertAdjacentHTML('beforeend','<div class="muted">Sin afectar Liquidez al registrar</div>');
@@ -9076,6 +9304,8 @@ function addOtroCore(type) {
       ticketNumber:ticket,informationSource:$('cedSource')?.value.trim(),schemaVersion:'cedear-lots-v1',
       qty:Number(qty),ratio:Number(ratio),buyARS:currency==='ARS'?Number(unitPrice):null,ccl:Number(dec($('cedCCL')?.value))||null,date,
       broker:$('cedBroker')?.value.trim(), note:$('cedNote')?.value.trim(),cur:null,ch:null};
+    obj.positionId=cedearPositionId(obj);
+    Object.assign(obj,nextExecution(manualExecution(date,$('cedExecTime')?.value),cedearExecutionHistory(obj.positionId)));
     if(!ST.cedearExpenses)ST.cedearExpenses=[];
     ST.cedearExpenses.push(...expenses.map(expense=>({...expense,lotId:obj.id})));
   } else if (type === 'token') {
@@ -9116,16 +9346,17 @@ function addOtroCore(type) {
       clearOtroForm(type);save();renderOtros();showToast(`${obj.sym} reabierto en ${custodian}`);return;
     }
     obj.positionId=`pos_${type}_${obj.id}`;obj.assetType=type;obj.status='active';
+    const execution=nextExecution({date:obj.date});
     const initialQty=type==='bono'?obj.nominal:obj.qty;
     const initialPrice=type==='bono'?obj.buyPct:obj.buy;
     const initialGross=type==='bono'?obj.capUSD:initialQty*initialPrice;
     obj.openCost=initialGross+initialCommission.comm;obj.avgBuy=type==='bono'?obj.openCost/initialQty*100:obj.openCost/initialQty;
     obj.costFeeStatus=initialCommission.feeStatus==='not_recorded'?'fees_incomplete':'fees_recorded';
     if(type==='bono')obj.capUSD=obj.openCost;
-    appendPositionHistory(obj,type,'COMPRA',{qty:initialQty,price:initialPrice,...initialCommission,date:obj.date,notes:'Carga inicial',operationSource:'manual'},{qty:0,openCost:0,avgBuy:0});
+    appendPositionHistory(obj,type,'COMPRA',{qty:initialQty,price:initialPrice,...initialCommission,...execution,notes:'Carga inicial',operationSource:'manual'},{qty:0,openCost:0,avgBuy:0});
   } else {
-    obj.positionId=`pos_cedear_${normalizedPositionPart(obj.sym)}_${normalizedPositionPart(obj.broker)}`;obj.assetType='cedeaar';
-    ST.hist.unshift({id:uid(),operationId:uid(),operationStatus:'confirmed',positionId:obj.positionId,assetType:'cedeaar',date:obj.date,type:'COMPRA',sym:obj.sym,qty:Number(obj.quantityDecimal),price:Number(obj.unitPriceDecimal),comm:Math.max(0,Number(obj.totalCostDecimal)-Number(obj.grossAmountDecimal)),totalCost:Number(obj.totalCostDecimal),currency:obj.purchaseCurrency,custodian:obj.broker||'sin-especificar',notes:'Compra CEDEAR · lote '+(obj.ticketNumber||obj.id)});
+    obj.assetType='cedeaar';
+    ST.hist.unshift({id:uid(),operationId:uid(),operationStatus:'confirmed',positionId:obj.positionId,assetType:'cedeaar',date:obj.date,executionTimestamp:obj.executionTimestamp,executionSequence:obj.executionSequence,lotId:obj.id,type:'COMPRA',sym:obj.sym,qty:Number(obj.quantityDecimal),price:Number(obj.unitPriceDecimal),comm:Math.max(0,Number(obj.totalCostDecimal)-Number(obj.grossAmountDecimal)),totalCost:Number(obj.totalCostDecimal),currency:obj.purchaseCurrency,custodian:obj.broker||'sin-especificar',notes:'Compra CEDEAR · lote '+(obj.ticketNumber||obj.id)});
   }
   ST.otros.unshift(obj);
   clearOtroForm(type);
@@ -9316,29 +9547,46 @@ function renderCedearTimeline(){
   const lots=(ST.otros||[]).filter(item=>item.type==='cedeaar');
   const valuations=ST.cedearValuations||[];
   const groupedSales=new Map();
-  (ST.cedearSales||[]).forEach(sale=>{
-    if(!groupedSales.has(sale.saleGroupId))groupedSales.set(sale.saleGroupId,{date:sale.date,type:'Venta',sym:sale.sym,positionId:sale.positionId,sales:[]});
-    groupedSales.get(sale.saleGroupId).sales.push(sale);
+  (ST.cedearSales||[]).forEach((sale,index)=>{
+    const key=sale.saleGroupId||sale.id||index;
+    if(!groupedSales.has(key))groupedSales.set(key,{date:sale.date,executionSequence:sale.executionSequence,
+      executionTimestamp:sale.executionTimestamp,type:'Venta',sym:sale.sym,positionId:sale.positionId,sales:[]});
+    groupedSales.get(key).sales.push(sale);
   });
   const valuationEvents=valuations.flatMap(valuation=>{
-    const ids=[...new Set(lots.filter(lot=>lot.sym===valuation.sym).map(lot=>lot.positionId||`pos_cedear_${normalizedPositionPart(lot.sym)}_${normalizedPositionPart(lot.broker)}`))];
+    const ids=[...new Set(lots.filter(lot=>lot.sym===valuation.sym).map(cedearPositionId))];
     return ids.map(positionId=>({date:valuation.date,type:'Valuación histórica',sym:valuation.sym,positionId,valuation}));
   });
-  const eventOrder={Compra:0,Venta:1,'Valuación histórica':2};
-  const events=[...lots.map(lot=>({date:lot.date,type:'Compra',sym:lot.sym,positionId:lot.positionId||`pos_cedear_${normalizedPositionPart(lot.sym)}_${normalizedPositionPart(lot.broker)}`,lot})),...groupedSales.values(),...valuationEvents]
-    .sort((a,b)=>a.date.localeCompare(b.date)||eventOrder[a.type]-eventOrder[b.type]);
+  // Legacy events have no intraday sequence; preserve the former purchases-first
+  // convention for those rows. New events use the validated registration order.
+  const rank=event=>event.valuation?Infinity:event.executionSequence>0?event.executionSequence+1:event.lot?0:1;
+  const events=[...cedearFifoLots(lots).map(lot=>({date:lot.date,executionSequence:lot.executionSequence,executionTimestamp:lot.executionTimestamp,
+    type:'Compra',sym:lot.sym,positionId:cedearPositionId(lot),lot})),...groupedSales.values(),...valuationEvents]
+    .sort((a,b)=>a.date.localeCompare(b.date)||(rank(a)===rank(b)?0:rank(a)-rank(b)));
   if(!events.length){tb.innerHTML='<tr><td colspan="10" class="empty"><p>Sin eventos CEDEAR.</p></td></tr>';return;}
   const state=new Map();
   // Calculate running balances oldest first; only reverse the rendered rows.
   const rows=events.map(event=>{
     const stateKey=event.positionId||`valuation:${event.sym}`;
-    if(!state.has(stateKey))state.set(stateKey,{quantity:'0',costs:{ARS:'0',USD_MEP:'0',USD_CABLE:'0'}});
+    if(!state.has(stateKey))state.set(stateKey,{quantity:'0',costs:{ARS:'0',USD_MEP:'0',USD_CABLE:'0'},lots:new Map(),sold:new Map()});
     const running=state.get(stateKey);
-    if(event.lot){const values=cedearLotValues(event.lot,{historical:true});running.quantity=decAdd(running.quantity,values.quantity);
-      running.costs[values.currency]=decAdd(running.costs[values.currency],values.total);
-      values.crossCurrencyExpenses.forEach(expense=>{running.costs[expense.currency]=decAdd(running.costs[expense.currency],expense.amountDecimal);});
+    if(event.lot){
+      const {lot}=event;
+      running.quantity=decAdd(running.quantity,lot.quantityDecimal??lot.qty);
+      running.lots.set(lot.id,lot);
+      addCedearLotCosts(running.costs,cedearLotValues(lot,{soldQuantity:running.sold.get(lot.id)||'0'}),1);
     }
-    if(event.sales){event.sales.forEach(sale=>{running.quantity=decSub(running.quantity,sale.quantityDecimal);running.costs[sale.costCurrency]=decSub(running.costs[sale.costCurrency],sale.costRemovedDecimal);});}
+    let inconsistentOrder=false;
+    for(const sale of event.sales||[]){
+      const quantity=dec(sale.quantityDecimal??sale.qty);
+      const previous=running.sold.get(sale.lotId)||'0',next=decAdd(previous,quantity);
+      const lot=running.lots.get(sale.lotId);
+      if(!lot||!decPositive(quantity)||next===null||decCmp(next,lot.quantityDecimal??lot.qty)>0){inconsistentOrder=true;continue;}
+      running.sold.set(sale.lotId,next);
+      running.quantity=decSub(running.quantity,quantity);
+      addCedearLotCosts(running.costs,cedearLotValues(lot,{soldQuantity:previous}),-1);
+      addCedearLotCosts(running.costs,cedearLotValues(lot,{soldQuantity:next}),1);
+    }
     const valuation=event.valuation||(ST.cedearValuations||[]).find(item=>item.date===event.date&&item.sym===event.sym);
     const price=valuation?.cedearPriceArsDecimal||null;
     const conversion=valuation?.mepDecimal||valuation?.cclDecimal||null;
@@ -9346,10 +9594,10 @@ function renderCedearTimeline(){
     const valueARS=price?decMul(running.quantity,price):null;
     const valueUSD=valueARS&&decPositive(conversion)?decDiv(valueARS,conversion,8):null;
     const costs=CEDEAR_CURRENCIES.filter(currency=>decPositive(running.costs[currency])).map(currency=>formatDec(running.costs[currency],{digits:2,currency:currencyLabel(currency)})).join(' · ')||'—';
-    const status=event.type==='Venta'?`Venta registrada · ${escapeHTML(event.sales[0]?.custodian||'custodio no indicado')}`
+    const status=event.type==='Venta'?`Venta registrada · ${escapeHTML(event.sales[0]?.custodian||'custodio no indicado')}${inconsistentOrder?' · Revisar asignación histórica al lote':''}`
       :valuation?`Snapshot histórico · ${escapeHTML(valuation.source||'fuente no indicada')}`:'Pendiente: sin precio o conversión histórica';
     const eventPill=event.type==='Compra'?'pill-g':event.type==='Venta'?'pill-r':'pill-t';
-    return `<tr><td>${escapeHTML(event.date)}</td><td><span class="pill ${eventPill}">${event.type}</span></td><td class="sym">${escapeHTML(event.sym)}</td><td class="num">${formatDec(running.quantity,{digits:4})}</td><td class="num">${costs}</td><td class="num">${price?formatDec(price,{digits:2,currency:'ARS'}):'Pendiente'}</td><td class="num">${conversion?reference+' · '+formatDec(conversion,{digits:2,currency:'ARS'}):'Pendiente'}</td><td class="num">${valueARS?formatDec(valueARS,{digits:2,currency:'ARS'}):'Pendiente'}</td><td class="num">${valueUSD?formatDec(valueUSD,{digits:2,currency:'USD'}):'Pendiente'}</td><td class="muted">${status}</td></tr>`;
+    return `<tr><td>${operationDateMarkup(event)}</td><td><span class="pill ${eventPill}">${event.type}</span></td><td class="sym">${escapeHTML(event.sym)}</td><td class="num">${formatDec(running.quantity,{digits:4})}</td><td class="num">${costs}</td><td class="num">${price?formatDec(price,{digits:2,currency:'ARS'}):'Pendiente'}</td><td class="num">${conversion?reference+' · '+formatDec(conversion,{digits:2,currency:'ARS'}):'Pendiente'}</td><td class="num">${valueARS?formatDec(valueARS,{digits:2,currency:'ARS'}):'Pendiente'}</td><td class="num">${valueUSD?formatDec(valueUSD,{digits:2,currency:'USD'}):'Pendiente'}</td><td class="muted">${status}</td></tr>`;
   });
   tb.innerHTML=rows.reverse().join('');
 }
@@ -9365,7 +9613,7 @@ function prepareCedearPurchase(positionId) {
 
 function openCEDLots(positionId) {
   const group=consolidateCedears().find(item=>item.positionId===positionId);
-  const lots=group?[...group.lots].sort((a,b)=>a.date.localeCompare(b.date)):[];
+  const lots=group?cedearFifoLots(group.lots):[];
   if(!lots.length)return;
   $('cedLotsTitle').textContent=`${group.sym} · ${group.broker||'Sin especificar'} · Compras / lotes`;
   $('cedLotsSub').textContent=`${lots.length} ${lots.length===1?'compra registrada':'compras registradas'} · las monedas se muestran por separado`;
@@ -10518,7 +10766,7 @@ function transactionalMutation(action) {
     catch(error){showToast(error.message||'No se pudo guardar. La operación fue revertida.','err',6000);return false;}
   };
 }
-[saveEdit,saveOtroEdit,addIncome,removeIncome,addSnap,addASnap,saveTrade,removePosition,addJournalEntry,removeJournalEntry,toggleCheck,addChecklistItem,removeCheckItem,checkAll,saveDailyContext,saveRiskLimits,addWatchlistItem,removeWatchlistItem,savePsychEntry,addRule,removeRule,saveManifesto,addApyPosition,removeApyPosition,addAlert,removeAlert,saveCedearCurrentMEP,confirmCSVImport] = [saveEdit,saveOtroEdit,addIncome,removeIncome,addSnap,addASnap,saveTrade,removePosition,addJournalEntry,removeJournalEntry,toggleCheck,addChecklistItem,removeCheckItem,checkAll,saveDailyContext,saveRiskLimits,addWatchlistItem,removeWatchlistItem,savePsychEntry,addRule,removeRule,saveManifesto,addApyPosition,removeApyPosition,addAlert,removeAlert,saveCedearCurrentMEP,confirmCSVImport].map(transactionalMutation);
+[saveEdit,saveOtroEdit,addIncome,removeIncome,addSnap,addASnap,saveTrade,removePosition,addJournalEntry,removeJournalEntry,toggleCheck,addChecklistItem,removeCheckItem,checkAll,saveDailyContext,saveRiskLimits,addWatchlistItem,removeWatchlistItem,savePsychEntry,addRule,removeRule,saveManifesto,addApyPosition,removeApyPosition,addAlert,removeAlert,saveCedearCurrentMEP] = [saveEdit,saveOtroEdit,addIncome,removeIncome,addSnap,addASnap,saveTrade,removePosition,addJournalEntry,removeJournalEntry,toggleCheck,addChecklistItem,removeCheckItem,checkAll,saveDailyContext,saveRiskLimits,addWatchlistItem,removeWatchlistItem,savePsychEntry,addRule,removeRule,saveManifesto,addApyPosition,removeApyPosition,addAlert,removeAlert,saveCedearCurrentMEP].map(transactionalMutation);
 
 // Defaults contain no user records. They are copied, never merged from the previous account.
 const EMPTY_PORTFOLIO_TEMPLATE=JSON.stringify(ST);

@@ -52,7 +52,7 @@ vm.runInContext(outer.app+String.raw`
   check(!profitReviewData().rows.some(row=>row.item.sym==='AAPL'),'Old Apple quote remains excluded; alert safety is unchanged');
   reset();ST.otros=[lot('first','AAPL','10','100','2026-01-01'),lot('second','AAPL','5','70','2026-02-01')];
   ST.cedearValuations=[{date:'2026-03-01',sym:'AAPL',cedearPriceArsDecimal:'20000',cclDecimal:'1000',source:'Synthetic'}];
-  ST.cedearSales=[{saleGroupId:'sale',positionId:'pos_AAPL',sym:'AAPL',date:'2026-02-15',quantityDecimal:'3',costCurrency:'USD_MEP',costRemovedDecimal:'30'}];
+  ST.cedearSales=[{saleGroupId:'sale',positionId:'pos_AAPL',lotId:'first',sym:'AAPL',date:'2026-02-15',quantityDecimal:'3',costCurrency:'USD_MEP',costRemovedDecimal:'30'}];
   const stateBefore=JSON.stringify(ST);renderCedearTimeline();
   const timeline=document.getElementById('cedTimelineTb').innerHTML;
   check(timeline.indexOf('2026-03-01')<timeline.indexOf('2026-02-15')&&timeline.indexOf('2026-02-15')<timeline.indexOf('2026-02-01'),'Timeline newest first');
