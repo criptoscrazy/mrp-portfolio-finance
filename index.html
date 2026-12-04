@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Legacy inline handlers remain allowed; external script origins and static bytes are restricted. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://dddojedzyrcjqasyomso.supabase.co wss://dddojedzyrcjqasyomso.supabase.co https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://api.coingecko.com https://min-api.cryptocompare.com https://data-api.binance.vision https://api.allorigins.win https://r.jina.ai https://dolarapi.com https://dolarazo.com.ar https://criptoya.com/api/dolar; frame-src https://www.tradingview.com https://s.tradingview.com https://*.tradingview-widget.com; worker-src 'self'">
-<meta name="mrp-release" content="2026-12-04.1">
+<meta name="mrp-release" content="2026-12-04.2">
 <title>MRP Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1142,7 +1142,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
     <div>
       <div class="logo-name">MRP Portfolio</div>
       <div class="logo-sub" id="logoSub">Investment Tracker</div>
-      <div class="logo-version" title="Versión de la aplicación">v2026-12-04.1</div>
+      <div class="logo-version" title="Versión de la aplicación">v2026-12-04.2</div>
     </div>
   </div>
   <div class="topbar-right">
@@ -3080,7 +3080,7 @@ const PALETTE = ['#7c3aed','#0891b2','#10b981','#f59e0b','#f43f5e','#ec4899','#8
 // STATE
 // ═══════════════════════════════════════════
 const SCHEMA_VERSION = 'position-v3';
-const APP_RELEASE = '2026-12-04.1';
+const APP_RELEASE = '2026-12-04.2';
 const PUBLIC_APP_URL = 'https://criptoscrazy.github.io/mrp-portfolio-finance/';
 const SKEY = 'mrp_portfolio_v3';
 const LEGACY_SKEY = 'mrp_portfolio_v2';
@@ -10421,7 +10421,8 @@ function openSyncModal() {
 function closeSyncModal() { $('syncModalOverlay').classList.remove('open'); }
 document.addEventListener('DOMContentLoaded', () => {
   $('syncModalOverlay')?.addEventListener('click', e => { if (e.target === $('syncModalOverlay')) closeSyncModal(); });
-});
+  initSupabase();
+}, {once:true});
 
 async function signInWithGitHub() {
   if (!sb) {
@@ -10852,7 +10853,6 @@ const td = today();
 ['sD','cD','hD','cedDate','snapD','aSnapD','incDate'].forEach(id => { const el=$(id); if(el) el.value=td; });
 loadLang();
 loadState();
-initSupabase();
 // Ensure trading state exists after load
 if (!ST.trading) ST.trading = {
   positions:[],journal:[],watchlist:[],checklist:[],rules:[],psychEntries:[],

@@ -9,13 +9,52 @@ const root=path.resolve(__dirname,'..');let checks=0;const check=(v,m)=>{assert(
   res.writeHead(200,{'Content-Type':file.endsWith('.js')?'application/javascript':'text/html; charset=utf-8'});res.end(fs.readFileSync(path.join(root,file)));
  });await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({headless:true,executablePath:browserExecutable()});
- async function scenario(name,run){
+ async function scenario(name,run,beforeLoad){
   const context=await browser.newContext();await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
   await context.addInitScript(()=>Object.defineProperty(navigator,'onLine',{get:()=>false}));
+  if(beforeLoad)await context.addInitScript(beforeLoad);
   const page=await context.newPage();page.on('dialog',dialog=>dialog.accept());const errors=[];page.on('pageerror',e=>errors.push(e.message));
   try{await page.goto(origin);await run(page);assert.deepEqual(errors,[],name+' browser errors');console.log('OK '+name);}finally{await context.close();}
  }
  try{
+  await scenario('Recarga con una sesión activa y el SDK ya disponible',async page=>{
+   await page.reload();
+   await page.waitForFunction(()=>window.syncTest?.reads===1&&$('syncLabel').textContent==='Sincronizado');
+   const result=await page.evaluate(()=>({startup:window.syncTest,label:$('syncLabel').textContent,
+    banner:$('toastMsg').textContent,positions:ST.stocks.map(asset=>asset.sym),
+    overlay:$('syncBlockOverlay').style.display}));
+   assert.equal(result.startup.modalReady,true,'El SDK debe iniciarse con los diálogos ya montados.');
+   assert.equal(result.startup.reads,1);
+   assert.equal(result.label,'Sincronizado');
+   assert.equal(result.overlay,'none');
+   assert.deepEqual(result.positions,['FIXTURE']);
+   assert.doesNotMatch(result.banner,/null|error/i);
+   await page.locator('#btnSync').click();
+   assert.match(await page.locator('#syncUserName').innerText(),/Cuenta de prueba/);
+  },()=>{
+   const user={id:'fixture-owner',email:'fixture@example.invalid',user_metadata:{full_name:'Cuenta de prueba'}};
+   const portfolio={schemaVersion:'position-v3',stocks:[{id:'fixture-stock',positionId:'pos_fixture',sym:'FIXTURE',
+    name:'Fixture',qty:1,buy:100,openCost:100,date:'2026-01-01'}],crypto:[],hist:[]};
+   if(!localStorage.getItem('mrp_portfolio_v3')){
+    localStorage.setItem('mrp_portfolio_owner_v1',user.id);
+    localStorage.setItem('mrp_portfolio_v3',JSON.stringify(portfolio));
+   }
+   window.syncTest={modalReady:false,reads:0};
+   window.supabase={createClient(){
+    window.syncTest.modalReady=Boolean(document.getElementById('syncModalOverlay'));
+    return {
+     auth:{onAuthStateChange(){},getSession:async()=>({data:{session:{user}}})},
+     from(){return {
+      select(){return this;},
+      eq(_field,owner){if(owner!==user.id)throw new Error('Cuenta incorrecta');return this;},
+      async maybeSingle(){
+       window.syncTest.reads++;
+       return {data:{data:JSON.parse(localStorage.getItem('mrp_portfolio_v3')),updated_at:'2026-01-02T00:00:00Z'}};
+      }
+     };}
+    };
+   }};
+  });
   await scenario('H01 CSV hostil y campos entrecomillados',async page=>{
    await page.evaluate(()=>{window.auditXss=0;processCSV(new File(['date,type,symbol,qty,price,fee\r\n"2026-01-01","BUY","BTC","1","100","0"'],'<img src=x onerror="window.auditXss=1">.csv',{type:'text/csv'}));});
    await page.waitForSelector('#csvModal');await page.waitForTimeout(100);
