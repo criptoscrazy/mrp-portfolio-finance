@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Legacy inline handlers remain allowed; external script origins and static bytes are restricted. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://dddojedzyrcjqasyomso.supabase.co wss://dddojedzyrcjqasyomso.supabase.co https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://api.coingecko.com https://min-api.cryptocompare.com https://data-api.binance.vision https://api.allorigins.win https://r.jina.ai https://dolarapi.com https://dolarazo.com.ar https://criptoya.com/api/dolar; frame-src https://www.tradingview.com https://s.tradingview.com https://*.tradingview-widget.com; worker-src 'self'">
-<meta name="mrp-release" content="2026-12-02.2">
+<meta name="mrp-release" content="2026-12-04.1">
 <title>MRP Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -437,6 +437,9 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
 .ced-advanced[open] summary::before{transform:rotate(90deg)}
 .ced-advanced-grid{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;padding-top:12px}
 .ced-advanced-grid .f{flex:1;min-width:140px}
+.ced-expense-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:7px}
+.ced-expense-row input,.ced-expense-row select{flex:1;min-width:90px}
+.ced-expense-row .ced-exp-concept{flex:1.4;min-width:120px}
 .lph{font-size:9px;color:transparent;display:block;margin-bottom:4px}
 .btn-add{
   height:34px;padding:0 16px;
@@ -1139,7 +1142,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
     <div>
       <div class="logo-name">MRP Portfolio</div>
       <div class="logo-sub" id="logoSub">Investment Tracker</div>
-      <div class="logo-version" title="Versión de la aplicación">v2026-12-02.2</div>
+      <div class="logo-version" title="Versión de la aplicación">v2026-12-04.1</div>
     </div>
   </div>
   <div class="topbar-right">
@@ -1647,11 +1650,11 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
       <div class="f"><label>Nombre</label><input id="cedName" class="inp-h" placeholder="Apple Inc."></div>
       <div class="f"><label>Moneda de compra *</label><select id="cedCurrency" onchange="updateCEDForm()" style="height:34px;background:var(--input-bg);border:1px solid var(--br2);border-radius:8px;color:var(--tx1);padding:0 10px;width:100%"><option value="ARS">ARS</option><option value="USD_MEP" selected>USD MEP</option><option value="USD_CABLE">USD cable</option></select></div>
       <div class="f"><label>Cantidad de CEDEARs *</label><input id="cedQty" class="inp-h" inputmode="decimal" placeholder="0,00" oninput="calcCEDPreview()"></div>
-      <div class="f"><label>Ratio conversión</label>
-        <input id="cedRatio" class="inp-h" inputmode="decimal" placeholder="0,00" title="Ej: 10 significa que 10 CEDEARs = 1 acción" oninput="calcCEDPreview()">
+      <div class="f"><label for="cedRatio">Ratio de conversión</label>
+        <input id="cedRatio" class="inp-h" placeholder="20 o 20:1" title="CEDEARs por acción. Ejemplo: 20:1." oninput="calcCEDPreview()">
       </div>
       <div class="f"><label id="cedUnitPriceLabel">Precio unitario (USD MEP) *</label><input id="cedUnitPrice" class="inp-h" inputmode="decimal" placeholder="0,00" oninput="calcCEDPreview()"></div>
-      <div class="f"><label id="cedTotalLabel">Costo total (USD MEP) *</label><input id="cedTotalCost" class="inp-h" inputmode="decimal" placeholder="incluye gastos" oninput="calcCEDPreview()"></div>
+      <div class="f"><label id="cedTotalLabel" for="cedTotalCost">Costo total (USD MEP)</label><input id="cedTotalCost" class="inp-h" inputmode="decimal" placeholder="Total del comprobante" oninput="calcCEDPreview()"></div>
       <div class="f"><label>Fecha compra *</label><input id="cedDate" class="inp-h" type="date"></div>
       <div class="f"><label for="cedExecTime">Hora UTC (opcional)</label><input id="cedExecTime" class="inp-h" type="time" step="1"></div>
       <div class="f"><label>Broker</label><input id="cedBroker" class="inp-h" list="platformsList" placeholder="IOL, Balanz, PPI..."></div>
@@ -1665,11 +1668,14 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
           <div class="f"><label>CCL histórico</label><input id="cedCCL" class="inp-h" inputmode="decimal" placeholder="0,00" oninput="calcCEDPreview()"></div>
           <div class="f"><label>MEP histórico</label><input id="cedMEP" class="inp-h" inputmode="decimal" placeholder="0,00"></div>
           <div class="f"><label>Equivalente histórico ARS</label><input id="cedHistARS" class="inp-h" inputmode="decimal" placeholder="0,00"></div>
-          <div style="width:100%;padding:10px 12px;background:var(--bg2);border:1px solid var(--br);border-radius:8px">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><strong style="font-size:11px">Gastos y comisiones</strong><button class="btn-cancel" type="button" onclick="addCEDExpenseRow()"><i class="ti ti-plus"></i> Añadir gasto</button></div>
-            <div id="cedExpenseRows"></div>
-            <div style="font-size:9px;color:var(--tx3);margin-top:6px">Los gastos en otra moneda se conservan separados y nunca se convierten automáticamente.</div>
-          </div>
+        </div>
+      </details>
+      <details class="ced-advanced" id="cedExpenses">
+        <summary>Gastos y comisiones</summary>
+        <div style="padding-top:10px">
+          <div id="cedExpenseRows"></div>
+          <button class="btn-cancel" type="button" data-text="cedAddExpense" onclick="addCEDExpenseRow({}, {focus:true})">Añadir gasto</button>
+          <p class="muted" style="font-size:11px;margin:6px 0 0">Si escribís el total del comprobante, desglosá los gastos ya incluidos. Si lo dejás vacío, se suma el bruto y los gastos en la moneda de compra. Los gastos en otra moneda se registran aparte.</p>
         </div>
       </details>
       <div style="width:100%">
@@ -3074,7 +3080,7 @@ const PALETTE = ['#7c3aed','#0891b2','#10b981','#f59e0b','#f43f5e','#ec4899','#8
 // STATE
 // ═══════════════════════════════════════════
 const SCHEMA_VERSION = 'position-v3';
-const APP_RELEASE = '2026-12-02.2';
+const APP_RELEASE = '2026-12-04.1';
 const PUBLIC_APP_URL = 'https://criptoscrazy.github.io/mrp-portfolio-finance/';
 const SKEY = 'mrp_portfolio_v3';
 const LEGACY_SKEY = 'mrp_portfolio_v2';
@@ -4427,6 +4433,126 @@ function setCryptoMarketPrice(asset, price, changePercent, source, updatedAt) {
   return true;
 }
 
+function setYahooMarketPrice(asset, price, previousClose, currency, updatedAt, marketState) {
+  const numericPrice = Number(price);
+  const numericPreviousClose = Number(previousClose);
+  if (!Number.isFinite(numericPrice) || numericPrice <= 0) return false;
+  asset.cur = numericPrice;
+  asset.ch = Number.isFinite(numericPreviousClose) && numericPreviousClose > 0
+    ? (numericPrice - numericPreviousClose) / numericPreviousClose
+    : null;
+  const timestamp = providerTime(Number(updatedAt) * 1000);
+  const sourceTimestamp = timestamp?.toISOString() || null;
+  const ageMs = timestamp ? Date.now() - timestamp.getTime() : 0;
+  const normalizedMarketState = String(marketState || '').toUpperCase();
+  asset.priceSource = asset.sym.endsWith('.BA') ? 'Yahoo Finance · BYMA' : 'Yahoo Finance';
+  asset.priceUpdatedAt = sourceTimestamp;
+  asset.priceSourceTimestamp = sourceTimestamp;
+  asset.priceRetrievedAt = new Date().toISOString();
+  asset.priceMarketState = normalizedMarketState || 'UNKNOWN';
+  asset.priceStatus = normalizedMarketState === 'CLOSED' || ageMs > 4 * 60 * 60 * 1000
+    ? 'last_close'
+    : 'delayed';
+  asset.lastClose = Number.isFinite(numericPreviousClose) && numericPreviousClose > 0
+    ? numericPreviousClose
+    : null;
+  asset.quoteCurrency = String(currency || (asset.sym.endsWith('.BA') ? 'ARS' : 'USD')).toUpperCase();
+  asset.quoteSymbol = asset.sym;
+  return true;
+}
+
+async function fetchOneStockPrice(a, { isCedear=false } = {}) {
+  const assignQuote=(price,previousClose,currency,updatedAt,marketState)=>{
+    const candidate={sym:a.sym};
+    if(!setYahooMarketPrice(candidate,price,previousClose,currency,updatedAt,marketState))return false;
+    if(isCedear){
+      if(candidate.quoteCurrency!=='ARS'||!candidate.priceSourceTimestamp)return false;
+      if(a.priceSourceTimestamp&&candidate.priceSourceTimestamp<a.priceSourceTimestamp)return false;
+    }
+    Object.assign(a,candidate);
+    a.quotePriceUnit = typeof currency === 'string' && /^[A-Z0-9]{3,8}$/i.test(currency) ? currency : null;
+    return !isCedear||!['stale','freshness_unknown'].includes(priceStatusFor(candidate));
+  };
+  // Source 1 & 2: Yahoo query1/query2 chart endpoint
+  for (const host of ['query1', 'query2']) {
+    for(const route of ['standard','reader']){
+      try {
+        const url=`https://${host}.finance.yahoo.com/v8/finance/chart/${a.sym}?interval=1d&range=5d`;
+        const r = route==='reader'?await fetchYahooReaderFallback(url):await fetchWithFallback(url);
+        if (r && r.ok) {
+          const d = await r.json();
+          const m = d?.chart?.result?.[0]?.meta;
+          if (m?.regularMarketPrice && (!m.symbol || m.symbol === a.sym) && assignQuote(
+            m.regularMarketPrice,
+            m.chartPreviousClose ?? m.previousClose,
+            m.currency,
+            m.regularMarketTime,
+            m.marketState
+          )) {
+            logVwraEtf('precio recibido',{priceSymbol:a.sym,httpStatus:r.status||200,price:a.cur});
+            return true;
+          }
+        }
+      } catch(e) {}
+    }
+  }
+  // Source 3: Yahoo Finance v7 quote (different endpoint)
+  try {
+    const url=`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${a.sym}`;
+    const r = await fetchWithFallback(url) || await fetchYahooReaderFallback(url);
+    if (r && r.ok) {
+      const d = await r.json();
+      const q = d?.quoteResponse?.result?.[0];
+      if (q?.regularMarketPrice && (!q.symbol || q.symbol === a.sym) && assignQuote(
+        q.regularMarketPrice,
+        q.regularMarketPreviousClose,
+        q.currency,
+        q.regularMarketTime,
+        q.marketState
+      )) {
+        logVwraEtf('precio recibido',{priceSymbol:a.sym,httpStatus:r.status||200,price:a.cur});
+        return true;
+      }
+    }
+  } catch(e) {}
+  return isCedear&&Number.isFinite(a.cur)&&a.cur>0;
+}
+
+function applyYahooAssetQuote(asset,quote) {
+  for(const key of ['cur','ch','lastClose','priceSource','priceUpdatedAt','priceSourceTimestamp','priceRetrievedAt',
+    'priceStatus','priceMarketState','quoteCurrency','quotePriceUnit','quoteSymbol'])asset[key]=quote[key];
+}
+
+const pendingCedearRequests=new Set();
+async function refreshPendingCedearQuotes() {
+  if(navigator.onLine===false)return;
+  const generation=syncGeneration;
+  const pendingLots=()=>ST.otros.filter(lot=>lot.type==='cedeaar'&&!(Number(lot.cur)>0)&&decPositive(cedearLotValues(lot).quantity));
+  const symbols=[...new Set(pendingLots().map(yahooQuoteSymbolForAsset))];
+  await Promise.all(symbols.map(async symbol=>{
+    const key=`${generation}:${symbol}`;
+    if(!/^[A-Z0-9.^=-]{1,30}$/.test(symbol)||pendingCedearRequests.has(key))return;
+    pendingCedearRequests.add(key);
+    try {
+      const quote={sym:symbol};
+      if(!await fetchOneStockPrice(quote,{isCedear:true})||generation!==syncGeneration)return;
+      assertOwnerStorageCurrent();
+      const lots=new Set(pendingLots().filter(lot=>yahooQuoteSymbolForAsset(lot)===symbol));
+      if(!lots.size)return;
+      const previous=ST.otros;
+      ST.otros=previous.map(lot=>{
+        if(!lots.has(lot))return lot;
+        const updated={...lot};
+        applyYahooAssetQuote(updated,quote);
+        return updated;
+      });
+      if(save(true,{scheduleSync:false,markChanged:false}))renderAll();
+      else ST.otros=previous;
+    }catch(error){console.warn('No se pudo aplicar la cotización CEDEAR.',error);}
+    finally{pendingCedearRequests.delete(key);}
+  }));
+}
+
 async function updatePrices({ automatic = false } = {}) {
   const generation=syncGeneration;
   const observations = new Map();
@@ -4520,91 +4646,6 @@ async function updatePrices({ automatic = false } = {}) {
   }
 
   // ── STOCKS: Yahoo Finance query1 → query2 → v7 quote, all stocks fetched in PARALLEL ──
-  function setYahooMarketPrice(asset, price, previousClose, currency, updatedAt, marketState) {
-    const numericPrice = Number(price);
-    const numericPreviousClose = Number(previousClose);
-    if (!Number.isFinite(numericPrice) || numericPrice <= 0) return false;
-    asset.cur = numericPrice;
-    asset.ch = Number.isFinite(numericPreviousClose) && numericPreviousClose > 0
-      ? (numericPrice - numericPreviousClose) / numericPreviousClose
-      : null;
-    const timestamp = providerTime(Number(updatedAt) * 1000);
-    const sourceTimestamp = timestamp?.toISOString() || null;
-    const ageMs = timestamp ? Date.now() - timestamp.getTime() : 0;
-    const normalizedMarketState = String(marketState || '').toUpperCase();
-    asset.priceSource = asset.sym.endsWith('.BA') ? 'Yahoo Finance · BYMA' : 'Yahoo Finance';
-    asset.priceUpdatedAt = sourceTimestamp;
-    asset.priceSourceTimestamp = sourceTimestamp;
-    asset.priceRetrievedAt = new Date().toISOString();
-    asset.priceMarketState = normalizedMarketState || 'UNKNOWN';
-    asset.priceStatus = normalizedMarketState === 'CLOSED' || ageMs > 4 * 60 * 60 * 1000
-      ? 'last_close'
-      : 'delayed';
-    asset.lastClose = Number.isFinite(numericPreviousClose) && numericPreviousClose > 0
-      ? numericPreviousClose
-      : null;
-    asset.quoteCurrency = String(currency || (asset.sym.endsWith('.BA') ? 'ARS' : 'USD')).toUpperCase();
-    asset.quoteSymbol = asset.sym;
-    return true;
-  }
-
-  async function fetchOneStockPrice(a, { isCedear=false } = {}) {
-    const assignQuote=(price,previousClose,currency,updatedAt,marketState)=>{
-      const candidate={sym:a.sym};
-      if(!setYahooMarketPrice(candidate,price,previousClose,currency,updatedAt,marketState))return false;
-      if(isCedear){
-        if(candidate.quoteCurrency!=='ARS'||!Number.isFinite(Number(updatedAt))||Number(updatedAt)<=0)return false;
-        if(a.priceSourceTimestamp&&candidate.priceSourceTimestamp<a.priceSourceTimestamp)return false;
-      }
-      Object.assign(a,candidate);
-      a.quotePriceUnit = typeof currency === 'string' && /^[A-Z0-9]{3,8}$/i.test(currency) ? currency : null;
-      return !isCedear||!['stale','freshness_unknown'].includes(priceStatusFor(candidate));
-    };
-    // Source 1 & 2: Yahoo query1/query2 chart endpoint
-    for (const host of ['query1', 'query2']) {
-      for(const route of ['standard','reader']){
-      try {
-        const url=`https://${host}.finance.yahoo.com/v8/finance/chart/${a.sym}?interval=1d&range=5d`;
-        const r = route==='reader'?await fetchYahooReaderFallback(url):await fetchWithFallback(url);
-        if (r && r.ok) {
-          const d = await r.json();
-          const m = d?.chart?.result?.[0]?.meta;
-          if (m?.regularMarketPrice && (!m.symbol || m.symbol === a.sym) && assignQuote(
-            m.regularMarketPrice,
-            m.chartPreviousClose ?? m.previousClose,
-            m.currency,
-            m.regularMarketTime,
-            m.marketState
-          )) {
-            logVwraEtf('precio recibido',{priceSymbol:a.sym,httpStatus:r.status||200,price:a.cur});
-            return true;
-          }
-        }
-      } catch(e) {}
-      }
-    }
-    // Source 3: Yahoo Finance v7 quote (different endpoint)
-    try {
-      const url=`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${a.sym}`;
-      const r = await fetchWithFallback(url) || await fetchYahooReaderFallback(url);
-      if (r && r.ok) {
-        const d = await r.json();
-        const q = d?.quoteResponse?.result?.[0];
-        if (q?.regularMarketPrice && (!q.symbol || q.symbol === a.sym) && assignQuote(
-          q.regularMarketPrice,
-          q.regularMarketPreviousClose,
-          q.currency,
-            q.regularMarketTime,
-            q.marketState
-        )) {
-          logVwraEtf('precio recibido',{priceSymbol:a.sym,httpStatus:r.status||200,price:a.cur});
-          return true;
-        }
-      }
-    } catch(e) {}
-    return isCedear&&Number.isFinite(a.cur)&&a.cur>0;
-  }
-
   // Stocks and stock-like assets share the same quote pipeline. CEDEARs use
   // Yahoo's BYMA suffix (AAPL -> AAPL.BA), which returns the local ARS quote.
   const stockQuoteTargets = [
@@ -4629,8 +4670,7 @@ async function updatePrices({ automatic = false } = {}) {
     if (ok) {
       assets.forEach(asset => {
         if(hasCedear&&asset.priceSourceTimestamp&&quote.priceSourceTimestamp<asset.priceSourceTimestamp)return;
-        ['cur', 'ch', 'lastClose', 'priceSource', 'priceUpdatedAt', 'priceSourceTimestamp', 'priceRetrievedAt', 'priceStatus', 'priceMarketState', 'quoteCurrency', 'quotePriceUnit', 'quoteSymbol']
-          .forEach(key => { asset[key] = quote[key]; });
+        applyYahooAssetQuote(asset,quote);
         if (quote.quotePriceUnit) collectMarketObservation(observations, asset);
         if (asset.type === 'etf' && !asset.priceSymbol) asset.priceSymbol = quote.quoteSymbol;
         if(asset.type==='etf'){
@@ -7547,6 +7587,7 @@ function renderAEvol() {
 // ═══════════════════════════════════════════
 const VIEW_COPY = {
   cedLotSales:['Ver ventas en Historial','View sales in History'], cedLotClose:['Cerrar','Close'],
+  cedAddExpense:['Añadir gasto','Add expense'],
   navHome:['Inicio','Home'], navAssets:['Activos','Assets'], navMore:['Más','More'],
   navAnalysis:['Análisis','Analysis'], navMarket:['Mercado','Market'], navToken:['Tokenizadas','Tokenized assets'], navBonds:['Bonos','Bonds'],
   dashOverview:['Resumen de cartera','Portfolio overview'], dashValuation:['Detalle de valoración','Valuation breakdown'],
@@ -9091,6 +9132,7 @@ const CEDEAR_DB = [
   {sym:'MELI',name:'MercadoLibre',ratio:1},{sym:'BAC',name:'Bank of America',ratio:5},
   {sym:'WMT',name:'Walmart',ratio:3},{sym:'NFLX',name:'Netflix',ratio:3},
   {sym:'PYPL',name:'PayPal',ratio:5},{sym:'AMD',name:'AMD',ratio:6},
+  {sym:'MSTR',name:'Strategy Inc. Clase A',alias:'MicroStrategy',ratio:20},
 ];
 
 const CEDEAR_ISSUER_NAMES = {
@@ -9106,14 +9148,14 @@ function acSearchOtros(inp, type) {
   const drop = $(dropId); if (!drop) return;
   if (!q) { drop.classList.remove('open'); return; }
   const db = type === 'etf' ? ETF_DB : CEDEAR_DB;
-  const matches = db.filter(a => a.sym.startsWith(q) || a.name.toUpperCase().includes(q)).slice(0,6);
+  const matches = db.filter(a => a.sym.startsWith(q) || a.name.toUpperCase().includes(q) || a.alias?.toUpperCase().includes(q)).slice(0,6);
   if (!matches.length) { drop.classList.remove('open'); return; }
   drop.innerHTML = matches.map(a => {
     const extra = type === 'etf'
       ? `<span style="font-size:9px;color:var(--tx3);margin-left:auto">TER ${a.ter}%</span>`
-      : `<span style="font-size:9px;color:var(--ct2);margin-left:auto">Ratio 1:${a.ratio}</span>`;
-    return `<div class="ac-item" onclick="acSelectOtros('${type}','${a.sym}','${a.name.replace(/'/g,"\'")}','${type==='etf'?a.index||'':a.ratio||1}')">
-      <span class="ac-sym">${a.sym}</span><span class="ac-name">${a.name}</span>${extra}
+      : `<span style="font-size:9px;color:var(--ct2);margin-left:auto">Ratio ${a.ratio}:1</span>`;
+    return `<div class="ac-item" onclick="acSelectOtros(${inlineArg(type)},${inlineArg(a.sym)},${inlineArg(a.name)},${inlineArg(type==='etf'?a.index||'':a.ratio||1)})">
+      <span class="ac-sym">${escapeHTML(a.sym)}</span><span class="ac-name">${escapeHTML(a.name)}</span>${extra}
     </div>`;
   }).join('');
   drop.classList.add('open');
@@ -9136,6 +9178,7 @@ function acSelectOtros(type, sym, name, extra) {
     $('cedSym').value = sym; $('cedName').value = name;
     $('cedRatio').value = extra;
     $('acCED').classList.remove('open');
+    calcCEDPreview();
   }
 }
 
@@ -9203,40 +9246,60 @@ function updateCEDForm() {
   const currency = $('cedCurrency')?.value || 'ARS';
   const label = currencyLabel(currency);
   if ($('cedUnitPriceLabel')) $('cedUnitPriceLabel').textContent = `Precio unitario (${label}) *`;
-  if ($('cedTotalLabel')) $('cedTotalLabel').textContent = `Costo total (${label}) *`;
+  if ($('cedTotalLabel')) $('cedTotalLabel').textContent = `Costo total (${label})`;
   calcCEDPreview();
 }
 
-function addCEDExpenseRow(expense = {}) {
+function addCEDExpenseRow(expense = {}, {focus=false} = {}) {
   const container = $('cedExpenseRows'); if (!container) return;
   const id = expense.id || uid();
   const row = document.createElement('div');
   row.className = 'ced-expense-row'; row.id = `cedExpenseRow_${id}`;
-  row.style.cssText = 'display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px;margin-bottom:7px';
-  row.innerHTML = `<input class="inp-h ced-exp-concept" placeholder="Concepto" value="${escapeHTML(expense.concept||'')}"><input class="inp-h ced-exp-amount" inputmode="decimal" placeholder="Importe" value="${escapeHTML(expense.amountDecimal||'')}"><select class="ced-exp-currency" style="height:34px;background:var(--input-bg);border:1px solid var(--br2);border-radius:8px;color:var(--tx1);padding:0 8px"><option value="ARS">ARS</option><option value="USD_MEP">USD MEP</option><option value="USD_CABLE">USD cable</option></select><button type="button" class="btn-del" onclick="$('cedExpenseRow_${id}').remove();calcCEDPreview()"><i class="ti ti-x"></i></button>`;
+  row.innerHTML = `<input class="inp-h ced-exp-concept" aria-label="Concepto del gasto" placeholder="Concepto" value="${escapeHTML(expense.concept||'')}">
+    <input class="inp-h ced-exp-amount" aria-label="Importe del gasto" inputmode="decimal" placeholder="Importe" value="${escapeHTML(expense.amountDecimal||'')}">
+    <select class="inp-h ced-exp-currency" aria-label="Moneda del gasto"><option value="ARS">ARS</option><option value="USD_MEP">USD MEP</option><option value="USD_CABLE">USD cable</option></select>
+    <button type="button" class="btn-del" aria-label="Quitar gasto"><i class="ti ti-x"></i></button>`;
   container.appendChild(row);
   row.querySelector('.ced-exp-currency').value = CEDEAR_CURRENCIES.includes(expense.currency) ? expense.currency : ($('cedCurrency')?.value || 'ARS');
   row.querySelector('.ced-exp-amount').addEventListener('input', calcCEDPreview);
+  row.querySelector('.ced-exp-currency').addEventListener('change', calcCEDPreview);
+  row.querySelector('.btn-del').addEventListener('click',()=>{row.remove();calcCEDPreview();});
+  if(focus)row.querySelector('.ced-exp-concept').focus();
 }
 
+$('cedExpenses')?.addEventListener('toggle',event=>{
+  if(event.currentTarget.open&&!$('cedExpenseRows').children.length)addCEDExpenseRow();
+});
+
 function readCEDExpenseRows() {
-  return [...document.querySelectorAll('#cedExpenseRows .ced-expense-row')].map(row => ({
-    id:row.id.replace('cedExpenseRow_',''),
-    concept:row.querySelector('.ced-exp-concept')?.value.trim() || '',
-    amountDecimal:dec(row.querySelector('.ced-exp-amount')?.value),
-    currency:row.querySelector('.ced-exp-currency')?.value || 'ARS'
-  }));
+  return [...document.querySelectorAll('#cedExpenseRows .ced-expense-row')].flatMap(row=>{
+    const concept=row.querySelector('.ced-exp-concept').value.trim(),amount=row.querySelector('.ced-exp-amount').value.trim();
+    return concept||amount?[{id:row.id.replace('cedExpenseRow_',''),concept,amountDecimal:dec(amount),
+      currency:row.querySelector('.ced-exp-currency').value}]:[];
+  });
+}
+
+function parseCedearRatio(value) {
+  const [left,right='1',...extra]=String(value??'').trim().split(':');
+  const certificates=dec(left),shares=dec(right);
+  if(extra.length||!decPositive(certificates)||!decPositive(shares))return null;
+  return shares==='1'?certificates:decDiv(certificates,shares,18);
+}
+
+function cedearPurchaseTotals(gross,currency,expenses,suppliedTotal) {
+  const fees=decSum(expenses.filter(expense=>expense.currency===currency&&decPositive(expense.amountDecimal))
+    .map(expense=>expense.amountDecimal));
+  const minimum=decAdd(gross,fees);
+  return {minimum,total:suppliedTotal??minimum};
 }
 
 function calcCEDPreview() {
-  const qty=dec($('cedQty')?.value), ratio=dec($('cedRatio')?.value), unit=dec($('cedUnitPrice')?.value);
+  const qty=dec($('cedQty')?.value), ratio=parseCedearRatio($('cedRatio')?.value), unit=dec($('cedUnitPrice')?.value);
   const currency=$('cedCurrency')?.value||'ARS', prev=$('cedPreview'); if(!prev)return;
+  const calculatedGross=decPositive(qty)&&decPositive(unit)?decMul(qty,unit):null;
+  $('cedGross').value=calculatedGross??'';
   if(!decPositive(qty)||!decPositive(ratio)||!decPositive(unit)){prev.style.display='none';return;}
-  const calculatedGross=decMul(qty,unit);
-  if ($('cedGross')) $('cedGross').value=calculatedGross;
-  const sameCurrencyExpenses=decSum(readCEDExpenseRows().filter(e=>e.currency===currency&&decPositive(e.amountDecimal)).map(e=>e.amountDecimal));
-  const calculatedTotal=decAdd(calculatedGross,sameCurrencyExpenses);
-  const total=dec($('cedTotalCost')?.value)||calculatedTotal;
+  const {total}=cedearPurchaseTotals(calculatedGross,currency,readCEDExpenseRows(),dec($('cedTotalCost')?.value));
   $('cedPriceUSD').textContent=formatDec(decDiv(total,qty,8),{digits:6,currency:currencyLabel(currency)});
   $('cedEquivShares').textContent=formatDec(decDiv(qty,ratio,8),{digits:4});
   $('cedCapUSD').textContent=formatDec(total,{digits:2,currency:currencyLabel(currency)});
@@ -9246,18 +9309,27 @@ function calcCEDPreview() {
 function clearOtroForm(type) {
   const ids = {
     etf:['etfSym','etfName','etfMarket','etfIsin','etfPriceSymbol','etfQty','etfBuy','etfComm','etfIndex','etfTer','etfBroker','etfNote'],
-    cedeaar:['cedSym','cedName','cedQty','cedRatio','cedUnitPrice','cedGross','cedTotalCost','cedCCL','cedMEP','cedHistARS','cedBroker','cedTicket','cedSource','cedNote'],
+    cedeaar:['cedSym','cedName','cedQty','cedRatio','cedUnitPrice','cedGross','cedTotalCost','cedExecTime','cedCCL','cedMEP','cedHistARS','cedBroker','cedTicket','cedSource','cedNote'],
     token:['tokSym','tokName','tokQty','tokBuy','tokComm','tokExchange','tokNote'],
     bono:['bonSym','bonName','bonNominal','bonBuy','bonComm','bonRate','bonBroker','bonNote']
   };
   (ids[type] || []).forEach(id => { const element=$(id); if(element) element.value=''; });
   if(type==='cedeaar'){
+    $('cedExpenses').open=false;
     if($('cedExpenseRows'))$('cedExpenseRows').replaceChildren();
     if($('cedPreview'))$('cedPreview').style.display='none';
   }
 }
 
-function addOtro(type) { return addWithLiquidity(type,()=>addOtroCore(type)); }
+function addOtro(type) {
+  const previous=ST.hist[0]?.id;
+  const result=addWithLiquidity(type,()=>addOtroCore(type));
+  if(type==='cedeaar'&&ST.hist[0]?.id!==previous){
+    clearOtroForm(type);
+    refreshPendingCedearQuotes();
+  }
+  return result;
+}
 function addOtroCore(type) {
   let obj = { id: uid(), type, addedDate: today() };
   let initialCommission = { comm:0, feeStatus:'not_recorded' };
@@ -9280,12 +9352,14 @@ function addOtroCore(type) {
     obj.instrumentId=etfInstrumentIdentity(obj);
   } else if (type === 'cedeaar') {
     const sym=$('cedSym')?.value.trim().toUpperCase();
-    const qty=dec($('cedQty')?.value), ratio=dec($('cedRatio')?.value);
+    const qty=dec($('cedQty')?.value), ratio=parseCedearRatio($('cedRatio')?.value);
     const unitPrice=dec($('cedUnitPrice')?.value), currency=$('cedCurrency')?.value;
-    const suppliedGross=dec($('cedGross')?.value), suppliedTotal=dec($('cedTotalCost')?.value);
+    const suppliedGross=dec($('cedGross')?.value), rawTotal=$('cedTotalCost').value.trim(), suppliedTotal=dec(rawTotal);
     const date=$('cedDate')?.value;
     const expenses=readCEDExpenseRows();
-    if(!/^[A-Z0-9.^-]{1,20}$/.test(sym)||!CEDEAR_CURRENCIES.includes(currency)||!decPositive(qty)||!decPositive(ratio)||!decPositive(unitPrice)||!date){showToast('Completá símbolo válido, moneda, cantidad, ratio, precio y fecha con valores positivos','warn',5000);return;}
+    if(!decPositive(ratio)){showToast('Indicá un ratio positivo, por ejemplo 20 o 20:1','warn',5000);return;}
+    if(!/^[A-Z0-9.^-]{1,20}$/.test(sym)||!CEDEAR_CURRENCIES.includes(currency)||!decPositive(qty)||!decPositive(unitPrice)||!date){showToast('Completá símbolo válido, moneda, cantidad, precio y fecha con valores positivos','warn',5000);return;}
+    if(rawTotal&&suppliedTotal===null){showToast('Ingresá un costo total válido o dejalo vacío para calcularlo','warn',5000);return;}
     if(expenses.some(e=>!e.concept||!decPositive(e.amountDecimal)||!CEDEAR_CURRENCIES.includes(e.currency))){showToast('Cada gasto necesita concepto, importe positivo y moneda','warn',5000);return;}
     const ticket=$('cedTicket')?.value.trim();
     if(ticket&&(ST.otros||[]).some(item=>item.type==='cedeaar'&&item.ticketNumber===ticket)){
@@ -9293,10 +9367,8 @@ function addOtroCore(type) {
     }
     const calculatedGross=decMul(qty,unitPrice);
     if(suppliedGross&&decCmp(suppliedGross,calculatedGross)!==0){showToast(`El importe bruto debe ser ${formatDec(calculatedGross,{digits:4,currency:currencyLabel(currency)})}`,'warn',5000);return;}
-    const sameExpenses=decSum(expenses.filter(e=>e.currency===currency).map(e=>e.amountDecimal));
-    const minimumTotal=decAdd(calculatedGross,sameExpenses);
-    const totalCost=suppliedTotal||minimumTotal;
-    if(decCmp(totalCost,minimumTotal)<0){showToast('El costo total no puede ser menor que bruto más gastos en la moneda de compra','warn',5000);return;}
+    const {minimum,total:totalCost}=cedearPurchaseTotals(calculatedGross,currency,expenses,suppliedTotal);
+    if(decCmp(totalCost,minimum)<0){showToast('El costo total no puede ser menor que bruto más gastos en la moneda de compra','warn',5000);return;}
     obj = {...obj, sym, name:$('cedName')?.value.trim()||sym,
       purchaseCurrency:currency,quantityDecimal:qty,ratioDecimal:ratio,unitPriceDecimal:unitPrice,
       grossAmountDecimal:calculatedGross,totalCostDecimal:totalCost,cclAtPurchaseDecimal:dec($('cedCCL')?.value),
@@ -9359,7 +9431,7 @@ function addOtroCore(type) {
     ST.hist.unshift({id:uid(),operationId:uid(),operationStatus:'confirmed',positionId:obj.positionId,assetType:'cedeaar',date:obj.date,executionTimestamp:obj.executionTimestamp,executionSequence:obj.executionSequence,lotId:obj.id,type:'COMPRA',sym:obj.sym,qty:Number(obj.quantityDecimal),price:Number(obj.unitPriceDecimal),comm:Math.max(0,Number(obj.totalCostDecimal)-Number(obj.grossAmountDecimal)),totalCost:Number(obj.totalCostDecimal),currency:obj.purchaseCurrency,custodian:obj.broker||'sin-especificar',notes:'Compra CEDEAR · lote '+(obj.ticketNumber||obj.id)});
   }
   ST.otros.unshift(obj);
-  clearOtroForm(type);
+  if(type!=='cedeaar')clearOtroForm(type);
   save(); renderOtros();
   showToast(`${obj.sym} agregado`);
 }
@@ -9379,6 +9451,7 @@ function showOtrosTab(tab) {
     const el=$('otrosSection-'+t); if(el) el.style.display=t===tab?'':'none';
   });
   renderKPIs();
+  if(tab==='cedeares')refreshPendingCedearQuotes();
 }
 
 function renderOtros() {

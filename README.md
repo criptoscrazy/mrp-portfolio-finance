@@ -79,7 +79,7 @@ Las cotizaciones se consultan primero mediante el par Spot `USDT` de Binance. Si
 La sección **Otros** contiene formularios específicos:
 
 - **ETFs**: símbolo, mercado de cotización, ISIN cuando se conoce, cantidad, precio de ejecución, comisión opcional, TER informado por el usuario, broker y fecha.
-- **CEDEARs**: cada compra se registra como un lote independiente. Elegí `ARS`, `USD MEP` o `USD cable`, indicá cantidad, ratio, precio unitario, importe bruto, costo total, fecha, broker y, si corresponde, ticket, fuente, gastos/comisiones y referencias históricas de CCL, MEP o equivalente en ARS. La tabla consolida por símbolo y broker; nunca mezcla custodios ni monedas.
+- **CEDEARs**: cada compra se registra como un lote independiente. Elegí `ARS`, `USD MEP` o `USD cable`, indicá cantidad, ratio (por ejemplo `20` o `20:1`), precio unitario, fecha y broker. La app calcula el bruto. En **Gastos y comisiones** podés desglosar los gastos incluidos en el costo total del comprobante. Si dejás el total vacío, se calcula como bruto más los gastos en la moneda de compra. Los gastos en otra moneda se registran aparte. La tabla consolida por símbolo y broker.
 - **Tokenizados**: símbolo, tipo de respaldo, exchange, cantidad y precio.
 - **Bonos**: nominal, precio porcentual, tasa, vencimiento, moneda y broker.
 
@@ -114,6 +114,7 @@ Las APIs externas pueden fallar, limitar solicitudes o devolver datos temporalme
 
 Los precios actuales de CEDEAR se consultan con el ticker de BYMA en ARS (por ejemplo, `AAPL.BA`). El valor actual estimado en USD MEP es `valor ARS / MEP actual`. Para lotes comprados en USD MEP, la rentabilidad se compara con el coste realmente pagado en dólares.
 
+- Al abrir CEDEARs o registrar una compra, la app consulta los precios pendientes de los CEDEARs abiertos, incluido `MSTR.BA` para Strategy Inc. Clase A.
 - **Actualizar MEP** consulta MEP venta de DolarApi.com. Si falla, prueba CriptoYa (MEP AL30, contado inmediato) y después Ámbito vía DolarApi.com. La app muestra la metodología, fuente y fecha de la referencia usada. También admite una referencia MEP manual.
 - Si falta el precio en ARS o una referencia MEP, el valor en dólares queda pendiente. El resultado nominal ARS se muestra cuando hay base histórica válida.
 - La cronología conserva las valoraciones antiguas identificadas como CCL. Las nuevas se identifican como MEP. La conversión de referencia es una estimación; el importe ejecutado se registra con el comprobante del broker.
