@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Legacy inline handlers remain allowed; external script origins and static bytes are restricted. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://dddojedzyrcjqasyomso.supabase.co wss://dddojedzyrcjqasyomso.supabase.co https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://api.coingecko.com https://min-api.cryptocompare.com https://data-api.binance.vision https://api.allorigins.win https://r.jina.ai https://dolarapi.com https://dolarazo.com.ar https://criptoya.com/api/dolar; frame-src https://www.tradingview.com https://s.tradingview.com https://*.tradingview-widget.com; worker-src 'self'">
-<meta name="mrp-release" content="2026-12-17.1">
+<meta name="mrp-release" content="2026-12-18.1">
 <title>MRP Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1153,7 +1153,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
     <div>
       <div class="logo-name">MRP Portfolio</div>
       <div class="logo-sub" id="logoSub">Investment Tracker</div>
-      <div class="logo-version" title="Versión de la aplicación">v2026-12-17.1</div>
+      <div class="logo-version" title="Versión de la aplicación">v2026-12-18.1</div>
     </div>
   </div>
   <div class="topbar-right">
@@ -1483,11 +1483,11 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
   <div class="form-row">
     <div class="f ac-wrap">
       <label>Símbolo</label>
-      <input id="sS" class="inp-h" placeholder="AAPL" oninput="this.value=this.value.toUpperCase();acSearch(this,'stock')" autocomplete="off">
+      <input id="sS" class="inp-h" placeholder="AAPL" oninput="this.value=this.value.toUpperCase();delete this.dataset.listing;showCatalogResults(this,'stock')" autocomplete="off">
       <div class="ac-drop" id="acStocks"></div>
     </div>
     <div class="f ac-wrap"><label>Nombre</label>
-  <input id="sN" class="inp-h" placeholder="Apple Inc." oninput="acSearch(this,'stock')" autocomplete="off">
+  <input id="sN" class="inp-h" placeholder="Apple Inc." oninput="showCatalogResults(this,'stock')" autocomplete="off">
   <div class="ac-drop" id="acStocksN"></div>
 </div>
     <div class="f ac-wrap"><label>Sector</label>
@@ -1523,7 +1523,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
 
 <!-- LIQUIDITY -->
 <div class="section" id="tab-liquidity">
-  <div class="liquidity-toolbar"><div class="sect-t"><i class="ti ti-wallet"></i> Liquidez</div><button class="btn-add" onclick="openLiquidityAccount()"><i class="ti ti-plus"></i> Nuevo saldo</button></div>
+  <div class="liquidity-toolbar"><div class="sect-t"><i class="ti ti-wallet"></i> Liquidez</div><button class="btn-tool" onclick="openCashReview()"><i class="ti ti-checklist"></i> Conciliar</button><button class="btn-add" onclick="openLiquidityAccount()"><i class="ti ti-plus"></i> Nuevo saldo</button></div>
   <div class="liquidity-totals" id="liquidityTotals"></div>
   <section class="portfolio-band" aria-labelledby="liquidityAccountsTitle">
     <h2 id="liquidityAccountsTitle" data-text="liquidityAccounts">Saldos y reservas</h2>
@@ -1605,7 +1605,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
         <div class="ac-drop" id="acETF"></div>
       </div>
       <div><span class="lph">.</span><button class="btn-snap" type="button" onclick="lookupETF()" title="Buscar ETF en Yahoo Finance"><i class="ti ti-search"></i> Buscar ETF</button></div>
-      <div class="f"><label>Nombre</label><input id="etfName" class="inp-h" placeholder="SPDR S&amp;P 500 ETF"></div>
+      <div class="f"><label>Nombre</label><input id="etfName" oninput="showCatalogResults(this,'etf')" class="inp-h" placeholder="SPDR S&amp;P 500 ETF"></div>
       <div class="f"><label>Mercado / listado</label><select id="etfMarket" style="height:34px;background:var(--input-bg);border:1px solid var(--br2);border-radius:8px;color:var(--tx1);padding:0 10px;width:100%"><option value="">Seleccioná mercado</option><option value="US">EE. UU. (NYSE / NASDAQ)</option><option value="LSE">London Stock Exchange</option><option value="XETRA">XETRA</option><option value="FRA">Frankfurt</option><option value="EURONEXT_AMS">Euronext Amsterdam</option><option value="EURONEXT_PAR">Euronext Paris</option><option value="MIL">Borsa Italiana</option><option value="SIX">SIX Swiss Exchange</option><option value="TSX">Toronto Stock Exchange</option><option value="ASX">Australian Securities Exchange</option><option value="OTHER">Otro (ticker Yahoo)</option></select></div>
       <div class="f"><label>ISIN (opcional)</label><input id="etfIsin" class="inp-h" placeholder="IE00BK5BQT80" maxlength="12"></div>
       <div class="f"><label>Símbolo Yahoo (opcional)</label><input id="etfPriceSymbol" class="inp-h" placeholder="VWRA.L" oninput="this.value=this.value.toUpperCase()"></div>
@@ -1658,7 +1658,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
         <input id="cedSym" class="inp-h" placeholder="AAPL, MSFT..." oninput="this.value=this.value.toUpperCase();acSearchOtros(this,'ced')" autocomplete="off">
         <div class="ac-drop" id="acCED"></div>
       </div>
-      <div class="f"><label>Nombre</label><input id="cedName" class="inp-h" placeholder="Apple Inc."></div>
+      <div class="f"><label>Nombre</label><input id="cedName" oninput="showCatalogResults(this,'ced')" class="inp-h" placeholder="Apple Inc."></div>
       <div class="f"><label>Moneda de compra *</label><select id="cedCurrency" onchange="updateCEDForm()" style="height:34px;background:var(--input-bg);border:1px solid var(--br2);border-radius:8px;color:var(--tx1);padding:0 10px;width:100%"><option value="ARS">ARS</option><option value="USD_MEP" selected>USD MEP</option><option value="USD_CABLE">USD cable</option></select></div>
       <div class="f"><label>Cantidad de CEDEARs *</label><input id="cedQty" class="inp-h" inputmode="decimal" placeholder="0,00" oninput="calcCEDPreview()"></div>
       <div class="f"><label for="cedRatio">Ratio de conversión</label>
@@ -1671,9 +1671,11 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
       <div class="f"><label>Broker</label><input id="cedBroker" class="inp-h" list="platformsList" placeholder="IOL, Balanz, PPI..."></div>
       <div class="f"><label>N.º ticket / comprobante</label><input id="cedTicket" class="inp-h" placeholder="874213"></div>
       <div class="f"><label>Notas</label><input id="cedNote" class="inp-h" placeholder=""></div>
+      <div id="cedReference" class="muted" style="grid-column:1/-1;font-size:12px"></div>
       <details class="ced-advanced">
         <summary>Más opciones</summary>
         <div class="ced-advanced-grid">
+          <div class="f"><label>Especie del comprobante</label><input id="cedSpecies" class="inp-h" placeholder="Opcional · NVOD" maxlength="20"></div>
           <div class="f"><label>Importe bruto (calculado)</label><input id="cedGross" class="inp-h" readonly placeholder="se calcula" title="Cantidad × precio unitario"></div>
           <div class="f"><label>Fuente adicional</label><input id="cedSource" class="inp-h" placeholder="Broker, extracto..."></div>
           <div class="f"><label>CCL histórico</label><input id="cedCCL" class="inp-h" inputmode="decimal" placeholder="0,00" oninput="calcCEDPreview()"></div>
@@ -3106,7 +3108,7 @@ const PALETTE = ['#7c3aed','#0891b2','#10b981','#f59e0b','#f43f5e','#ec4899','#8
 // STATE
 // ═══════════════════════════════════════════
 const SCHEMA_VERSION = 'position-v3';
-const APP_RELEASE = '2026-12-17.1';
+const APP_RELEASE = '2026-12-18.1';
 const PUBLIC_APP_URL = 'https://criptoscrazy.github.io/mrp-portfolio-finance/';
 const SKEY = 'mrp_portfolio_v3';
 const LEGACY_SKEY = 'mrp_portfolio_v2';
@@ -3468,7 +3470,7 @@ function resolveEtfYahooSymbol(asset) {
 }
 function yahooQuoteSymbolForAsset(asset) {
   if (asset?.type === 'etf') return resolveEtfYahooSymbol(asset);
-  if (asset?.type === 'cedeaar' && !String(asset.sym||'').endsWith('.BA')) return `${asset.sym}.BA`;
+  if(asset?.type==='cedeaar')return normalizedQuoteSymbol(cedearDisplaySymbol(asset)).replace(/\.BA$/,'')+'.BA';
   return normalizedQuoteSymbol(asset?.sym);
 }
 function normalizedFeeStatus(status, commission) {
@@ -4677,6 +4679,7 @@ async function fetchOneStockPrice(a, { isCedear=false } = {}) {
             m.regularMarketTime,
             m.marketState
           )) {
+            if(isCedear&&m.symbol===a.sym&&m.currency==='ARS'&&m.exchangeName==='BUE')rememberListing(m);
             logVwraEtf('precio recibido',{priceSymbol:a.sym,httpStatus:r.status||200,price:a.cur});
             return true;
           }
@@ -4857,6 +4860,7 @@ async function updatePrices({ automatic = false } = {}) {
     const ok = await fetchOneStockPrice(quote,{isCedear:hasCedear});
     if (ok) {
       assets.forEach(asset => {
+        if(hasCedear&&yahooQuoteSymbolForAsset(asset)!==symbol)return;
         if(hasCedear&&asset.priceSourceTimestamp&&quote.priceSourceTimestamp<asset.priceSourceTimestamp)return;
         applyYahooAssetQuote(asset,quote);
         if (quote.quotePriceUnit) collectMarketObservation(observations, asset);
@@ -4946,6 +4950,8 @@ function addAssetCore(type) {
   try { commission=readOptionalCommission(type === 'stock' ? 'sComm' : 'cComm'); }
   catch (error) { showToast(error.message, 'warn'); return; }
   const custodian = type === 'stock' ? ($('sBroker')?.value || '') : ($('cW')?.value.trim() || $('cCust')?.value || '');
+  if(type==='crypto'&&liquidityAccounts().some(a=>a.currency===sym&&sameCustodian(a.custodian,custodian)&&decPositive(a.balanceDecimal)&&a.assetKind==='stablecoin'))
+    throw Error('Ya figura en Liquidez. Usá Pasar a Cripto para no duplicar el saldo.');
   const existing = (type === 'stock' ? ST.stocks : ST.crypto).find(asset =>
     asset.sym === sym && normalizedPositionPart(positionCustodian(asset, type)) === normalizedPositionPart(custodian)
   );
@@ -4966,6 +4972,8 @@ function addAssetCore(type) {
   const id = uid();
   const obj = { id, positionId:`pos_${type}_${id}`, assetType:type, sym, name, qty, buy, avgBuy:(qty*buy+commission.comm)/qty, openCost:qty*buy+commission.comm, costFeeStatus:commission.feeStatus==='not_recorded'?'fees_incomplete':'fees_recorded', status:'active', date, cur:null, ch:null, instrumentSource:'manual' };
   if (type === 'stock') {
+    const listing=JSON.parse($('sS').dataset.listing||'null');
+    if(listing?.sym===sym){obj.market=listing.market;obj.priceSymbol=sym;obj.instrumentSource='Yahoo Finance';}
     obj.sector = $('sSec').value.trim();
     obj.sl = parseFloat($('sSL').value) || null;
     obj.tg = parseFloat($('sTG').value) || null;
@@ -5168,7 +5176,7 @@ function savePositionOperation() {
     const funding=readLiquidityFunding('positionOperation');
     commitLiquidityMutation(()=>{
       if(scope==='cedeaar') applyCedearSale(positionId,operation); else applyPositionOperation(findPosition(positionId,scope),scope,type,operation);
-      applyLiquidityFunding(ST.hist[0],funding);
+      applyLiquidityFunding(ST.hist[0],{...funding,afterCut:confirmCashDate([funding.liquidityId],date)});
     });
     closePositionOperation(); showToast(`${type==='COMPRA'?'Compra':'Venta'} de ${asset.sym} registrada`);
   } catch (error) { if(error.saved)closePositionOperation();showToast(error.message || 'No se pudo registrar la operación','err',5000); }
@@ -5269,7 +5277,7 @@ function validCedearSaleEvents(state) {
 }
 
 function findCedearSaleForCorrection(operationId) {
-  if (!operationId) return null;
+  if (!operationId||isCashLinked(operationId)) return null;
   const matches = ST.hist.filter(entry=>entry.operationId===operationId);
   if (matches.length!==1) return null;
   const sale = matches[0];
@@ -5285,10 +5293,7 @@ function findCedearSaleForCorrection(operationId) {
 }
 
 function cedearSettlementAccounts(sale, currency) {
-  const cashCurrency=currency==='ARS'?'ARS':'USD';
-  const custodian=normalizedPositionPart(sale.custodian);
-  return liquidityAccounts().filter(account=>liquidityIsAvailable(account)&&account.currency===cashCurrency&&
-    custodian&&normalizedPositionPart(account.custodian)===custodian);
+  return liquidityAccounts().filter(a=>liquidityIsAvailable(a)&&compatibleCash(a,sale.custodian,currency));
 }
 
 function correctCedearSale(operationId, {price:rawPrice, commission:rawFee, currency, funding}) {
@@ -5313,7 +5318,10 @@ function correctCedearSale(operationId, {price:rawPrice, commission:rawFee, curr
     const account=cedearSettlementAccounts(sale,currency).find(item=>item.liquidityId===funding.liquidityId);
     if(!account)throw new Error('Elegí un saldo del mismo custodio y en la moneda de liquidación.');
     if(net===null)throw new Error('Registrá primero la comisión definitiva (0 si fue cero).');
-    if(!validLiquidityDate(funding.date)||funding.date<sale.date||funding.date<account.date)
+    const cut=ST.hist.find(h=>h.type==='CONCILIACION'&&h.liquidityId===account.liquidityId);
+    if(cut&&sale.date<cut.cutDate)throw Error('Venta anterior al corte. Vinculala sin mover fondos desde Conciliar.');
+    if(cut&&sale.date===cut.cutDate&&funding.date!==sale.date&&!confirmCashDate([account.liquidityId],sale.date))throw Error('Confirmá la fecha de corte.');
+    if(!validLiquidityDate(funding.date)||funding.date<sale.date||funding.date<cashCut(account))
       throw new Error('La fecha de acreditación debe estar entre la venta y hoy, y no ser anterior al saldo inicial.');
     // Both sales can settle on the same day. A credit dated before a later
     // cash movement would invalidate that movement's recorded balance.
@@ -5337,7 +5345,7 @@ function correctCedearSale(operationId, {price:rawPrice, commission:rawFee, curr
   }
   if(funding.liquidityId){
     const credit={...effectiveCedearSale(sale),date:funding.date};
-    applyLiquidityFunding(credit,funding);
+    applyLiquidityFunding(credit,{...funding,afterCut:confirmCashDate([funding.liquidityId],funding.date)});
     const {liquidityId,liquidityCurrency,liquidityAmountDecimal,balanceBeforeDecimal,balanceAfterDecimal}=credit;
     ST.hist.unshift({...newEvent(CEDEAR_SALE_SETTLEMENT),liquidityDate:funding.date,liquidityId,
       liquidityCurrency,liquidityAmountDecimal,balanceBeforeDecimal,balanceAfterDecimal});
@@ -5479,7 +5487,7 @@ function addCedearLotCosts(totals, values, direction) {
 function consolidateCedears(lots=(ST.otros||[]).filter(item=>item.type==='cedeaar')) {
   const groups=new Map();
   lots.forEach(lot=>{
-    const symbol=String(lot.sym||'').toUpperCase();if(!symbol)return;
+    const symbol=String(cedearDisplaySymbol(lot)||'').toUpperCase();if(!symbol)return;
     const positionId=cedearPositionId(lot);
     const key=positionId;
     if(!groups.has(key))groups.set(key,{positionId,sym:symbol,name:normalizedCedearName(symbol,lot.name),broker:lot.broker||'',lots:[],costs:{ARS:'0',USD_MEP:'0',USD_CABLE:'0'},quantity:'0',equivalentShares:'0'});
@@ -6108,7 +6116,7 @@ function marketQuoteUnit(asset) {
 }
 function marketPeakKey(asset) {
   if (!asset.positionId || !asset.sym) return null;
-  return JSON.stringify([asset.positionId, asset.sym, asset.quoteSymbol || asset.sym, marketQuoteUnit(asset)]);
+  return JSON.stringify([asset.positionId, asset.type==='cedeaar'?cedearDisplaySymbol(asset):asset.sym, asset.quoteSymbol || asset.sym, marketQuoteUnit(asset)]);
 }
 function marketPriceAsset(item) {
   const asset = item.sourceAsset;
@@ -6132,7 +6140,7 @@ function validMarketPeak(peak) {
 }
 function marketPeakBackupPositions(state) {
   const assets=[...(state.stocks||[]),...(state.crypto||[]),...(state.otros||[])];
-  return new Set(assets.map(asset=>JSON.stringify([asset.positionId,asset.sym])));
+  return new Set([...assets,...(state.hist||[]).filter(e=>e.type==='RECTIFICACION_INSTRUMENTO')].map(asset=>JSON.stringify([asset.positionId,asset.sym])));
 }
 function isBackupMarketPeak(key, peak, positions) {
   if (key.length>350 || !validMarketPeak(peak) || Object.keys(peak).length!==6) return false;
@@ -6219,17 +6227,151 @@ function drawdownDetailFields(asset) {
   ];
 }
 // Liquidity balances are current state; legacy history never reconstructs them.
-const LIQUIDITY_AVAILABILITY = Object.freeze({immediate:'Disponible inmediata', remunerated:'Remunerada · rescate rápido', invested:'Invertida · no disponible'});
+// Settlement lanes are not interchangeable, even when both represent US dollars.
+function cashCode(value){
+  const c=liquidityCurrency(value).replace(/\s+/g,'_');
+  return c==='USD_CCL'?'USD_CABLE':c;
+}
+function cashLabel(value){return value==='USD_CABLE'?'USD CCL':value==='USD_MEP'?'USD MEP':value;}
+function sameCustodian(a,b){
+  const key=s=>String(s||'').trim().normalize('NFC').replace(/\s+/g,' ').toLowerCase();
+  return key(a)===key(b);
+}
+function compatibleCash(account,entity,currency){
+  return !!entity&&entity!=='sin-especificar'&&sameCustodian(account.custodian,entity)&&account.currency===cashCode(currency);
+}
+function cashCut(account){
+  return ST.hist.find(h=>h.type==='CONCILIACION'&&h.liquidityId===account.liquidityId)?.cutDate||account.date;
+}
+function requireNewMovement(account,date,confirmed){
+  if(date<cashCut(account))throw Error('Fecha anterior al corte. Vinculá la operación sin modificar el saldo.');
+  if(date===cashCut(account)&&!confirmed&&ST.hist.some(h=>h.type==='CONCILIACION'&&h.liquidityId===account.liquidityId))
+    throw Error('Confirmá que el movimiento es posterior al corte.');
+}
+function reconcileBalance(id,date,raw,reason){
+  const a=findLiquidity(id),value=dec(raw);
+  if(!a||!validLiquidityDate(date)||date<cashCut(a)||value===null||decCmp(value,'0')<0||!reason.trim())
+    throw Error('Revisá la fecha, el importe y el motivo del corte.');
+  if(ST.hist.some(h=>[h.liquidityId,h.toLiquidityId,h.fromLiquidityId].includes(id)&&
+    (h.cutDate||h.liquidityDate||h.date)>date&&h.type!=='VINCULO_INCLUIDO'))throw Error('Hay movimientos posteriores. Usá un saldo verificado más reciente.');
+  const before=a.balanceDecimal,delta=decSub(value,before);
+  if(delta!=='0'){
+    if(a.assetKind!=='fiat')throw Error('Para stablecoins o inversiones usá reclasificación o movimientos.');
+    changeLiquidityBalance(a,delta);
+  }
+  appendLiquidityHistory('CONCILIACION',{liquidityId:id,custodian:a.custodian,sym:a.currency,currency:a.currency,
+    balanceBeforeDecimal:before,balanceAfterDecimal:value,amountDecimal:decAbsCash(delta),cutDate:date,liquidityDate:date,
+    notes:reason.trim()+' · '+date+' · '+before+' → '+value+' '+cashLabel(a.currency)});
+}
+function decAbsCash(value){return String(value).replace(/^-/,'');}
+function isCashLinked(id,state=ST){
+  return state.hist.some(h=>h.linkedOperationId===id||h.type===CEDEAR_SALE_SETTLEMENT&&h.sourceOperationId===id);
+}
+function cashTrade(h,state=ST){
+  if(!h?.operationId||h.legacy||h.operationStatus!=='confirmed'||h.liquidityId||!['COMPRA','VENTA'].includes(h.type)||isCashLinked(h.operationId,state))return null;
+  return h.assetType==='cedeaar'&&h.type==='VENTA'?effectiveCedearSale(h,state):h;
+}
+function linkCashTrade(id,operationId,mode,raw,confirmed){
+  const account=findLiquidity(id),matches=ST.hist.filter(h=>h.operationId===operationId);
+  const h=matches.length===1&&cashTrade(matches[0]);
+  if(!confirmed||!account||!h||!validLiquidityDate(h.date)||!compatibleCash(account,h.custodian,h.currency)||
+    !['included','apply'].includes(mode))throw Error('Verificá la operación, la cuenta y la confirmación.');
+  const included=mode==='included',cut=cashCut(account),before=account.balanceDecimal;
+  if(included&&h.date>cut||!included&&h.date<cut)throw Error('La fecha no corresponde al modo de conciliación.');
+  if(!included){
+    if(h.tradeQuoteCurrency&&h.tradeQuoteCurrency!==account.currency)throw Error('Registrá la conversión por separado.');
+    applyLiquidityFunding({...h},{liquidityId:id,amountDecimal:raw,afterCut:true});
+  }
+  appendLiquidityHistory(included?'VINCULO_INCLUIDO':'VINCULO_SALDO',{
+    linkedOperationId:operationId,liquidityId:id,currency:account.currency,custodian:account.custodian,sym:h.sym,
+    amountDecimal:included?'0':dec(raw),balanceBeforeDecimal:before,balanceAfterDecimal:account.balanceDecimal,
+    cutDate:cut,liquidityDate:included?cut:h.date,
+    ...(h.type==='COMPRA'?{fromLiquidityId:id}:{toLiquidityId:id}),
+    notes:h.date+' · '+h.type+' '+h.sym+' · '+liquidityLabel(account)+' · '+(included?'Incluida en corte '+cut:'Aplicada una vez')+' · '+operationId});
+}
+function openCashReview(){
+  if(!liquidityAccounts().length)return openLiquidityAccount();
+  showLiquidityModal('Conciliar liquidez',
+    liquidityField('reviewAccount','Saldo',liquiditySelect('reviewAccount',liquidityAccounts().map(a=>[a.liquidityId,liquidityLabel(a)])))+
+    liquidityField('reviewMode','Acción',liquiditySelect('reviewMode',[['cut','Fijar saldo verificado'],['included','Vincular sin mover fondos'],['apply','Aplicar operación no incluida']]))+
+    '<div class="modal-field full" id="reviewSummary"></div><div class="modal-field full" id="reviewFields"></div>'+
+    '<label class="modal-field full"><span><input type="checkbox" id="reviewConfirm" style="width:auto"> <span id="reviewWarning"></span></span></label>','saveCashReview');
+  $('reviewAccount').onchange=$('reviewMode').onchange=refreshCashReview;
+  refreshCashReview();
+}
+function refreshCashReview(){
+  const a=findLiquidity($('reviewAccount').value),mode=$('reviewMode').value,cut=cashCut(a);
+  $('reviewConfirm').checked=false;
+  $('reviewSummary').textContent=liquidityMoney(a.balanceDecimal,a.currency)+' · Corte: '+cut;
+  $('reviewWarning').textContent=mode==='cut'?'Confirmo el saldo final, no un aporte.':mode==='included'?
+    'Esta operación ya está incluida en el corte. No se moverá dinero.':'Es posterior al corte y no está registrada en el saldo. Se moverá dinero.';
+  const fields=$('reviewFields');
+  if(mode==='cut'){
+    fields.innerHTML=liquidityField('reviewDate','Fecha de corte',liquidityInput('reviewDate',today(),'type="date"'))+
+      liquidityField('reviewValue','Saldo final verificado',liquidityInput('reviewValue','','inputmode="decimal"'))+
+      liquidityField('reviewReason','Motivo / referencia',liquidityInput('reviewReason'));
+    return;
+  }
+  const trades=ST.hist.map(h=>cashTrade(h)).filter(h=>h&&compatibleCash(a,h.custodian,h.currency)&&
+    (mode==='included'?h.date<=cut:h.date>=cut));
+  fields.innerHTML=liquidityField('reviewTrade','Operación',liquiditySelect('reviewTrade',
+    [['',trades.length?'Elegí una operación':'Sin operaciones compatibles'],...trades.map(h=>[h.operationId,
+      h.date+' · '+h.type+' '+h.sym+' × '+h.qty+' · '+(liquidityTradeTotal(h)??'N/D')+' · '+String(h.operationId).slice(-6)])]))+
+    (mode==='apply'?liquidityField('reviewAmount','Importe real con comisión',liquidityInput('reviewAmount','','inputmode="decimal"')):'');
+  $('reviewTrade').onchange=()=>{
+    $('reviewConfirm').checked=false;
+    const h=trades.find(t=>t.operationId===$('reviewTrade').value);
+    if(mode==='apply')$('reviewAmount').value=h?liquidityTradeTotal(h)??'':'';
+  };
+}
+function saveCashReview(){
+  const id=$('reviewAccount').value,mode=$('reviewMode').value;
+  if(!findLiquidity(id))return;
+  liquidityRunUI(()=>{
+    if(!$('reviewConfirm').checked)throw Error('Confirmá la conciliación.');
+    if(mode==='cut')reconcileBalance(id,$('reviewDate').value,$('reviewValue').value,$('reviewReason').value);
+    else linkCashTrade(id,$('reviewTrade').value,mode,$('reviewAmount')?.value,true);
+  });
+}
+function validateCashLinks(state){
+  const seen=new Set(),history=state.hist||[];
+  for(const entry of history){
+    if(entry.type==='RECTIFICACION_INSTRUMENTO'){
+      if(!entry.previousSymbol||!entry.notes?.trim()||!validTicker(entry.sym)||entry.sym===entry.previousSymbol||
+        !state.otros?.some(a=>a.type==='cedeaar'&&cedearPositionId(a)===entry.positionId))return false;
+    }
+    if(entry.type==='CONCILIACION'&&(!validLiquidityDate(entry.cutDate)||entry.cutDate>entry.date||
+      entry.balanceAfterDecimal==null||entry.balanceBeforeDecimal==null||
+      decAbsCash(decSub(entry.balanceAfterDecimal,entry.balanceBeforeDecimal))!==entry.amountDecimal))return false;
+    if(!['VINCULO_INCLUIDO','VINCULO_SALDO'].includes(entry.type))continue;
+    const id=entry.linkedOperationId,originals=history.filter(h=>h.operationId===id);
+    const a=state.liquidity?.find(account=>account.liquidityId===entry.liquidityId);
+    if(!id||seen.has(id)||originals.length!==1||!a||!validLiquidityDate(entry.cutDate)||
+       history.some(e=>e.type===CEDEAR_SALE_SETTLEMENT&&e.sourceOperationId===id))return false;
+    seen.add(id);
+    const orig=originals[0],h=orig.assetType==='cedeaar'&&orig.type==='VENTA'?effectiveCedearSale(orig,state):orig;
+    if(h.legacy||h.operationStatus!=='confirmed'||entry.assetType!=='liquidity'||h.liquidityId||!['COMPRA','VENTA'].includes(h.type)||!compatibleCash(a,h.custodian,h.currency)||
+      entry.currency!==a.currency||entry.sym!==h.sym)return false;
+    const delta=decSub(entry.balanceAfterDecimal,entry.balanceBeforeDecimal);
+    if(entry.type==='VINCULO_INCLUIDO'){
+      if(h.date>entry.cutDate||delta!=='0'||entry.amountDecimal!=='0')return false;
+    }else if(h.date<entry.cutDate||!decPositive(entry.amountDecimal)||
+      (liquidityTradeTotal(h)!=null&&Math.abs(Number(entry.amountDecimal)-Number(liquidityTradeTotal(h)))>1e-8)||
+      decCmp(delta,h.type==='COMPRA'?decSub('0',entry.amountDecimal):entry.amountDecimal)!==0)return false;
+  }
+  return true;
+}
+const LIQUIDITY_AVAILABILITY = Object.freeze({immediate:'Disponible inmediata', remunerated:'Remunerada · rescate rápido', settling:'Pendiente de liquidación',transit:'En tránsito',invested:'Invertida · no disponible'});
 const LIQUIDITY_STABLECOINS = new Set(['USDT','USDC','DAI','FDUSD','TUSD','USDD','PYUSD','EURC','EURS']);
 const LIQUIDITY_BACKUP_KEY = 'mrp_before_liquidity_v1';
 let liquidityTransactionDepth=0, liquidityDeferredToast=null;
 function liquidityCurrency(value){return String(value||'').trim().toUpperCase();}
 function liquidityAccounts(){return ST.liquidity||[];}
 function findLiquidity(id){return liquidityAccounts().find(account=>account.liquidityId===id)||null;}
-function liquidityLabel(account){return account?`${account.custodian}${account.product?' · '+account.product:''} · ${account.currency}`:'—';}
+function liquidityLabel(account){return account?`${account.custodian}${account.product?' · '+account.product:''} · ${cashLabel(account.currency)}`:'—';}
 function liquidityAccountKey(account){return [normalizedPositionPart(account.custodian),account.currency,normalizedPositionPart(account.product),account.availability].join('|');}
 function liquidityIsAvailable(account){return ['immediate','remunerated'].includes(account?.availability);}
-function liquidityMoney(value,currency){const normalized=dec(value),digits=Math.min(8,Math.max(['USD','EUR','ARS'].includes(currency)?2:0,(normalized?.split('.')[1]||'').length));return `${formatDec(value,{digits})} ${escapeHTML(currency)}`;}
+function liquidityMoney(value,currency){const normalized=dec(value),digits=Math.min(8,Math.max(['USD','USD_MEP','USD_CABLE','EUR','ARS'].includes(currency)?2:0,(normalized?.split('.')[1]||'').length));return `${formatDec(value,{digits})} ${escapeHTML(cashLabel(currency))}`;}
 function validReserveAmount(value) {
   return typeof value==='string' && value.length<=80 && Number.isFinite(Number(value)) &&
     (decCmp(value,'0')??-1)>=0;
@@ -6285,20 +6427,20 @@ function validateLiquidityState(state){
   for(const entry of state.hist||[]){
     for(const key of ['liquidityId','fromLiquidityId','toLiquidityId'])if(entry[key]&&!ids.has(entry[key]))return false;
     if(entry.assetType==='liquidity'){
-      if(!entry.liquidityId||!['SALDO_INICIAL','APORTE','RETIRO','COMISION','TRANSFERENCIA','RECLASIFICACION'].includes(entry.type)||dec(entry.amountDecimal)==null||decCmp(entry.amountDecimal,'0')<0||!validLiquidityDate(entry.date)||! /^[A-Z0-9._-]{2,20}$/.test(entry.currency))return false;
+      if(!entry.liquidityId||!['SALDO_INICIAL','APORTE','RETIRO','COMISION','TRANSFERENCIA','RECLASIFICACION','CONCILIACION','VINCULO_INCLUIDO','VINCULO_SALDO'].includes(entry.type)||dec(entry.amountDecimal)==null||decCmp(entry.amountDecimal,'0')<0||!validLiquidityDate(entry.date)||! /^[A-Z0-9._-]{2,20}$/.test(entry.currency))return false;
       if(entry.realizedPnl!=null&&Number(entry.realizedPnl)!==0)return false;
     }
     const account=entry.liquidityId&&(state.liquidity||[]).find(a=>a.liquidityId===entry.liquidityId);
     if(entry.liquidityId&&['COMPRA','VENTA'].includes(entry.type)&&(!decPositive(entry.liquidityAmountDecimal)||entry.liquidityCurrency!==account?.currency))return false;
     if(entry.type===CEDEAR_SALE_SETTLEMENT&&(!account||!validLiquidityDate(entry.liquidityDate)||entry.liquidityDate>entry.date||
       entry.liquidityDate<account.date||entry.liquidityCurrency!==account.currency||
-      account.currency!==(entry.currency==='ARS'?'ARS':'USD')||
+      (account.currency!==entry.currency&&!(account.currency==='USD'&&['USD_CABLE','USD_MEP'].includes(entry.currency)))||
       normalizedPositionPart(account.custodian)!==normalizedPositionPart(entry.custodian)||
       !decPositive(entry.liquidityAmountDecimal)||
       decCmp(decSub(entry.balanceAfterDecimal,entry.balanceBeforeDecimal),entry.liquidityAmountDecimal)!==0))return false;
     for(const key of ['balanceBeforeDecimal','balanceAfterDecimal','feeDecimal'])if(entry[key]!=null&&(dec(entry[key])==null||decCmp(entry[key],'0')<0))return false;
   }
-  return true;
+  return validateCashLinks(state);
 }
 function commitLiquidityMutation(action){
   if(liquidityTransactionDepth)throw new Error('Hay una operación en curso');
@@ -6328,7 +6470,7 @@ function appendLiquidityHistory(type,details){
   ST.hist.unshift(entry);return entry;
 }
 function createLiquidityAccount(input,{reclassification=false}={}){
-  const account={liquidityId:'liq_'+uid(),custodian:String(input.custodian||'').trim(),currency:liquidityCurrency(input.currency),assetKind:input.assetKind||'fiat',availability:input.availability||'immediate',product:String(input.product||'').trim(),notes:String(input.notes||'').trim(),balanceDecimal:dec(input.balanceDecimal??'0'),date:input.date||today(),basisKnown:false,basisUSDDecimal:'0'};
+  const account={liquidityId:'liq_'+uid(),custodian:String(input.custodian||'').trim(),currency:cashCode(input.currency),assetKind:input.assetKind||'fiat',availability:input.availability||'immediate',product:String(input.product||'').trim(),notes:String(input.notes||'').trim(),balanceDecimal:dec(input.balanceDecimal??'0'),date:input.date||today(),basisKnown:false,basisUSDDecimal:'0'};
   if(LIQUIDITY_STABLECOINS.has(account.currency)&&account.assetKind==='fiat')account.assetKind='stablecoin';
   if(!validateLiquidityState({liquidity:[account]}))throw new Error('Indicá entidad, moneda, disponibilidad, fecha y saldo no negativo');
   if(liquidityAccounts().some(existing=>liquidityAccountKey(existing)===liquidityAccountKey(account)))throw new Error('Ese saldo ya existe. Registrá un aporte o una transferencia.');
@@ -6349,22 +6491,29 @@ function applyLiquidityMovement(input){
   const amount=dec(input.amountDecimal),fee=dec(input.feeDecimal??'0');
   if(!source||!['APORTE','RETIRO','COMISION','TRANSFERENCIA'].includes(input.type)||!decPositive(amount)||fee==null||decCmp(fee,'0')<0||!validLiquidityDate(input.date))throw new Error('Movimiento no válido');
   if(input.date<source.date)throw new Error('La fecha es anterior al saldo inicial de esta cuenta');
+  requireNewMovement(source,input.date,input.afterCut);
   if(input.type!=='TRANSFERENCIA'&&decPositive(fee))throw new Error('Registrá la comisión como movimiento separado');
   const before=source.balanceDecimal;
+  if(input.type==='APORTE'&&source.assetKind==='stablecoin'&&(ST.crypto||[]).some(a=>a.sym===source.currency&&a.qty>0&&sameCustodian(positionCustodian(a,'crypto'),source.custodian)))
+    throw Error('Hay una posición en Cripto. Usá la reclasificación para no duplicar el saldo.');
   if(input.type==='APORTE')changeLiquidityBalance(source,amount);
   else if(input.type==='TRANSFERENCIA'){
     if(!target||target===source||input.date<target.date)throw new Error('Elegí otra cuenta de destino con saldo inicial anterior a la transferencia');
+    if(!liquidityIsAvailable(source)&&source.availability==='invested')throw Error('Registrá primero el rescate del producto.');
+    if(source.availability==='remunerated'&&!input.redeemed)throw Error('Confirmá primero el rescate de los fondos.');
+    requireNewMovement(target,input.date,input.afterCut);
     const received=source.currency===target.currency?amount:dec(input.destinationAmountDecimal);
     if(!decPositive(received))throw new Error('Indicá el importe real recibido en la moneda de destino');
     const known=source.basisKnown,basis=known?decMul(source.basisUSDDecimal,decDiv(amount,before,18)):'0',targetBefore=target.balanceDecimal,targetBasis=target.basisUSDDecimal;
     const targetKnown=target.basisKnown;
     changeLiquidityBalance(source,decSub('0',decAdd(amount,fee)));changeLiquidityBalance(target,received);
     if(known&&(!decPositive(targetBefore)||targetKnown)){target.basisKnown=true;target.basisUSDDecimal=decAdd(targetBasis,basis);}
-    appendLiquidityHistory('TRANSFERENCIA',{liquidityId:source.liquidityId,fromLiquidityId:source.liquidityId,toLiquidityId:target.liquidityId,sym:source.currency,currency:source.currency,fromCurrency:source.currency,toCurrency:target.currency,amountDecimal:amount,destinationAmountDecimal:received,feeDecimal:fee,date:input.date,custodian:source.custodian,notes:input.notes||'',balanceBeforeDecimal:before,balanceAfterDecimal:source.balanceDecimal});return;
+    appendLiquidityHistory('TRANSFERENCIA',{liquidityId:source.liquidityId,fromLiquidityId:source.liquidityId,toLiquidityId:target.liquidityId,sym:source.currency,currency:source.currency,fromCurrency:source.currency,toCurrency:target.currency,amountDecimal:amount,destinationAmountDecimal:received,feeDecimal:fee,date:input.date,custodian:source.custodian,notes:input.notes||'',destinationBeforeDecimal:targetBefore,destinationAfterDecimal:target.balanceDecimal,balanceBeforeDecimal:before,balanceAfterDecimal:source.balanceDecimal});return;
   }else changeLiquidityBalance(source,decSub('0',amount));
   appendLiquidityHistory(input.type,{liquidityId:source.liquidityId,fromLiquidityId:input.type==='APORTE'?'':source.liquidityId,toLiquidityId:input.type==='APORTE'?source.liquidityId:'',sym:source.currency,currency:source.currency,amountDecimal:amount,feeDecimal:input.type==='COMISION'?amount:'0',date:input.date,custodian:source.custodian,notes:input.notes||'',balanceBeforeDecimal:before,balanceAfterDecimal:source.balanceDecimal});
 }
 function liquidityFxFor(currency){
+  if(['USD_CABLE','USD_MEP'].includes(currency))return {currency,rateUSDDecimal:'1',source:'Valor nominal USD · sin conversión',valuedAt:null,status:'base'};
   if(currency==='USD')return {currency,rateUSDDecimal:'1',source:'Moneda base USD',valuedAt:null,status:'base'};
   const quote=(ST.liquidityFx||[]).find(item=>item.currency===currency);if(!quote)return null;
   const age=Date.now()-Date.parse(quote.valuedAt);
@@ -6383,7 +6532,12 @@ function liquiditySummary(){
     return {items,pending,value:valued.reduce((sum,item)=>sum+item.currentUSD,0),complete:!pending.length};
   };
   const immediate=group('immediate'),remunerated=group('remunerated'),invested=group('invested');
-  return {all,immediate,remunerated,invested,available:{value:immediate.value+remunerated.value,pending:[...immediate.pending,...remunerated.pending],complete:immediate.complete&&remunerated.complete}};
+  const settling=group('settling'),transit=group('transit');
+  const free=items=>items.reduce((sum,{account:a,currentUSD})=>{
+    const balance=a.balanceDecimal,other=a.otherReserveDecimal||'0';
+    return sum+(currentUSD==null||decCmp(balance,other)<=0?0:currentUSD*Number(decDiv(decSub(balance,other),balance,18)));
+  },0);
+  return {all,settling,transit,freeImmediate:free(immediate.items),freeQuick:free(remunerated.items),immediate,remunerated,invested,available:{value:immediate.value+remunerated.value,pending:[...immediate.pending,...remunerated.pending],complete:immediate.complete&&remunerated.complete}};
 }
 function liquidityInvestedValuations(){
   return liquiditySummary().invested.items.map(({account,quote,currentUSD})=>({id:account.liquidityId,sym:account.currency,name:account.product||account.currency,assetClass:'Productos no disponibles',sourceAsset:{...account,broker:account.custodian},currentUSD,costUSD:account.basisKnown?Number(account.basisUSDDecimal):null,pnlUSD:currentUSD!=null&&account.basisKnown?currentUSD-Number(account.basisUSDDecimal):null,status:currentUSD==null?'conversion_pending':'delayed',source:quote?.source||'',sourceTimestamp:quote?.valuedAt||null}));
@@ -6394,9 +6548,11 @@ function applyLiquidityFunding(entry,funding){
   const account=findLiquidity(funding.liquidityId),amount=dec(funding.amountDecimal);
   if(!account||!liquidityIsAvailable(account)||!decPositive(amount)||!['COMPRA','VENTA'].includes(entry.type))throw new Error('Elegí un saldo disponible e indicá el importe real');
   if(!validLiquidityDate(entry.date))throw new Error('La fecha de una operación de Liquidez debe ser válida y no futura');
-  const expected=liquidityTradeTotal(entry),currency=liquidityCurrency(entry.currency||'USD').replace(/^USD_.*/,'USD');
+  const expected=liquidityTradeTotal(entry),currency=cashCode(entry.currency);
+  if(!compatibleCash(account,entry.custodian,currency))throw Error('Cuenta incompatible. Registrá primero la transferencia o conversión en Liquidez.');
   if(expected!=null&&currency===account.currency&&Math.abs(Number(amount)-Number(expected))>0.00000001)throw new Error('El importe del saldo debe coincidir con el total de la operación, incluida la comisión');
-  if(entry.date<account.date)throw new Error('La operación es anterior al saldo inicial; usá Sin afectar Liquidez');
+  requireNewMovement(account,entry.date,funding.afterCut);
+  if(entry.type==='COMPRA'&&account.availability==='remunerated'&&!confirm('¿Ya rescataste los fondos remunerados para la compra?'))throw Error('Compra cancelada.');
   const before=changeLiquidityBalance(account,entry.type==='COMPRA'?decSub('0',amount):amount);
   Object.assign(entry,{liquidityId:account.liquidityId,liquidityAmountDecimal:amount,liquidityCurrency:account.currency,balanceBeforeDecimal:before,balanceAfterDecimal:account.balanceDecimal});
 }
@@ -6409,6 +6565,7 @@ function reclassifyCryptoToLiquidity(positionId,input){
   if(!account)account=createLiquidityAccount({custodian,currency:asset.sym,assetKind:'stablecoin',availability:input.availability||'immediate',product:input.product||'',balanceDecimal:'0',date:input.date},{reclassification:true});
   if(account.currency!==asset.sym||normalizedPositionPart(account.custodian)!==normalizedPositionPart(custodian))throw new Error('La reclasificación conserva moneda y custodio');
   if(account.assetKind!=='stablecoin'||!validLiquidityDate(input.date)||input.date<account.date)throw new Error('Elegí un saldo de stablecoins y una fecha posterior a su inicio');
+  requireNewMovement(account,input.date,input.afterCut);
   const originalQty=assetQuantity,before=account.balanceDecimal,originalCost=directUSDValuation(asset,'Cripto').costUSD,basisKnown=originalCost!=null;
   const movedBasis=basisKnown?decMul(liquidityPositionDecimal(originalCost),decDiv(qty,originalQty,18)):'0',oldBasis=account.basisUSDDecimal,oldKnown=account.basisKnown;
   changeLiquidityBalance(account,qty);account.basisKnown=basisKnown&&(!decPositive(before)||oldKnown);account.basisUSDDecimal=account.basisKnown?decAdd(oldBasis,movedBasis):'0';
@@ -6425,6 +6582,7 @@ function reclassifyLiquidityToCrypto(liquidityId,input){
   const account=findLiquidity(liquidityId),qty=dec(input.quantityDecimal);
   if(!account||account.assetKind!=='stablecoin'||!decPositive(qty)||decCmp(qty,account.balanceDecimal)>0)throw new Error('Indicá una cantidad válida de stablecoins');
   if(!validLiquidityDate(input.date)||input.date<account.date)throw new Error('La fecha es anterior al saldo inicial');
+  requireNewMovement(account,input.date,input.afterCut);
   const before=account.balanceDecimal,known=account.basisKnown,movedBasis=known?decMul(account.basisUSDDecimal,decDiv(qty,before,18)):'0';
   let asset=(ST.crypto||[]).find(item=>item.sym===account.currency&&normalizedPositionPart(positionCustodian(item,'crypto'))===normalizedPositionPart(account.custodian));
   if(!asset){const id=uid();asset={id,positionId:'pos_crypto_'+id,assetType:'crypto',sym:account.currency,name:account.currency,qty:0,buy:null,date:input.date||today(),openCost:0,wallet:account.custodian,custody:'exchange',status:'closed',cur:null};ST.crypto.push(asset);}
@@ -6507,25 +6665,26 @@ function openLiquidityAccount(id=''){
   const account=findLiquidity(id),a=account||{custodian:'',currency:'USD',balanceDecimal:'0',date:today(),assetKind:'fiat',availability:'immediate',product:'',notes:''};
   const entities=[...new Set([
     ...[...document.querySelectorAll('#platformsList option')].map(option=>option.value),
-    'Banco','Wallet',...liquidityAccounts().map(item=>item.custodian),
+    'Allaria Ledesma','Interactive Brokers','Binance','Brubank','Banco','Wallet',...liquidityAccounts().map(item=>item.custodian),
     ...(ST.stocks||[]).map(item=>item.broker),...(ST.crypto||[]).map(item=>item.wallet),
     ...(ST.otros||[]).map(item=>item.broker||item.exchange)
   ].filter(Boolean))].sort((x,y)=>x.localeCompare(y,'es'));
-  const currencies=[...new Set(['USD','EUR','ARS','USDT','USDC','GBP','BRL',...LIQUIDITY_STABLECOINS,...liquidityAccounts().map(item=>item.currency)])];
+  const currencies=[...new Set(['USD','USD_MEP','USD_CABLE','EUR','ARS','USDT','USDC','GBP','BRL',...LIQUIDITY_STABLECOINS,...liquidityAccounts().map(item=>item.currency)])];
   showLiquidityModal(account?'Detalle del saldo':'Nuevo saldo inicial',
     liquidityInput('liqAccountId',id,'type="hidden"')+
     liquidityField('liqEntity','Entidad / custodio',account?liquidityInput('liqEntity',a.custodian,'readonly'):liquidityChoice('liqEntity',[['','Seleccionar entidad…'],...entities.map(value=>[value,value])],a.custodian,'Otra entidad…'))+
-    liquidityField('liqCurrency','Moneda / activo líquido',account?liquidityInput('liqCurrency',a.currency,'readonly'):liquidityChoice('liqCurrency',currencies.map(value=>[value,value]),a.currency,'Otra moneda…'))+
+    liquidityField('liqCurrency','Moneda / activo líquido',account?liquidityInput('liqCurrency',a.currency,'readonly'):liquidityChoice('liqCurrency',currencies.map(value=>[value,cashLabel(value)]),a.currency,'Otra moneda…'))+
     liquidityField('liqBalance',account?'Saldo actual':'Saldo inicial',liquidityInput('liqBalance',a.balanceDecimal,account?'readonly':'inputmode="decimal"'))+
     liquidityField('liqDate','Fecha del saldo inicial',liquidityInput('liqDate',a.date,`type="date" ${account?'readonly':''}`))+
     liquidityField('liqKind','Tipo',liquiditySelect('liqKind',[['fiat','Efectivo'],['stablecoin','Stablecoin'],['investment','Producto con riesgo / plazo']],a.assetKind))+
     liquidityField('liqAvailability','Disponibilidad',liquiditySelect('liqAvailability',Object.entries(LIQUIDITY_AVAILABILITY),a.availability))+
     liquidityField('liqProduct','Cuenta / producto (opcional)',liquidityInput('liqProduct',a.product,'placeholder="Spot, Earn flexible, cuenta personal…"'))+
+    (!account?'<label class="modal-field full"><span><input id="liqVerified" type="checkbox" style="width:auto"> Saldo verificado al corte · incluye operaciones anteriores</span></label>':'')+
     liquidityField('liqNotes','Observaciones (opcional)',liquidityInput('liqNotes',a.notes)), 'saveLiquidityAccount');
   if(account)$('liqKind').disabled=true;
   if(!account){
     bindLiquidityChoice('liqEntity');
-    bindLiquidityChoice('liqCurrency',()=>{const currency=liquidityCurrency(liquidityChoiceValue('liqCurrency'));if(LIQUIDITY_STABLECOINS.has(currency)&&$('liqKind').value!=='investment')$('liqKind').value='stablecoin';else if(['USD','EUR','ARS','GBP','BRL'].includes(currency)&&$('liqKind').value==='stablecoin')$('liqKind').value='fiat';});
+    bindLiquidityChoice('liqCurrency',()=>{const currency=liquidityCurrency(liquidityChoiceValue('liqCurrency'));if(LIQUIDITY_STABLECOINS.has(currency)&&$('liqKind').value!=='investment')$('liqKind').value='stablecoin';else if(['USD','USD_MEP','USD_CABLE','EUR','ARS','GBP','BRL'].includes(currency)&&$('liqKind').value==='stablecoin')$('liqKind').value='fiat';});
   }
   $('liqKind').addEventListener('change',()=>{if($('liqKind').value==='investment')$('liqAvailability').value='invested';});
 }
@@ -6533,7 +6692,11 @@ function saveLiquidityAccount(){liquidityRunUI(()=>{
   const input={custodian:liquidityChoiceValue('liqEntity'),currency:liquidityChoiceValue('liqCurrency'),balanceDecimal:$('liqBalance').value,date:$('liqDate').value,assetKind:$('liqKind').value,availability:$('liqAvailability').value,product:$('liqProduct').value,notes:$('liqNotes').value};
   if(!/^\d{4}-\d{2}-\d{2}$/.test(input.date))throw new Error('Indicá una fecha válida');
   const account=findLiquidity($('liqAccountId').value);
-  if(!account){createLiquidityAccount(input);return;}
+  if(!account){
+    const created=createLiquidityAccount(input);
+    if($('liqVerified').checked)reconcileBalance(created.liquidityId,input.date,created.balanceDecimal,'Saldo inicial verificado');
+    return;
+  }
   if(account.availability!==input.availability){appendLiquidityHistory('RECLASIFICACION',{liquidityId:account.liquidityId,sym:account.currency,currency:account.currency,amountDecimal:account.balanceDecimal,date:today(),custodian:account.custodian,notes:LIQUIDITY_AVAILABILITY[account.availability]+' → '+LIQUIDITY_AVAILABILITY[input.availability]});account.availability=input.availability;}
   account.product=input.product.trim();account.notes=input.notes.trim();
 });}
@@ -6551,9 +6714,9 @@ function openLiquidityMovement(id){
   $('liqMovementType').addEventListener('change',()=>{$('liqTransferFields').hidden=$('liqMovementType').value!=='TRANSFERENCIA';});
   $('liqDestination').addEventListener('change',()=>{const target=findLiquidity($('liqDestination').value);$('liqReceived').disabled=target?.currency===account.currency;});
 }
-function saveLiquidityMovement(){liquidityRunUI(()=>applyLiquidityMovement({liquidityId:$('liqMovementId').value,type:$('liqMovementType').value,toLiquidityId:$('liqDestination').value,amountDecimal:$('liqAmount').value,destinationAmountDecimal:$('liqReceived').value,feeDecimal:$('liqMovementType').value==='TRANSFERENCIA'?$('liqTransferFee').value:'0',date:$('liqMovementDate').value,notes:$('liqMovementNotes').value}));}
+function saveLiquidityMovement(){liquidityRunUI(()=>applyLiquidityMovement({redeemed:$('liqMovementType').value==='TRANSFERENCIA'&&findLiquidity($('liqMovementId').value)?.availability==='remunerated'&&confirm('¿Confirmás el rescate antes de transferir?'),afterCut:confirmCashDate([$('liqMovementId').value,...($('liqMovementType').value==='TRANSFERENCIA'?[$('liqDestination').value]:[])],$('liqMovementDate').value),liquidityId:$('liqMovementId').value,type:$('liqMovementType').value,toLiquidityId:$('liqDestination').value,amountDecimal:$('liqAmount').value,destinationAmountDecimal:$('liqReceived').value,feeDecimal:$('liqMovementType').value==='TRANSFERENCIA'?$('liqTransferFee').value:'0',date:$('liqMovementDate').value,notes:$('liqMovementNotes').value}));}
 function openLiquidityFx(){
-  const currencies=[...new Set(liquidityAccounts().map(a=>a.currency))].filter(c=>c!=='USD');
+  const currencies=[...new Set(liquidityAccounts().map(a=>a.currency))].filter(c=>!['USD','USD_MEP','USD_CABLE'].includes(c));
   if(!currencies.length){showToast('USD es la moneda base. No requiere conversión.','warn');return;}
   showLiquidityModal('Cotización en USD',liquidityField('liqFxCurrency','Moneda',liquiditySelect('liqFxCurrency',currencies.map(c=>[c,c]),currencies[0]))+
     liquidityField('liqFxRate','USD por 1 unidad',liquidityInput('liqFxRate','','inputmode="decimal"'))+
@@ -6579,13 +6742,14 @@ function openLiquidityReclassification(direction,id){
 }
 function saveLiquidityReclassification(){liquidityRunUI(()=>{
   const input={quantityDecimal:$('liqReclassQty').value,date:$('liqReclassDate').value};
+  input.afterCut=confirmCashDate([$('liqReclassTarget')?.value,$('liqReclassId').value],input.date);
   if($('liqReclassDirection').value==='toLiquidity')reclassifyCryptoToLiquidity($('liqReclassId').value,{...input,liquidityId:$('liqReclassTarget').value,availability:$('liqReclassAvailability').value,product:$('liqReclassProduct').value});
   else reclassifyLiquidityToCrypto($('liqReclassId').value,input);
 });}
 function financialSummary(investments=portfolioSummary()){
-  const cash=liquiditySummary(),priced=investments.valued.length+cash.all.filter(i=>liquidityIsAvailable(i.account)&&i.currentUSD!=null&&decPositive(i.account.balanceDecimal)).length;
-  const pending=investments.pending.length+cash.available.pending.length;
-  return {investments,cash,pending,totalUSD:!priced&&pending?null:(investments.totalUSD||0)+cash.available.value};
+  const cash=liquiditySummary(),priced=investments.valued.length+cash.all.filter(i=>i.account.availability!=='invested'&&i.currentUSD!=null&&decPositive(i.account.balanceDecimal)).length;
+  const pending=investments.pending.length+cash.available.pending.length+cash.transit.pending.length+cash.settling.pending.length;
+  return {investments,cash,pending,totalUSD:!priced&&pending?null:(investments.totalUSD||0)+cash.available.value+cash.transit.value+cash.settling.value};
 }
 function valuationCoverage(pending,old){
   const en=LANG==='en';
@@ -6597,12 +6761,18 @@ function renderFinancialLiquidity(summary){
   const f=financialSummary(summary),cash=f.cash;
   $('dashInvested').innerHTML=liquidityTotalMarkup(viewText('dashInvested'),summary.totalUSD,summary.pending.length,summary.valued.length>0,summary.oldValuations.length);
   $('dashAvailable').innerHTML=liquidityTotalMarkup(viewText('dashAvailable'),cash.available.value,cash.available.pending.length,cash.available.complete||cash.available.value>0);
+  $('dashAvailable').insertAdjacentHTML('beforeend',freeCashMarkup(cash));
   $('dashLiquidityTotals').innerHTML=
     liquidityTotalMarkup(viewText('dashImmediate'),cash.immediate.value,cash.immediate.pending.length,cash.immediate.items.some(i=>i.currentUSD!=null))+
     liquidityTotalMarkup(viewText('dashRemunerated'),cash.remunerated.value,cash.remunerated.pending.length,cash.remunerated.items.some(i=>i.currentUSD!=null));
   $('dHeroTotal').textContent=f.totalUSD==null?'N/D':fmt(f.totalUSD);
   $('dHeroTotalSub').textContent=valuationCoverage(f.pending,summary.oldValuations.length)||(LANG==='en'?'Valued USD':'USD valorados');
   $('dValueLabel').textContent=viewText('dashWealth');
+}
+function freeCashMarkup(cash){
+  const money=(group,value)=>group.complete?fmt(value):'N/D';
+  return '<small>Libre inmediata: '+money(cash.immediate,cash.freeImmediate)+' · Tras rescate: '+money(cash.remunerated,cash.freeQuick)+'</small>'+
+    (cash.settling.items.length||cash.transit.items.length?'<small>Pendiente: '+money(cash.settling,cash.settling.value)+' · En tránsito: '+money(cash.transit,cash.transit.value)+'</small>':'');
 }
 function renderLiquidity(){
   if(!$('liquidityTb'))return;
@@ -6611,7 +6781,8 @@ function renderLiquidity(){
   $('liquidityTotals').innerHTML=liquidityTotalMarkup(viewText('dashAvailable'),cash.available.value,cash.available.pending.length,cash.available.complete||cash.available.value>0)+
     liquidityTotalMarkup(viewText('dashImmediate'),cash.immediate.value,cash.immediate.pending.length,cash.immediate.items.some(i=>i.currentUSD!=null))+
     liquidityTotalMarkup(viewText('liquidityQuick'),cash.remunerated.value,cash.remunerated.pending.length,cash.remunerated.items.some(i=>i.currentUSD!=null));
-  $('liquidityTb').innerHTML=cash.all.map(({account:a,quote,currentUSD})=>`<tr><td><strong>${escapeHTML(a.custodian)}</strong><div class="muted">${escapeHTML(a.product||'')}</div></td><td class="sym">${escapeHTML(a.currency)}</td><td class="num">${liquidityMoney(a.balanceDecimal,a.currency)}</td><td>${escapeHTML(LIQUIDITY_AVAILABILITY[a.availability])}</td><td class="num">${currentUSD==null?'N/D':fmt(currentUSD)}</td><td class="liquidity-source">${quote?escapeHTML(quote.source)+(quote.valuedAt?`<br>${escapeHTML(madridDateTime(quote.valuedAt))}<br>1 ${escapeHTML(a.currency)} = ${formatDec(quote.rateUSDDecimal,{digits:8})} USD`:''): 'Conversión pendiente'}${quote?.status==='stale'?'<br>Cotización antigua · pendiente':''}</td><td class="note-cell" title="${escapeHTML(a.notes||'')}">${escapeHTML(a.notes||'—')}</td><td class="liquidity-actions"><button class="btn-buy" title="Registrar movimiento" aria-label="Registrar movimiento" onclick="openLiquidityMovement(${inlineArg(a.liquidityId)})"><i class="ti ti-arrows-exchange"></i></button><button class="btn-edit" title="Detalle del saldo" aria-label="Detalle del saldo" onclick="openLiquidityAccount(${inlineArg(a.liquidityId)})"><i class="ti ti-pencil"></i></button><button type="button" class="btn-view" title="${escapeHTML(viewText('editReserve'))}" aria-label="${escapeHTML(viewText('editReserve')+' · '+liquidityLabel(a))}" onclick="openLiquidityReserve(${inlineArg(a.liquidityId)})"><i class="ti ti-target" aria-hidden="true"></i></button>${a.assetKind==='stablecoin'?`<button class="btn-view" title="Pasar a Cripto" aria-label="Pasar a Cripto" onclick="openLiquidityReclassification(&quot;toCrypto&quot;,${inlineArg(a.liquidityId)})"><i class="ti ti-switch-horizontal"></i></button>`:''}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">Sin saldos controlados</td></tr>';
+  $('liquidityTotals').insertAdjacentHTML('beforeend','<div class="liquidity-total">'+freeCashMarkup(cash)+'</div>');
+  $('liquidityTb').innerHTML=cash.all.map(({account:a,quote,currentUSD})=>`<tr><td><strong>${escapeHTML(a.custodian)}</strong><div class="muted">${escapeHTML(a.product||'')}</div></td><td class="sym">${escapeHTML(cashLabel(a.currency))}</td><td class="num">${liquidityMoney(a.balanceDecimal,a.currency)}</td><td>${escapeHTML(LIQUIDITY_AVAILABILITY[a.availability])}</td><td class="num">${currentUSD==null?'N/D':fmt(currentUSD)}</td><td class="liquidity-source">${quote?escapeHTML(quote.source)+(quote.valuedAt?`<br>${escapeHTML(madridDateTime(quote.valuedAt))}<br>1 ${escapeHTML(a.currency)} = ${formatDec(quote.rateUSDDecimal,{digits:8})} USD`:''): 'Conversión pendiente'}${quote?.status==='stale'?'<br>Cotización antigua · pendiente':''}</td><td class="note-cell" title="${escapeHTML(a.notes||'')}">${escapeHTML(a.notes||'—')}</td><td class="liquidity-actions"><button class="btn-buy" title="Registrar movimiento" aria-label="Registrar movimiento" onclick="openLiquidityMovement(${inlineArg(a.liquidityId)})"><i class="ti ti-arrows-exchange"></i></button><button class="btn-edit" title="Detalle del saldo" aria-label="Detalle del saldo" onclick="openLiquidityAccount(${inlineArg(a.liquidityId)})"><i class="ti ti-pencil"></i></button><button type="button" class="btn-view" title="${escapeHTML(viewText('editReserve'))}" aria-label="${escapeHTML(viewText('editReserve')+' · '+liquidityLabel(a))}" onclick="openLiquidityReserve(${inlineArg(a.liquidityId)})"><i class="ti ti-target" aria-hidden="true"></i></button>${a.assetKind==='stablecoin'?`<button class="btn-view" title="Pasar a Cripto" aria-label="Pasar a Cripto" onclick="openLiquidityReclassification(&quot;toCrypto&quot;,${inlineArg(a.liquidityId)})"><i class="ti ti-switch-horizontal"></i></button>`:''}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">Sin saldos controlados</td></tr>';
   layoutPortfolioTable($('liquidityTb'));
   $('liquidityFxTb').innerHTML=[...new Set(liquidityAccounts().map(a=>a.currency))].map(currency=>{const q=liquidityFxFor(currency);return `<tr><td>${escapeHTML(currency)}</td><td class="num">${q?formatDec(q.rateUSDDecimal,{digits:8}):'N/D'}</td><td>${escapeHTML(q?.source||'—')}</td><td>${escapeHTML(q?.valuedAt?madridDateTime(q.valuedAt):q?'Moneda base':'—')}</td><td>${!q?'Pendiente':q.status==='stale'?'Antigua · pendiente':'Disponible'}</td></tr>`;}).join('');
   $('liquidityFxStatus').textContent='Sin cotización o con más de 96 horas, el equivalente queda pendiente.';
@@ -6621,7 +6792,7 @@ function renderLiquidity(){
     const inflow=saleCredit||['SALDO_INICIAL','APORTE'].includes(h.type);
     const source=h.fromLiquidityId||(!inflow?h.liquidityId:'');
     const destination=h.toLiquidityId||(saleCredit?h.liquidityId:'');
-    const label=h.type===CEDEAR_SALE_SETTLEMENT?'Liquidación de venta · '+h.sym:h.type;
+    const label=h.type===CEDEAR_SALE_SETTLEMENT?'Liquidación de venta · '+h.sym:h.linkedOperationId?h.type+' · '+h.sym:h.type;
     return `<tr><td>${escapeHTML(h.liquidityDate||h.date)}</td><td>${escapeHTML(label)}</td><td>${escapeHTML(liquidityLabel(findLiquidity(source)))}</td><td>${escapeHTML(liquidityLabel(findLiquidity(destination)))}</td><td class="num">${liquidityMoney(h.liquidityAmountDecimal||h.amountDecimal||'0',h.liquidityCurrency||h.currency)}${h.destinationAmountDecimal?` → ${liquidityMoney(h.destinationAmountDecimal,h.toCurrency)}`:''}</td><td class="num">${liquidityHistoryFee(h)}</td></tr>`;
   }).join('')||'<tr><td colspan="6" class="empty">Sin movimientos de liquidez</td></tr>';
   labelLedgerRows($('liquidityFxTb'));
@@ -6629,15 +6800,26 @@ function renderLiquidity(){
   mountLiquidityFunding();
 }
 const LIQUIDITY_FORM_FIELDS={stock:['s','sS','sBroker'],crypto:['c','cS','cW'],etf:['etf','etfSym','etfBroker'],cedeaar:['ced','cedSym','cedBroker'],token:['tok','tokSym','tokExchange'],bono:['bon','bonSym','bonBroker']};
-function fundingCurrency(scope){return scope==='cedeaar'?liquidityCurrency($('cedCurrency').value).replace(/^USD_.*/,'USD'):scope==='bono'?liquidityCurrency($('bonCurrency').value):'USD';}
+function fundingCurrency(scope){return scope==='cedeaar'?liquidityCurrency($('cedCurrency').value):scope==='bono'?liquidityCurrency($('bonCurrency').value):'USD';}
+function openFundingAccount(button){
+  const {custodian,currency}=button.previousElementSibling.dataset;
+  openLiquidityAccount();
+  for(const [id,value] of [['liqEntity',custodian],['liqCurrency',currency]]){
+    const select=$(id);
+    if(value&&[...select.options].some(o=>o.value===value)){
+      select.value=value;select.dispatchEvent(new Event('change'));
+    }
+  }
+}
 function mountFundingControl(prefix,anchor,custodian,currency){
   if(!document.querySelector)return;
   let select=document.getElementById(prefix+'Liquidity');
-  if(!select){const container=document.createElement('div');container.className='modal-field liquidity-funding';container.innerHTML=`<label for="${prefix}Liquidity">Saldo afectado</label><select id="${prefix}Liquidity"></select><label for="${prefix}LiquidityAmount">Importe real en la moneda del saldo · incluye comisión</label><input id="${prefix}LiquidityAmount" inputmode="decimal" placeholder="Importe debitado / acreditado">`;anchor.appendChild(container);select=document.getElementById(prefix+'Liquidity');select.addEventListener('change',()=>{select.dataset.explicit='1';$(prefix+'LiquidityAmount').value='';updateFundingAmount(prefix);});}
-  const chosen=select.value,available=liquidityAccounts().filter(liquidityIsAvailable);
+  if(!select){const container=document.createElement('div');container.className='modal-field liquidity-funding';container.innerHTML=`<label for="${prefix}Liquidity">Saldo afectado</label><select id="${prefix}Liquidity"></select><button type="button" class="btn-tool" onclick="openFundingAccount(this)">+ Crear saldo</button><label for="${prefix}LiquidityAmount">Importe real en la moneda del saldo · incluye comisión</label><input id="${prefix}LiquidityAmount" inputmode="decimal" placeholder="Importe debitado / acreditado">`;anchor.appendChild(container);select=document.getElementById(prefix+'Liquidity');select.addEventListener('change',()=>{select.dataset.explicit='1';$(prefix+'LiquidityAmount').value='';updateFundingAmount(prefix);});}
+  select.dataset.custodian=custodian;select.dataset.currency=currency;
+  const chosen=select.value,available=liquidityAccounts().filter(a=>liquidityIsAvailable(a)&&compatibleCash(a,custodian,currency));
   select.innerHTML='<option value="">Sin afectar Liquidez</option>'+available.map(a=>`<option value="${escapeHTML(a.liquidityId)}">${escapeHTML(liquidityLabel(a))} · ${escapeHTML(LIQUIDITY_AVAILABILITY[a.availability])}</option>`).join('');
   if(select.dataset.explicit==='1')select.value=available.some(a=>a.liquidityId===chosen)?chosen:'';
-  else {const entities=available.filter(a=>custodian&&normalizedPositionPart(a.custodian)===normalizedPositionPart(custodian)),matches=entities.filter(a=>a.currency===currency);select.value=matches.length===1?matches[0].liquidityId:entities.length===1?entities[0].liquidityId:'';}
+  else select.value=available.length===1&&available[0].availability==='immediate'?available[0].liquidityId:'';
   if(chosen!==select.value)$(prefix+'LiquidityAmount').value='';
   updateFundingAmount(prefix);
 }
@@ -6650,8 +6832,8 @@ function mountLiquidityFunding(){
   }
   const grid=$('positionOperationQty')?.closest('.modal-grid');if(grid){
     const scope=$('positionOperationScope').value,asset=findPosition($('positionOperationId').value,scope),custodian=scope==='cedeaar'?asset?.broker:positionCustodian(asset||{},scope);
-    mountFundingControl('positionOperation',grid,custodian,scope==='cedeaar'?liquidityCurrency($('positionOperationCurrency').value).replace(/^USD_.*/,'USD'):scope==='bono'?asset?.currency||'USD':'USD');
-    if(!grid.dataset.liquidityBound){grid.dataset.liquidityBound='1';grid.addEventListener('input',()=>updateFundingAmount('positionOperation'));grid.addEventListener('change',()=>updateFundingAmount('positionOperation'));}
+    mountFundingControl('positionOperation',grid,custodian,scope==='cedeaar'?liquidityCurrency($('positionOperationCurrency').value):scope==='bono'?asset?.currency||'USD':'USD');
+    if(!grid.dataset.liquidityBound){grid.dataset.liquidityBound='1';grid.addEventListener('input',()=>updateFundingAmount('positionOperation'));grid.addEventListener('change',e=>e.target.id==='positionOperationCurrency'?mountLiquidityFunding():updateFundingAmount('positionOperation'));}
   }
 }
 function validLiquidityDate(value){return typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))&&new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value&&value<=today();}
@@ -6667,29 +6849,39 @@ function liquidityHistoryFee(entry){
   const fee=entry.feeDecimal??entry.commission??entry.comm;
   if(fee==null)return '—';
   if(['COMPRA','VENTA'].includes(entry.type)&&normalizedFeeStatus(entry.feeStatus,fee)==='not_recorded')return 'N/D';
-  return liquidityMoney(fee,liquidityCurrency(entry.currency||'USD').replace(/^USD_.*/,'USD'));
+  return liquidityMoney(fee,liquidityCurrency(entry.currency||'USD'));
 }
 function updateFundingAmount(prefix){
   const select=document.getElementById(prefix+'Liquidity'),input=document.getElementById(prefix+'LiquidityAmount');if(!select||!input)return;
   input.hidden=!select.value;input.previousElementSibling.hidden=!select.value;const account=findLiquidity(select.value);if(!account)return;
   input.placeholder=`Importe real · ${account.currency}`;
   let qty,price,fee,currency='USD',divisor='1',type='COMPRA';
-  if(prefix==='positionOperation'){qty=$('positionOperationQty').value;price=$('positionOperationPrice').value;fee=$('positionOperationCommission').value;type=$('positionOperationType').value;const scope=$('positionOperationScope').value;if(scope==='bono')divisor='100';if(scope==='cedeaar')currency=$('positionOperationCurrency').value.replace(/^USD_.*/,'USD');}
+  if(prefix==='positionOperation'){qty=$('positionOperationQty').value;price=$('positionOperationPrice').value;fee=$('positionOperationCommission').value;type=$('positionOperationType').value;const scope=$('positionOperationScope').value;if(scope==='bono')divisor='100';if(scope==='cedeaar')currency=$('positionOperationCurrency').value;}
   else if(prefix==='s'||prefix==='c'){qty=$(prefix+'Q').value;price=$(prefix+'P').value;fee=$(prefix+'Comm').value;}
   else if(prefix==='etf'||prefix==='tok'){qty=$(prefix+'Qty').value;price=$(prefix+'Buy').value;fee=$(prefix+'Comm').value;}
-  else if(prefix==='ced'){qty=$('cedQty').value;price=$('cedUnitPrice').value;currency=$('cedCurrency').value.replace(/^USD_.*/,'USD');fee=null;}
+  else if(prefix==='ced'){qty=$('cedQty').value;price=$('cedUnitPrice').value;currency=$('cedCurrency').value;fee=null;}
   else if(prefix==='bon'){qty=$('bonNominal').value;price=$('bonBuy').value;fee=$('bonComm').value;currency=$('bonCurrency').value;divisor='100';}
   let total=null;
-  if(prefix==='ced')total=dec($('cedTotalCost').value);
+  if(prefix==='ced'){
+    total=dec($('cedTotalCost').value);
+    if(total===null&&decPositive(qty)&&decPositive(price)){
+      try{total=cedearPurchaseTotals(decMul(qty,price),currency,readCEDExpenseRows(),null).total;}catch{}
+    }
+  }
   else if(decPositive(qty)&&decPositive(price)&&String(fee??'').trim()!==''&&dec(fee)!=null&&decCmp(fee,'0')>=0){const gross=decDiv(decMul(dec(qty),dec(price)),divisor,12);total=type==='COMPRA'?decAdd(gross,dec(fee)):decSub(gross,dec(fee));}
   const automatic=currency===account.currency&&total!=null;
   input.readOnly=automatic;if(automatic)input.value=total;else if(input.dataset.automatic==='1')input.value='';input.dataset.automatic=automatic?'1':'0';
+}
+function confirmCashDate(ids,date){
+  if(!ST.hist.some(h=>h.type==='CONCILIACION'&&ids.includes(h.liquidityId)&&h.cutDate===date))return false;
+  if(!confirm('¿El movimiento ocurrió después del corte y aún no está incluido en el saldo?'))throw Error('Movimiento cancelado');
+  return true;
 }
 function readLiquidityFunding(prefix){const id=document.getElementById(prefix+'Liquidity')?.value||'';return {liquidityId:id,amountDecimal:document.getElementById(prefix+'LiquidityAmount')?.value||''};}
 function addWithLiquidity(scope,action){
   const prefix=LIQUIDITY_FORM_FIELDS[scope]?.[0],funding=readLiquidityFunding(prefix),form=document.getElementById(LIQUIDITY_FORM_FIELDS[scope]?.[1])?.closest?.('.section');
   const inputs=form?[...form.querySelectorAll('input,select,textarea')].map(el=>[el,el.value]):[];
-  try{const previous=ST.hist[0]?.id,result=commitLiquidityMutation(()=>{action();if(ST.hist[0]?.id!==previous&&ST.hist[0]?.type==='COMPRA')applyLiquidityFunding(ST.hist[0],funding);});if(ST.hist[0]?.id!==previous){const select=document.getElementById(prefix+'Liquidity'),amount=document.getElementById(prefix+'LiquidityAmount');if(select){select.value='';delete select.dataset.explicit;}if(amount)amount.value='';mountLiquidityFunding();}return result;}
+  try{const previous=ST.hist[0]?.id,result=commitLiquidityMutation(()=>{action();if(ST.hist[0]?.id!==previous&&ST.hist[0]?.type==='COMPRA')applyLiquidityFunding(ST.hist[0],{...funding,afterCut:confirmCashDate([funding.liquidityId],ST.hist[0].date)});});if(ST.hist[0]?.id!==previous){const select=document.getElementById(prefix+'Liquidity'),amount=document.getElementById(prefix+'LiquidityAmount');if(select){select.value='';delete select.dataset.explicit;}if(amount)amount.value='';mountLiquidityFunding();}return result;}
   catch(error){if(!error.saved)inputs.forEach(([el,value])=>el.value=value);showToast(error.message,'err',6000);}
 }
 
@@ -7684,6 +7876,11 @@ function renderHist() {
   }
   if(!rows.length)tb.innerHTML='<tr><td colspan="10" class="empty">Sin movimientos para este filtro.</td></tr>';
   rows.forEach(h => {
+    if(h.type==='RECTIFICACION_INSTRUMENTO'){
+      const tr=document.createElement('tr');
+      tr.innerHTML='<td>'+escapeHTML(h.date)+'</td><td>Rectificación de instrumento</td><td>'+escapeHTML(h.previousSymbol+' → '+h.sym)+'</td><td colspan="7">'+escapeHTML(h.custodian+' · '+h.notes)+'</td>';
+      tb.appendChild(tr);return;
+    }
     if(isCedearSaleEvent(h)){
       const tr=document.createElement('tr');
       tr.innerHTML=renderCedearSaleEvent(h,sales.get(h.sourceOperationId),latestCorrection.get(h.sourceOperationId)===h.id);
@@ -9332,19 +9529,167 @@ const ETF_DB = [
   {sym:'SQQQ',name:'ProShares UltraPro Short QQQ',type:'inverso',index:'NASDAQ 100',ter:0.95},
 ];
 
+// New purchases only. Source: https://criteria.com.ar/ratios-de-conversion-elementor/ (2026-12-18).
 const CEDEAR_DB = [
-  {sym:'AAPL',name:'Apple Inc.',ratio:10},{sym:'MSFT',name:'Microsoft',ratio:3},
-  {sym:'GOOGL',name:'Alphabet',ratio:9},{sym:'AMZN',name:'Amazon',ratio:12},
-  {sym:'NVDA',name:'NVIDIA Corporation',ratio:8},{sym:'TSLA',name:'Tesla, Inc.',ratio:12},
-  {sym:'META',name:'Meta Platforms',ratio:5},{sym:'JPM',name:'JPMorgan Chase',ratio:5},
-  {sym:'V',name:'Visa',ratio:4},{sym:'MA',name:'Mastercard',ratio:3},
-  {sym:'DIS',name:'Walt Disney',ratio:5},{sym:'KO',name:'Coca-Cola',ratio:3},
-  {sym:'PFE',name:'Pfizer',ratio:5},{sym:'XOM',name:'ExxonMobil',ratio:4},
-  {sym:'MELI',name:'MercadoLibre',ratio:1},{sym:'BAC',name:'Bank of America',ratio:5},
-  {sym:'WMT',name:'Walmart',ratio:3},{sym:'NFLX',name:'Netflix',ratio:3},
-  {sym:'PYPL',name:'PayPal',ratio:5},{sym:'AMD',name:'AMD',ratio:6},
-  {sym:'MSTR',name:'Strategy Inc. Clase A',alias:'MicroStrategy',ratio:20},
-];
+  ['AAPL','Apple Inc.',20],['MSFT','Microsoft',30],['GOOGL','Alphabet',58],['AMZN','Amazon',144],
+  ['NVDA','NVIDIA Corporation',24],['TSLA','Tesla, Inc.',15],['META','Meta Platforms',24],
+  ['JPM','JPMorgan Chase',15],['V','Visa',18],['MA','Mastercard',33],['DISN','Walt Disney',12,'DIS'],
+  ['KO','Coca-Cola',5],['PFE','Pfizer',4],['XOM','ExxonMobil',10],['MELI','MercadoLibre',120],
+  ['WMT','Walmart',18],['NFLX','Netflix',48],['PYPL','PayPal',8],['AMD','AMD',10],
+  ['MSTR','Strategy Inc. Clase A',20,'MSTR','Acción','MicroStrategy'],
+  ['NVO','Novo Nordisk A/S',7,'NVO','ADR'],['TSM','Taiwan Semiconductor',9,'TSM','ADR'],
+  ['BABA','Alibaba',9,'BABA','ADR'],['SPY','SPDR S&P 500',60,'SPY','ETF'],['QQQ','Invesco QQQ',20,'QQQ','ETF']
+].map(([sym,name,ratio,underlying=sym,kind='Acción',alias=''])=>({sym,name,ratio,underlying,kind,alias}));
+function validTicker(s){return typeof s==='string'&&/^[A-Z0-9][A-Z0-9.^=-]{0,24}$/.test(s);}
+function cedearSpecies(sym){
+  if(CEDEAR_DB.some(row=>row.sym===sym))return null;
+  const base=sym.slice(0,-1),suffix=sym.slice(-1);
+  if(!['D','C'].includes(suffix)||!CEDEAR_DB.some(row=>row.sym===base))return null;
+  if(base!=='NVO')return null;
+  return {base,currency:suffix==='D'?'USD_MEP':'USD_CABLE'};
+}
+function validBaseSymbol(sym){return /^[A-Z0-9][A-Z0-9.-]{0,19}$/.test(sym)&&!cedearSpecies(sym);}
+function readInstruments(key){
+  try{return JSON.parse(localStorage.getItem('mrp_catalog_'+key)||'null');}catch{return null;}
+}
+function cacheInstruments(key,rows){
+  try{localStorage.setItem('mrp_catalog_'+key,JSON.stringify({time:Date.now(),rows}));}catch{}
+}
+function rememberListing(meta){
+  const name=meta.longName||meta.shortName;
+  if(!name||!validTicker(meta.symbol))return;
+  const rows=readInstruments('ced')?.rows;
+  cacheInstruments('ced',[{sym:meta.symbol,name:String(name).slice(0,130),market:'BUE',currency:'ARS'},
+    ...(Array.isArray(rows)?rows.filter(row=>row.sym!==meta.symbol):[])].slice(0,120));
+}
+async function searchProvider(query){
+  const url='https://query1.finance.yahoo.com/v1/finance/search?q='+encodeURIComponent(query)+'&quotesCount=12&newsCount=0';
+  return await fetchWithFallback(url,3000)||await fetchYahooReaderFallback(url,12000);
+}
+async function verifyListing(sym){
+  const symbol=sym.replace(/\.BA$/,'')+'.BA';
+  if(!validTicker(symbol))return null;
+  const url='https://query1.finance.yahoo.com/v8/finance/chart/'+symbol+'?interval=1d&range=5d';
+  const response=await fetchWithFallback(url,3000)||await fetchYahooReaderFallback(url,12000);
+  const meta=(await response?.json())?.chart?.result?.[0]?.meta;
+  if(meta?.symbol!==symbol||meta.exchangeName!=='BUE'||meta.currency!=='ARS'||!(meta.regularMarketPrice>0))return null;
+  rememberListing(meta);
+  return {sym:symbol,name:String(meta.longName||meta.shortName||symbol).slice(0,130),market:'BUE',currency:'ARS'};
+}
+function chooseCedear(sym,name,ratio,species=''){
+  const ref=CEDEAR_DB.find(r=>r.sym===sym);
+  $('cedSym').value=sym;$('cedName').value=name;$('cedRatio').value=ratio||'';
+  $('cedSpecies').value=species;
+  if(species)$('cedCurrency').value=cedearSpecies(species).currency;
+  $('cedReference').textContent=ref?'BYMA · '+ref.kind+' '+ref.underlying+' · Ratio de referencia: Criteria 18/12/26. Verificá el comprobante.':'BYMA · Ratio pendiente de confirmar';
+  $('acCED').classList.remove('open');updateCEDForm();
+  mountLiquidityFunding();
+}
+function showCatalogResults(input,kind){
+  const q=input.value.trim().toUpperCase();
+  const drop=$(kind==='ced'?'acCED':kind==='stock'?'acStocks':'acETF');
+  if(kind==='ced'){
+    $('cedSpecies').value='';$('cedReference').textContent='';
+    if(input.id==='cedSym'){$('cedRatio').value='';$('cedName').value='';}
+    if(input.id==='cedName'&&!$('cedSym').value)$('cedRatio').value='';
+  }
+  if(!q||q.length>70){drop.classList.remove('open');return;}
+  const search=records=>records.filter(r=>[r.sym,r.name,r.alias,r.underlying].some(s=>s&&s.toUpperCase().includes(q)))
+    .sort((a,b)=>Number(b.sym===q)-Number(a.sym===q)).slice(0,7);
+  const items=[];
+  if(kind==='ced'){
+    const species=cedearSpecies(q);
+    if(species){
+      const ref=CEDEAR_DB.find(r=>r.sym===species.base);
+      items.push([q+' · '+currencyLabel(species.currency)+' · '+ref.name,()=>chooseCedear(ref.sym,ref.name,ref.ratio,q)]);
+    }
+    for(const ref of search(CEDEAR_DB))items.push([ref.sym+' · '+ref.name+' · '+ref.ratio+':1',()=>chooseCedear(ref.sym,ref.name,ref.ratio)]);
+    // Only confirmed ARS listings are added from the local cache below.
+  }else{
+    for(const ref of search(kind==='stock'?AC_DB.stocks:ETF_DB)){
+      items.push([ref.sym+' · '+ref.name,()=>kind==='stock'?acSelect('stock',ref.sym,ref.name,ref.sector):acSelectOtros('etf',ref.sym,ref.name,ref.index||'')]);
+    }
+  }
+  const add=(label,select)=>{
+    const button=document.createElement('button');button.type='button';button.className='ac-item';
+    button.style.cssText='width:100%;text-align:left;color:var(--tx1);white-space:normal';
+    button.textContent=label;button.onclick=()=>{drop.classList.remove('open');select();};
+    drop.appendChild(button);
+  };
+  drop.replaceChildren();items.slice(0,7).forEach(item=>add(...item));drop.classList.add('open');
+  const render=records=>{
+    for(const row of records){
+      const {sym,name,market,currency}=row;
+      if(!validTicker(sym)||typeof name!=='string')continue;
+      if(kind==='ced'){
+        const base=sym.replace(/\.BA$/,'');
+        if(market!=='BUE'||currency!=='ARS'||!sym.endsWith('.BA')||cedearSpecies(base))continue;
+        const ref=CEDEAR_DB.find(r=>r.sym===base);
+        add(base+' · '+name+' · '+(ref?ref.ratio+':1':'confirmar CEDEAR y ratio'),()=>chooseCedear(base,ref?.name||name,ref?.ratio));
+      }else if(kind==='stock'){
+        add(sym+' · '+name+' · '+market,()=>{acSelect('stock',sym,name,'');$('sS').dataset.listing=JSON.stringify({sym,market});});
+      }else add(sym+' · '+name+' · '+market,()=>selectEtfLookup(tickerFromYahooSymbol(sym,market),name,market,currency,sym));
+    }
+  };
+  const cached=readInstruments(kind)?.rows;
+  if(Array.isArray(cached))render(search(cached));
+  add('Buscar en línea · Yahoo Finance',async()=>{
+    try{
+      let rows=[];
+      if(kind==='ced'&&validTicker(q)){
+        const verified=await verifyListing(cedearSpecies(q)?.base||q);
+        if(verified)rows.push(verified);
+      }
+      if(!rows.length){
+        const res=await searchProvider(q);
+        const quotes=(await res.json()).quotes.filter(r=>r.quoteType===(kind==='etf'?'ETF':'EQUITY')&&validTicker(r.symbol));
+        if(kind==='ced'){
+          const symbols=[...new Set(quotes.filter(r=>['BUE','NYQ','NMS','NGM','NCM'].includes(r.exchange)).map(r=>r.symbol.replace(/\.BA$/,'')))];
+          rows=(await Promise.all(symbols.slice(0,3).map(sym=>verifyListing(sym).catch(()=>null)))).filter(Boolean);
+        }else rows=quotes.map(r=>({sym:r.symbol,name:String(r.longname||r.shortname||r.symbol).slice(0,130),
+          market:kind==='etf'?marketFromYahooSearch(r):String(r.exchDisp||r.exchange||''),currency:r.currency||''}));
+      }
+      if(input.value.trim().toUpperCase()!==q)return;
+      if(rows.length)cacheInstruments(kind,[...rows,...(Array.isArray(cached)?cached.filter(c=>!rows.some(r=>r.sym===c.sym)):[])].slice(0,120));
+      drop.replaceChildren();render(rows);
+      if(drop.childElementCount)drop.classList.add('open');else showToast('Sin coincidencias verificables. Podés completar el instrumento manualmente.','warn');
+    }catch{showToast('Fuente no disponible. Se conserva el catálogo local.','warn');}
+  });
+}
+// The ticket and lot symbols are evidence. Resolve the current identity from appended events.
+function cedearDisplaySymbol(lot,state=ST){
+  const id=cedearPositionId(lot);
+  return state.hist?.find(e=>e.type==='RECTIFICACION_INSTRUMENTO'&&e.positionId===id)?.sym||lot.sym;
+}
+function rectifyInstrument(positionId,previous,symbol,reason){
+  const sym=String(symbol).trim().toUpperCase().replace(/\.BA$/,'');
+  const groups=consolidateCedears(),group=groups.find(g=>g.positionId===positionId);
+  if(!group||group.sym!==previous||!reason.trim()||sym===previous||!validBaseSymbol(sym))
+    throw Error('Revisá posición, símbolo base en pesos y motivo.');
+  if(groups.some(g=>g.positionId!==positionId&&sameCustodian(g.broker,group.broker)&&
+    (g.sym===sym||g.lots.some(l=>l.sym===sym))))throw Error('Ya existe ese instrumento en el custodio. No se fusionaron lotes.');
+  const id=uid();
+  ST.hist.unshift({id,operationId:id,type:'RECTIFICACION_INSTRUMENTO',operationStatus:'confirmed',
+    positionId,assetType:'cedeaar',custodian:group.broker,sym,previousSymbol:previous,date:today(),
+    notes:reason.trim(),executionTimestamp:new Date().toISOString()});
+  for(const lot of group.lots){
+    for(const field of ['cur','ch','lastClose','priceSource','priceUpdatedAt','priceSourceTimestamp','priceRetrievedAt',
+      'priceStatus','priceMarketState','quoteCurrency','quotePriceUnit','quoteSymbol'])delete lot[field];
+  }
+}
+function openInstrumentFix(positionId){
+  const g=findPosition(positionId,'cedeaar');if(!g)return;
+  showLiquidityModal('Rectificar instrumento · '+g.sym,
+    liquidityInput('fixPosition',positionId,'type="hidden"')+
+    liquidityField('fixBefore','Símbolo actual',liquidityInput('fixBefore',g.sym,'readonly'))+
+    liquidityField('fixSymbol','Símbolo BYMA en ARS',liquidityInput('fixSymbol',cedearSpecies(g.sym)?.base||'','maxlength="20"'))+
+    liquidityField('fixReason','Motivo',liquidityInput('fixReason','','maxlength="180"'))+
+    '<div class="modal-field full">Se conserva la especie de cada comprobante y el historial de lotes.</div>','saveInstrumentFix');
+}
+function saveInstrumentFix(){
+  liquidityRunUI(()=>rectifyInstrument($('fixPosition').value,$('fixBefore').value,$('fixSymbol').value,$('fixReason').value));
+  if(!document.getElementById('liquidityOverlay'))refreshPendingCedearQuotes();
+}
 
 const CEDEAR_ISSUER_NAMES = {
   AAPL:'Apple Inc.', NVDA:'NVIDIA Corporation', TSLA:'Tesla, Inc.'
@@ -9353,24 +9698,7 @@ function normalizedCedearName(sym, fallback = '') {
   return CEDEAR_ISSUER_NAMES[String(sym || '').toUpperCase()] || fallback || String(sym || '').toUpperCase();
 }
 
-function acSearchOtros(inp, type) {
-  const q = inp.value.trim().toUpperCase();
-  const dropId = type === 'etf' ? 'acETF' : 'acCED';
-  const drop = $(dropId); if (!drop) return;
-  if (!q) { drop.classList.remove('open'); return; }
-  const db = type === 'etf' ? ETF_DB : CEDEAR_DB;
-  const matches = db.filter(a => a.sym.startsWith(q) || a.name.toUpperCase().includes(q) || a.alias?.toUpperCase().includes(q)).slice(0,6);
-  if (!matches.length) { drop.classList.remove('open'); return; }
-  drop.innerHTML = matches.map(a => {
-    const extra = type === 'etf'
-      ? `<span style="font-size:9px;color:var(--tx3);margin-left:auto">TER ${a.ter}%</span>`
-      : `<span style="font-size:9px;color:var(--ct2);margin-left:auto">Ratio ${a.ratio}:1</span>`;
-    return `<div class="ac-item" onclick="acSelectOtros(${inlineArg(type)},${inlineArg(a.sym)},${inlineArg(a.name)},${inlineArg(type==='etf'?a.index||'':a.ratio||1)})">
-      <span class="ac-sym">${escapeHTML(a.sym)}</span><span class="ac-name">${escapeHTML(a.name)}</span>${extra}
-    </div>`;
-  }).join('');
-  drop.classList.add('open');
-}
+function acSearchOtros(inp,type){showCatalogResults(inp,type);}
 
 function acSelectOtros(type, sym, name, extra) {
   if (type === 'etf') {
@@ -9386,10 +9714,7 @@ function acSelectOtros(type, sym, name, extra) {
     }
     $('acETF').classList.remove('open');
   } else {
-    $('cedSym').value = sym; $('cedName').value = name;
-    $('cedRatio').value = extra;
-    $('acCED').classList.remove('open');
-    calcCEDPreview();
+    chooseCedear(sym,name,extra);
   }
 }
 
@@ -9423,13 +9748,11 @@ function selectEtfLookup(ticker, name, market, currency, priceSymbol) {
   $('acETF').classList.remove('open');
 }
 async function lookupETF() {
-  const query=normalizedQuoteSymbol($('etfSym')?.value);
+  const query=($('etfSym')?.value.trim()||$('etfName')?.value.trim()||'').slice(0,70);
   if (!query) { showToast('Ingresá un ticker para buscar el ETF', 'warn'); return; }
   const drop=$('acETF');
   try {
-    const response=await fetchWithFallback(
-      `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(query)}&quotesCount=12&newsCount=0`
-    );
+    const response=await searchProvider(query);
     const payload=response && response.ok ? await response.json() : null;
     const quotes=(payload?.quotes||[]).filter(quote => {
       const type=String(quote?.quoteType||quote?.typeDisp||'').toUpperCase();
@@ -9520,12 +9843,13 @@ function calcCEDPreview() {
 function clearOtroForm(type) {
   const ids = {
     etf:['etfSym','etfName','etfMarket','etfIsin','etfPriceSymbol','etfQty','etfBuy','etfComm','etfIndex','etfTer','etfBroker','etfNote'],
-    cedeaar:['cedSym','cedName','cedQty','cedRatio','cedUnitPrice','cedGross','cedTotalCost','cedExecTime','cedCCL','cedMEP','cedHistARS','cedBroker','cedTicket','cedSource','cedNote'],
+    cedeaar:['cedSym','cedSpecies','cedName','cedQty','cedRatio','cedUnitPrice','cedGross','cedTotalCost','cedExecTime','cedCCL','cedMEP','cedHistARS','cedBroker','cedTicket','cedSource','cedNote'],
     token:['tokSym','tokName','tokQty','tokBuy','tokComm','tokExchange','tokNote'],
     bono:['bonSym','bonName','bonNominal','bonBuy','bonComm','bonRate','bonBroker','bonNote']
   };
   (ids[type] || []).forEach(id => { const element=$(id); if(element) element.value=''; });
   if(type==='cedeaar'){
+    $('cedReference').textContent='';
     $('cedExpenses').open=false;
     if($('cedExpenseRows'))$('cedExpenseRows').replaceChildren();
     if($('cedPreview'))$('cedPreview').style.display='none';
@@ -9562,7 +9886,12 @@ function addOtroCore(type) {
       broker:$('etfBroker')?.value.trim(), note:$('etfNote')?.value.trim(), cur:null, ch:null, instrumentSource:'manual'};
     obj.instrumentId=etfInstrumentIdentity(obj);
   } else if (type === 'cedeaar') {
-    const sym=$('cedSym')?.value.trim().toUpperCase();
+    const typed=$('cedSym').value.trim().toUpperCase().replace(/\.BA$/,'');
+    const species=$('cedSpecies').value.trim().toUpperCase()||(cedearSpecies(typed)?typed:'');
+    const sym=cedearSpecies(typed)?.base||typed;
+    if(!validBaseSymbol(sym)||species&&(!validTicker(species)||cedearSpecies(species)&&
+       (cedearSpecies(species).base!==sym||cedearSpecies(species).currency!==$('cedCurrency').value)))
+      throw Error('Revisá el símbolo en pesos y la especie del comprobante.');
     const qty=dec($('cedQty')?.value), ratio=parseCedearRatio($('cedRatio')?.value);
     const unitPrice=dec($('cedUnitPrice')?.value), currency=$('cedCurrency')?.value;
     const suppliedGross=dec($('cedGross')?.value), rawTotal=$('cedTotalCost').value.trim(), suppliedTotal=dec(rawTotal);
@@ -9581,13 +9910,19 @@ function addOtroCore(type) {
     const {minimum,total:totalCost}=cedearPurchaseTotals(calculatedGross,currency,expenses,suppliedTotal);
     if(decCmp(totalCost,minimum)<0){showToast('El costo total no puede ser menor que bruto más gastos en la moneda de compra','warn',5000);return;}
     obj = {...obj, sym, name:$('cedName')?.value.trim()||sym,
+      tradeSymbol:species||sym,market:'BYMA',priceSymbol:sym+'.BA',
+      underlyingSymbol:CEDEAR_DB.find(r=>r.sym===sym)?.underlying||'',underlyingType:CEDEAR_DB.find(r=>r.sym===sym)?.kind||'',
       purchaseCurrency:currency,quantityDecimal:qty,ratioDecimal:ratio,unitPriceDecimal:unitPrice,
       grossAmountDecimal:calculatedGross,totalCostDecimal:totalCost,cclAtPurchaseDecimal:dec($('cedCCL')?.value),
       mepAtPurchaseDecimal:dec($('cedMEP')?.value),historicalArsEquivalentDecimal:dec($('cedHistARS')?.value),
       ticketNumber:ticket,informationSource:$('cedSource')?.value.trim(),schemaVersion:'cedear-lots-v1',
       qty:Number(qty),ratio:Number(ratio),buyARS:currency==='ARS'?Number(unitPrice):null,ccl:Number(dec($('cedCCL')?.value))||null,date,
       broker:$('cedBroker')?.value.trim(), note:$('cedNote')?.value.trim(),cur:null,ch:null};
-    obj.positionId=cedearPositionId(obj);
+    const matching=consolidateCedears().filter(g=>g.sym===sym&&sameCustodian(g.broker,obj.broker));
+    if(matching.length>1)throw Error('Hay varias posiciones para ese símbolo y custodio.');
+    obj.positionId=matching[0]?.positionId||cedearPositionId(obj);
+    if(!matching.length&&ST.otros.some(l=>l.type==='cedeaar'&&cedearPositionId(l)===obj.positionId))
+      throw Error('Ese símbolo ya fue rectificado. Usá Comprar desde la posición.');
     Object.assign(obj,nextExecution(manualExecution(date,$('cedExecTime')?.value),cedearExecutionHistory(obj.positionId)));
     if(!ST.cedearExpenses)ST.cedearExpenses=[];
     ST.cedearExpenses.push(...expenses.map(expense=>({...expense,lotId:obj.id})));
@@ -9639,7 +9974,7 @@ function addOtroCore(type) {
     appendPositionHistory(obj,type,'COMPRA',{qty:initialQty,price:initialPrice,...initialCommission,...execution,notes:'Carga inicial',operationSource:'manual'},{qty:0,openCost:0,avgBuy:0});
   } else {
     obj.assetType='cedeaar';
-    ST.hist.unshift({id:uid(),operationId:uid(),operationStatus:'confirmed',positionId:obj.positionId,assetType:'cedeaar',date:obj.date,executionTimestamp:obj.executionTimestamp,executionSequence:obj.executionSequence,lotId:obj.id,type:'COMPRA',sym:obj.sym,qty:Number(obj.quantityDecimal),price:Number(obj.unitPriceDecimal),comm:Math.max(0,Number(obj.totalCostDecimal)-Number(obj.grossAmountDecimal)),totalCost:Number(obj.totalCostDecimal),currency:obj.purchaseCurrency,custodian:obj.broker||'sin-especificar',notes:'Compra CEDEAR · lote '+(obj.ticketNumber||obj.id)});
+    ST.hist.unshift({id:uid(),operationId:uid(),operationStatus:'confirmed',positionId:obj.positionId,assetType:'cedeaar',date:obj.date,executionTimestamp:obj.executionTimestamp,executionSequence:obj.executionSequence,lotId:obj.id,type:'COMPRA',sym:obj.sym,tradeSymbol:obj.tradeSymbol,qty:Number(obj.quantityDecimal),price:Number(obj.unitPriceDecimal),comm:Math.max(0,Number(obj.totalCostDecimal)-Number(obj.grossAmountDecimal)),totalCost:Number(obj.totalCostDecimal),currency:obj.purchaseCurrency,custodian:obj.broker||'sin-especificar',notes:'Compra CEDEAR · lote '+(obj.ticketNumber||obj.id)});
   }
   ST.otros.unshift(obj);
   if(type!=='cedeaar')clearOtroForm(type);
@@ -9741,6 +10076,7 @@ function renderOtros() {
             <button class="btn-buy" onclick="prepareCedearPurchase(${inlineArg(group.positionId)})" title="Comprar" aria-label="Comprar ${escapeHTML(group.sym)}"><i class="ti ti-plus" aria-hidden="true"></i></button>
             <button class="btn-sell" onclick="openPositionOperation(&quot;cedeaar&quot;,${inlineArg(group.positionId)},&quot;VENTA&quot;)" title="Vender" aria-label="Vender ${escapeHTML(group.sym)}"><i class="ti ti-minus" aria-hidden="true"></i></button>
             <button class="btn-view" onclick="openCEDLots(${inlineArg(group.positionId)})" title="Ver compras / lotes" aria-label="Ver compras / lotes de ${escapeHTML(group.sym)}"><i class="ti ti-stack-2" aria-hidden="true"></i></button>
+            <button class="btn-edit" onclick="openInstrumentFix(${inlineArg(group.positionId)})" title="Rectificar instrumento" aria-label="Rectificar instrumento ${escapeHTML(group.sym)}"><i class="ti ti-pencil"></i></button>
           </div></td>
           <td class="muted">${escapeHTML(group.broker||'—')}</td>
           <td class="num">${formatDec(group.quantity,{digits:4})}</td><td><span class="pill pill-t">${group.lots.length}</span></td>
@@ -9838,7 +10174,7 @@ function renderCedearTimeline(){
     groupedSales.get(key).sales.push(sale);
   });
   const valuationEvents=valuations.flatMap(valuation=>{
-    const ids=[...new Set(lots.filter(lot=>lot.sym===valuation.sym).map(cedearPositionId))];
+    const ids=[...new Set(lots.filter(lot=>lot.sym===valuation.sym||cedearDisplaySymbol(lot)===valuation.sym).map(cedearPositionId))];
     return ids.map(positionId=>({date:valuation.date,type:'Valuación histórica',sym:valuation.sym,positionId,valuation}));
   });
   // Legacy events have no intraday sequence; preserve the former purchases-first
@@ -9890,7 +10226,9 @@ function prepareCedearPurchase(positionId) {
   const group=consolidateCedears().find(item=>item.positionId===positionId);if(!group)return;
   const representative=group.lots[0];
   $('cedSym').value=group.sym;$('cedName').value=group.name;$('cedBroker').value=group.broker||'';
-  $('cedRatio').value=representative.ratioDecimal||representative.ratio||'';
+  $('cedSpecies').value='';
+  $('cedRatio').value=CEDEAR_DB.find(r=>r.sym===group.sym)?.ratio||'';
+  $('cedReference').textContent=$('cedRatio').value?'Ratio de referencia · Criteria 18/12/26 · Verificá el comprobante':'Confirmá el ratio del nuevo lote';
   $('cedCurrency').value=representative.purchaseCurrency||'USD_MEP';
   updateCEDForm();$('cedQty').focus();$('cedQty').scrollIntoView({behavior:'smooth',block:'center'});
 }

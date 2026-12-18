@@ -73,7 +73,7 @@ let checks=0;const check=(condition,message)=>{assert(condition,message);checks+
     await page.evaluate(()=>addAsset('crypto'));
     check(await page.evaluate(()=>ST.liquidity[0].balanceDecimal==='818'&&ST.crypto.some(a=>a.sym==='BTC')),'Initial buy also debits cash');
     check(await page.evaluate(()=>JSON.stringify([ST.otros,ST.cedearExpenses,ST.cedearValuations,ST.snaps,ST.aSnaps]))===preserved,'Existing CEDEAR lots, history and snapshots preserved');
-    await page.evaluate(()=>{createLiquidityAccount({custodian:'Allaria',currency:'USD',balanceDecimal:'1000',availability:'immediate',assetKind:'fiat',date:'2026-01-01'});renderAll();showTab('otros');showOtrosTab('cedeares');openPositionOperation('cedeaar',consolidateCedears()[0].positionId,'VENTA');});
+    await page.evaluate(()=>{createLiquidityAccount({custodian:'Allaria',currency:'USD_MEP',balanceDecimal:'1000',availability:'immediate',assetKind:'fiat',date:'2026-01-01'});renderAll();showTab('otros');showOtrosTab('cedeares');openPositionOperation('cedeaar',consolidateCedears()[0].positionId,'VENTA');});
     const cedCash=await page.evaluate(()=>ST.liquidity.find(a=>a.custodian==='Allaria').liquidityId);
     check(await page.locator('#positionOperationLiquidity').inputValue()===cedCash,'CEDEAR uses its own broker cash');
     await page.locator('#positionOperationQty').fill('2');await page.locator('#positionOperationPrice').fill('100');await page.locator('#positionOperationCommission').fill('1');await page.locator('#positionOperationCurrency').selectOption('USD_MEP');

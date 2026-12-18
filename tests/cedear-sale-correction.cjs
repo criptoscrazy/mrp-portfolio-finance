@@ -91,6 +91,7 @@ async function run() {
     await page.getByRole('button',{name:/Nuevo saldo/}).click();
     const newBalance=page.getByRole('dialog',{name:'Nuevo saldo inicial'});
     await newBalance.locator('#liqEntity').selectOption({label:'Custodio B'});
+    await newBalance.locator('#liqCurrency').selectOption('USD_MEP');
     await newBalance.locator('#liqDate').fill(dates.opening);
     await newBalance.getByRole('button',{name:'Guardar',exact:true}).click();
     assert.equal(await newBalance.isVisible(),false);
