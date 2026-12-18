@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Legacy inline handlers remain allowed; external script origins and static bytes are restricted. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://dddojedzyrcjqasyomso.supabase.co wss://dddojedzyrcjqasyomso.supabase.co https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://api.coingecko.com https://min-api.cryptocompare.com https://data-api.binance.vision https://api.allorigins.win https://r.jina.ai https://dolarapi.com https://dolarazo.com.ar https://criptoya.com/api/dolar; frame-src https://www.tradingview.com https://s.tradingview.com https://*.tradingview-widget.com; worker-src 'self'">
-<meta name="mrp-release" content="2026-12-04.2">
+<meta name="mrp-release" content="2026-12-17.1">
 <title>MRP Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1073,7 +1073,18 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
 .portfolio-band{padding:12px 0;border-top:1px solid var(--br)}
 .portfolio-band h2{font-size:15px;margin:0 0 10px}
 #liquidityReserves{margin-top:12px}
-.position-list-tools:not([hidden]){display:flex;justify-content:flex-end;padding:8px}
+.position-list-tools:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding:8px}
+.position-list-tools input{flex:1 1 190px;min-width:0;margin-right:auto;max-width:360px}
+.position-table tbody tr[hidden]{display:none!important}
+#recoveryBox{background:var(--bg2);color:var(--tx1);width:min(480px,94vw);max-height:90dvh;overflow:auto;padding:20px;border:1px solid var(--br2);border-radius:8px}
+#recoveryBox::backdrop{background:#0009}
+#recoveryBox{margin:auto;position:fixed;inset:0}
+#recoveryBox form,#recoveryBox label{display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr)}
+#recoveryBox [hidden]{display:none}
+#recoveryBox input,#recoveryBox select,.position-list-tools input{width:100%;min-width:0;font-size:16px;border:1px solid var(--br2);border-radius:6px;padding:10px;background:var(--bg1);color:var(--tx1)}
+#recoveryBox :is(input,select):focus-visible{outline:2px solid var(--cv3)}
+.recovery-info{font-size:13px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere;color:var(--tx2)}
+#conflictModalOverlay>div{max-height:90dvh;overflow:auto}
 .position-table{width:100%;min-width:0!important}
 .position-table-expanded{min-width:max-content!important}
 .position-table:not(.position-table-expanded) .position-extra{display:none}
@@ -1142,7 +1153,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
     <div>
       <div class="logo-name">MRP Portfolio</div>
       <div class="logo-sub" id="logoSub">Investment Tracker</div>
-      <div class="logo-version" title="Versión de la aplicación">v2026-12-04.2</div>
+      <div class="logo-version" title="Versión de la aplicación">v2026-12-17.1</div>
     </div>
   </div>
   <div class="topbar-right">
@@ -2034,17 +2045,32 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
 
 <!-- ═══ CONFIG ═══ -->
 <div class="section" id="tab-cfg">
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+  <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:12px">
     <div class="card">
       <div class="card-head"><i class="ti ti-database" style="color:var(--cv3)"></i> Datos y almacenamiento</div>
       <div class="card-sub">Tus datos se guardan automáticamente en este navegador</div>
       <div class="acc-line"></div>
       <div class="tools-row">
-        <button class="btn-tool" onclick="exportData()"><i class="ti ti-download"></i> Exportar backup (.json)</button>
-        <button class="btn-tool" onclick="$('importFile').click()"><i class="ti ti-upload"></i> Importar backup</button>
+        <button class="btn-tool" onclick="openRecovery('save')"><i class="ti ti-lock"></i> Crear copia cifrada</button>
+        <button class="btn-tool" onclick="openRecovery('read')"><i class="ti ti-history"></i> Centro de recuperación</button>
+        <button class="btn-tool" onclick="exportData()"><i class="ti ti-download"></i> Exportar backup (.json) sin cifrar</button>
         <button class="btn-tool" id="btnCedearMigrationBackup" style="display:none" onclick="exportCedearMigrationBackup()"><i class="ti ti-history"></i> Exportar backup previo a lotes CEDEAR</button>
         <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
       </div>
+      <div id="syncDiagnosis" class="recovery-info" role="status"></div>
+      <dialog id="recoveryBox" aria-labelledby="recoveryTitle">
+        <form id="recoveryForm" onsubmit="event.preventDefault();runRecovery()">
+          <strong id="recoveryTitle"></strong>
+          <select id="recoverySource" aria-label="Origen de la copia" onchange="resetRecoveryPreview()"></select>
+          <input type="file" id="recoveryFile" aria-label="Archivo de respaldo" accept=".mrp,.json" onchange="resetRecoveryPreview()">
+          <div class="recovery-info" id="recoveryHint"></div>
+          <label id="recoveryLabel"><span id="recoveryCaption"></span><input id="recoveryPass" type="password" maxlength="256" required></label>
+          <label id="recoveryRepeat">Repetir contraseña<input type="password" maxlength="256" autocomplete="new-password" id="recoveryCheck"></label>
+          <div id="recoveryInfo" class="recovery-info" role="status"></div>
+          <div class="tools-row"><button type="button" class="btn-tool" onclick="$('recoveryBox').close()">Cancelar</button>
+          <button type="submit" id="recoveryGo" class="btn-save"></button></div>
+        </form>
+      </dialog>
       <div class="sect-t" style="margin-top:16px"><i class="ti ti-table-import"></i> Carga masiva desde CSV / Excel</div>
       <div class="drop-zone" id="dropZone" onclick="$('csvFile').click()" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropCSV(event)">
         <i class="ti ti-file-spreadsheet"></i>
@@ -3080,7 +3106,7 @@ const PALETTE = ['#7c3aed','#0891b2','#10b981','#f59e0b','#f43f5e','#ec4899','#8
 // STATE
 // ═══════════════════════════════════════════
 const SCHEMA_VERSION = 'position-v3';
-const APP_RELEASE = '2026-12-04.2';
+const APP_RELEASE = '2026-12-17.1';
 const PUBLIC_APP_URL = 'https://criptoscrazy.github.io/mrp-portfolio-finance/';
 const SKEY = 'mrp_portfolio_v3';
 const LEGACY_SKEY = 'mrp_portfolio_v2';
@@ -3768,6 +3794,165 @@ function showToast(msg, type = 'ok', dur = 2000) {
 // ═══════════════════════════════════════════
 // EXPORT / IMPORT / CLEAR
 // ═══════════════════════════════════════════
+// Files contain a fixed version, a fresh salt and IV, and authenticated ciphertext.
+const recoveryHeader='MRP1', recoveryLimit=5*1024*1024;
+const rollbackKey=()=> 'mrp_recovery_v1:'+currentPortfolioOwner();
+async function recoveryKey(password,salt){
+  const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},
+    material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+function checkRecoveryData(data){
+  const {marketPeaksBackup,...state}=data;
+  if(!validatePortfolioStateShape(state,{requireCoreArrays:true})||
+    (marketPeaksBackup!==undefined&&!validateMarketPeaksBackup(marketPeaksBackup,state)))throw Error('invalid');
+  return data;
+}
+async function sealRecovery(data,password){
+  checkRecoveryData(data);
+  const bytes=new TextEncoder().encode(JSON.stringify({createdAt:new Date().toISOString(),data}));
+  if(bytes.length>recoveryLimit||password.length<12)throw Error('limits');
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const key=await recoveryKey(password,salt);
+  const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes);
+  const file=new Uint8Array(await new Blob([recoveryHeader,salt,iv,encrypted]).arrayBuffer());
+  const verified=await decryptRecovery(file,key);
+  if(JSON.stringify(verified.data)!==JSON.stringify(data))throw Error('verification');
+  return file;
+}
+async function decryptRecovery(bytes,key){
+  if(bytes.length<48||bytes.length>recoveryLimit+48||new TextDecoder().decode(bytes.slice(0,4))!==recoveryHeader)throw Error('format');
+  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(20,32)},key,bytes.slice(32));
+  const result=JSON.parse(new TextDecoder().decode(raw));
+  checkRecoveryData(result.data);
+  return result;
+}
+function compareCopies(local,other,label){
+  const counts=s=>[...['stocks','crypto','otros'].map(k=>s[k]?.length||0),s.liquidity?.length||0,s.hist?.length||0];
+  const a=counts(local),b=counts(other);
+  const lines=['Dispositivo / '+label,...['Acciones','Cripto','Otros (registros)','Saldos','Historial'].map((name,i)=>name+': '+a[i]+' / '+b[i])];
+  // Count repeated trades independently, even when two operations have the same date.
+  function differences(left,right,title){
+    const keys=new Map(),sample=[];
+    let total=0;
+    for(const entry of right||[]){
+      const key=JSON.stringify(entry);keys.set(key,(keys.get(key)||0)+1);
+    }
+    for(const entry of left||[]){
+      const key=JSON.stringify(entry);
+      if(keys.get(key)){keys.set(key,keys.get(key)-1);continue;}
+      total++;
+      if(sample.length<5)sample.push([entry.date,entry.type,entry.sym,entry.qty].filter(v=>v!=null).join(' ').slice(0,90));
+    }
+    if(total)lines.push(title+' · registros distintos: '+total,...sample);
+  }
+  differences(local.hist,other.hist,'Dispositivo');
+  differences(other.hist,local.hist,label);
+  lines.push('Los recuentos iguales no garantizan datos idénticos.');
+  return lines.join('\n');
+}
+let recoverySession=null;
+function openRecovery(mode){
+  const dialog=$('recoveryBox');
+  $('recoveryForm').reset();
+  recoverySession={mode,owner:currentPortfolioOwner(),generation:syncGeneration,conflict:pendingConflict};
+  dialog.onclose=()=>{recoverySession=null;$('recoveryForm').reset();$('recoveryInfo').textContent='';};
+  const source=$('recoverySource');
+  source.replaceChildren(new Option('Archivo del dispositivo (.mrp o .json)','file'));
+  if(localStorage.getItem(rollbackKey()))source.add(new Option('Última copia previa a restaurar','rollback'));
+  source.disabled=$('recoveryFile').disabled=false;
+  source.hidden=mode!=='read';
+  $('recoveryTitle').textContent={save:'Crear copia cifrada',read:'Centro de recuperación',local:'Copia del dispositivo',cloud:'Copia de la nube'}[mode];
+  resetRecoveryPreview();
+  dialog.showModal();
+}
+function resetRecoveryPreview(){
+  const s=recoverySession;
+  s.preview=null;
+  const read=s.mode==='read',file=$('recoveryFile');
+  file.hidden=!read||$('recoverySource').value!=='file';
+  const json=!file.hidden&&/\.json$/i.test(file.files[0]?.name||'');
+  $('recoveryLabel').hidden=json;
+  $('recoveryPass').required=!json;
+  $('recoveryPass').autocomplete=read?'current-password':'new-password';
+  $('recoveryPass').value=$('recoveryCheck').value='';
+  $('recoveryRepeat').hidden=read;
+  $('recoveryCaption').textContent=read?'Contraseña del archivo':'Contraseña nueva (mínimo 12 caracteres)';
+  $('recoveryHint').textContent=read?'La vista previa no modifica la cartera.':'Guardá la contraseña por separado. Sin ella no podrás recuperar la copia.';
+  $('recoveryInfo').textContent='';
+  $('recoveryGo').disabled=false;
+  $('recoveryGo').textContent=read?'Verificar y comparar':'Descargar copia cifrada';
+}
+function recoverySnapshot(){
+  return JSON.parse(JSON.stringify({...ST,marketPeaksBackup:exportMarketPeaks(ST)}));
+}
+function recoveryGuard(s){
+  assertOwnerStorageCurrent();
+  if(s!==recoverySession||!$('recoveryBox').open||s.owner!==currentPortfolioOwner()||
+     s.generation!==syncGeneration||s.conflict!==pendingConflict)throw Error('session');
+}
+async function runRecovery(){
+  const s=recoverySession,go=$('recoveryGo'),info=$('recoveryInfo');
+  if(!s||s.busy)return;
+  s.busy=true;
+  const password=$('recoveryPass').value,read=s.mode==='read',restore=!!s.preview;
+  const source=$('recoverySource'),file=$('recoveryFile');
+  try{
+    recoveryGuard(s);
+    if((!read||restore)&&(password.length<12||password!==$('recoveryCheck').value)){
+      info.textContent='Usá al menos 12 caracteres y repetí la misma contraseña.';return;
+    }
+    go.disabled=source.disabled=file.disabled=true;
+    info.textContent='Verificando…';
+    if(!read){
+      const data=s.mode==='cloud'?structuredClone(s.conflict.cloud):recoverySnapshot();
+      const bytes=await sealRecovery(data,password);
+      recoveryGuard(s);
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
+      link.download='MRP_'+s.mode+'_'+new Date().toISOString().replace(/[:.]/g,'-')+'.mrp';
+      link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+      $('recoveryBox').close();showToast('Copia cifrada verificada. Comprobá la descarga.');return;
+    }
+    if(!restore){
+      const rollback=source.value==='rollback',input=file.files[0];
+      if(!rollback&&(!input||input.size>recoveryLimit+48)){info.textContent='Elegí una copia de hasta 5 MB.';return;}
+      let result;
+      if(!rollback&&/\.json$/i.test(input.name))result={data:checkRecoveryData(JSON.parse(await input.text()))};
+      else{
+        const bytes=rollback?Uint8Array.from(atob(localStorage.getItem(rollbackKey())),c=>c.charCodeAt(0)):new Uint8Array(await input.arrayBuffer());
+        result=await decryptRecovery(bytes,await recoveryKey(password,bytes.slice(4,20)));
+      }
+      recoveryGuard(s);
+      const summary=compareCopies(ST,result.data,'Copia');
+      s.preview=result.data;s.initial=JSON.stringify(ST);
+      info.textContent=(result.createdAt?'Copia verificada · '+madridDateTime(result.createdAt)+' (Madrid)':'JSON sin cifrar · estructura válida')+'\n'+summary;
+      $('recoveryPass').value='';
+      $('recoveryLabel').hidden=$('recoveryRepeat').hidden=false;
+      $('recoveryPass').autocomplete='new-password';
+      $('recoveryCaption').textContent='Contraseña para la copia previa (mínimo 12 caracteres)';
+      $('recoveryHint').textContent='Al restaurar se reemplazará la cartera y se sincronizará si estás conectado. Se conservará solo la última copia previa cifrada en este navegador. Guardá su contraseña.';
+      go.textContent='Restaurar copia';return;
+    }
+    if(pendingConflict||syncInFlight||window._mrpInvalidLocalState||s.initial!==JSON.stringify(ST))throw Error('changed');
+    const original=recoverySnapshot();
+    const bytes=await sealRecovery(original,password);
+    let binary='';
+    for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+    recoveryGuard(s);
+    if(syncInFlight||JSON.stringify(original)!==JSON.stringify(recoverySnapshot()))throw Error('changed');
+    if(!confirm('¿Reemplazar la cartera actual con la copia revisada?')){info.textContent=compareCopies(ST,s.preview,'Copia');return;}
+    restorePortfolioBackup(s.preview,{[rollbackKey()]:btoa(binary)});
+    $('recoveryBox').close();
+  }catch(error){
+    if(recoverySession===s)info.textContent=restore?'No se pudo completar la restauración. Revisá el espacio, la sincronización y volvé a comparar.':
+      read?'Archivo inválido, incompatible o contraseña incorrecta.':'No se pudo verificar la copia. Comprobá el tamaño y el acceso seguro al navegador.';
+  }finally{
+    s.busy=false;
+    if(recoverySession===s)go.disabled=source.disabled=file.disabled=false;
+  }
+}
+
 function exportData() {
   const blob = new Blob([JSON.stringify({...ST, marketPeaksBackup:exportMarketPeaks(ST)}, null, 2)], { type:'application/json' });
   const a = document.createElement('a');
@@ -3806,6 +3991,16 @@ function importData(e) {
         if (!ok) { e.target.value = ''; return; }
       }
 
+      restorePortfolioBackup({...parsed,marketPeaksBackup});
+    } catch(err) {
+      showToast(t('toastInvalidFile'), 'err');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function restorePortfolioBackup({marketPeaksBackup,...parsed},recoveryMetadata={}) {
       // Fill in any missing keys with safe defaults so a partial-but-valid backup doesn't break rendering
       preserveCedearPreMigrationBackup(parsed);
       const importedState = sanitizePortfolioState({
@@ -3822,16 +4017,9 @@ function importData(e) {
       if(migration.report.errors?.length)throw new Error(migration.report.errors.join('. '));
       const metadata = marketPeaksBackup === undefined ? {} :
         {[marketPeakStorageKey()]:JSON.stringify(marketPeaksBackup)};
-      replacePortfolioState(migration.state,{scheduleSync:true,metadata});
-      renderAll();
+      replacePortfolioState(migration.state,{scheduleSync:true,metadata:{...metadata,...recoveryMetadata}});
+      try{renderAll();}catch{showToast('Cartera restaurada. Recargá para actualizar la pantalla.','err');return;}
       showToast(t('toastImported'));
-    } catch(err) {
-      console.error('Import error:', err);
-      showToast(t('toastInvalidFile'), 'err');
-    }
-  };
-  reader.readAsText(file);
-  e.target.value = '';
 }
 
 async function clearAll() {
@@ -6923,6 +7111,28 @@ function layoutPortfolioTable(body) {
       return cell;
     }));
     layout={labels,order,more,tools};
+    if(body.id!=='liquidityTb'){
+      const input=document.createElement('input'), status=document.createElement('span');
+      input.type='search';input.setAttribute('aria-controls',table.id);
+      status.setAttribute('role','status');status.className='recovery-info';
+      tools.prepend(input,status);
+      const fold=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+      layout.filter=()=>{
+        input.placeholder='Símbolo, nombre o custodio';
+        input.setAttribute('aria-label',input.placeholder);
+        const terms=fold(input.value.trim()).split(/\s+/);
+        let count=0;
+        for(const row of body.rows){
+          const identity=row.querySelector('.position-identity');
+          if(!identity)continue;
+          const text=fold(Array.from(identity.childNodes,node=>node.textContent).join(' '));
+          row.hidden=!terms.every(term=>text.includes(term));
+          if(!row.hidden)count++;
+        }
+        status.textContent=input.value.trim()?(count?String(count):'Sin resultados'):'';
+      };
+      input.addEventListener('input',layout.filter);
+    }
     portfolioListState.set(table,layout);
   }
   table.tHead.rows[0].cells[0].textContent=body.id==='liquidityTb'?layout.labels[0]:viewText('identity');
@@ -6950,6 +7160,7 @@ function layoutPortfolioTable(body) {
       return cell;
     }));
   }
+  layout.filter?.();
 }
 
 function renderTbl(assets, tbodyId, type) {
@@ -10462,6 +10673,10 @@ async function signOutSync() {
 }
 
 function updateSyncButton(state) {
+  const diagnosis=$('syncDiagnosis');
+  if(diagnosis)diagnosis.textContent=state==='error'
+    ? 'SYNC-01 · Sincronización no confirmada · '+madridDateTime(new Date().toISOString())+' (Madrid). Revisá la conexión y la sesión antes de reintentar.'
+    : '';
   const btn = $('btnSync');
   const ico = $('syncIco');
   const label = $('syncLabel');
@@ -10695,6 +10910,7 @@ function showConflictModal(localData, cloudData, cloudUpdatedAt) {
 
   $('conflictLocalInfo').textContent = `${localCount} registros · última actualización: ${updatedLabel(localUpdatedAt)}`;
   $('conflictCloudInfo').textContent = `${cloudCount} registros · última actualización: ${updatedLabel(cloudUpdatedAt)}`;
+  if($('conflictDiff'))$('conflictDiff').textContent=compareCopies(localData,cloudData,'Nube');
 
   $('conflictLocal').classList.remove('selected');
   $('conflictCloud').classList.remove('selected');
@@ -10963,6 +11179,13 @@ document.addEventListener('visibilitychange',() => {
       </div>
       <div style="font-size:11px;color:var(--tx3)" id="conflictCloudInfo">—</div>
     </div>
+    <details style="margin-top:12px"><summary>Comparar y descargar copias</summary>
+      <div id="conflictDiff" class="recovery-info"></div>
+      <div class="tools-row">
+        <button class="btn-tool" onclick="openRecovery('local')">Cifrar dispositivo</button>
+        <button class="btn-tool" onclick="openRecovery('cloud')">Cifrar nube</button>
+      </div>
+    </details>
 
     <div class="modal-actions" style="margin-top:16px">
       <button class="btn-save" id="btnConflictConfirm" onclick="confirmConflictResolution()" disabled style="width:100%;justify-content:center;opacity:.5">
