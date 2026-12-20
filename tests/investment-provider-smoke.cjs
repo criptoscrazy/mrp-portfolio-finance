@@ -32,7 +32,8 @@ const providerHosts=new Set(['data-api.binance.vision','api.coingecko.com','min-
         if(forceReader&&((['query1.finance.yahoo.com','query2.finance.yahoo.com'].includes(request.hostname)&&
           request.pathname.includes('/finance/'))||request.hostname==='api.allorigins.win')) return route.abort();
         if ((request.origin===new URL(url).origin&&request.pathname===new URL(url).pathname)||
-            (request.protocol==='https:'&&providerHosts.has(request.hostname)&&route.request().method()==='GET')) {
+            (request.protocol==='https:'&&route.request().method()==='GET'&&
+              (providerHosts.has(request.hostname)||request.href==='https://criptoya.com/api/dolar'))) {
           return route.continue();
         }
         return route.abort();
@@ -40,7 +41,7 @@ const providerHosts=new Set(['data-api.binance.vision','api.coingecko.com','min-
       const page=await context.newPage();
       page.on('response',response=>{
         const host=new URL(response.url()).hostname;
-        if(providerHosts.has(host))responses.add(host+':'+response.status());
+        if(providerHosts.has(host)||response.url()==='https://criptoya.com/api/dolar')responses.add(host+':'+response.status());
       });
       const errors=[];
       page.on('pageerror',error=>errors.push(error.message));
