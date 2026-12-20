@@ -74,7 +74,7 @@ const views=['dash','stocks','crypto','otros','liquidity','dca','risk','income',
         const old=await open(width,origin+'/baseline');
         await old.evaluate(state=>{ST=state;renderAll();},JSON.parse(before));
         assert.equal(await financial(page),await financial(old),'All financial objects must match the published baseline');
-        assert.deepEqual(await page.locator('#dClassPnlTb tr:not(.class-total) td').allTextContents(),await old.locator('#dClassPnlTb tr td').allTextContents());
+        assert.deepEqual(await page.locator('#dClassPnlTb tr td').allTextContents(),await old.locator('#dClassPnlTb tr td').allTextContents());
         for(const selector of ['#dHeroTotal','#dHeroPnl','#dHeroPnlPct','#dCap','#dPositions']){
           assert.equal(await page.locator(selector).textContent(),await old.locator(selector).textContent(),selector+' displays the same figure(s)');
         }
@@ -87,13 +87,59 @@ const views=['dash','stocks','crypto','otros','liquidity','dca','risk','income',
       assert.equal(await page.locator('.portfolio-nav > :is(button,details)').count(),5);
       assert.equal(await page.locator('.portfolio-nav [data-view]').count(),views.length);
       assert.equal(await page.locator('.class-total td').nth(3).textContent(),await page.locator('#dHeroPnl').textContent());
+      const insights=page.locator('#dashInsights');
+      assert.match(await insights.textContent(),/Valoración parcial/);
+      assert.match(await insights.textContent(),/G\/P provisional/);
+      assert.doesNotMatch(await insights.textContent(),/%/,'Missing FX and bond valuation must not produce percentages');
+      await insights.locator('summary').click();
+      assert(await page.locator('#insightRows').isHidden());
+      const showInsights=mode=>page.evaluate(mode=>{
+        const item=(sym,assetClass,currentUSD,pnlUSD)=>({
+          sym,assetClass,currentUSD,costUSD:currentUSD-pnlUSD,pnlUSD,
+          sourceAsset:{broker:'Custodio de prueba'},feesComplete:true,status:'delayed'
+        });
+        const positions=[item('AAA','Acciones',60,10),item('BBB','Cripto',25,-15),item('CCC','Cripto',15,2)];
+        if(mode==='tie')positions[0].currentUSD=40;
+        if(mode==='stale')positions[0].status='stale';
+        if(mode==='missing')positions[1].costUSD=null;
+        if(mode==='empty')positions.length=0;
+        if(mode==='loss')positions.splice(0,3,item('DDD','Cripto',50,-5));
+        if(mode==='esc')positions[0].sym='<img src=x>';
+        const investments=portfolioSummary(positions);
+        // Available cash 25, in transit 75: 25 / 200, not 25 / 125.
+        const available=mode==='empty'?0:25;
+        renderPortfolioInsights({investments,cash:{available:{value:available}},
+          totalUSD:mode==='empty'?0:investments.totalUSD+available+75,pending:0});
+        return $('insightRows').textContent.replace(/\s+%/g,'%');
+      },mode);
+      const full=await showInsights('full');
+      assert.match(full,/Acciones · 60,0%/);
+      assert.match(full,/12,5%/);
+      assert.match(full,/AAA.*\+\$10,00 USD/);
+      assert.match(full,/BBB.*-\$15,00 USD/);
+      assert(await page.locator('#insightRows').isHidden(),'Refresh respects the collapsed state');
+      await insights.locator('summary').click();
+      assert(await insights.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      if(width!==320)await insights.screenshot({path:artifactPath('mrp-insights-'+width+'.png')});
+      assert.match(await showInsights('tie'),/Acciones \/ Cripto · 50,0% cada una/);
+      assert.match(await showInsights('stale'),/provisional.*Datos antiguos/);
+      assert.doesNotMatch(await showInsights('missing'),/BBB/);
+      assert.doesNotMatch(await showInsights('loss'),/ganancia/);
+      assert.match(await showInsights('esc'),/<img src=x>/);
+      assert.equal(await insights.locator('img').count(),0);
+      await showInsights('empty');
+      assert(await insights.isHidden());
+      await page.evaluate(()=>renderDash());
+      assert.equal(await unchanged(),before,'Insights leave portfolio data untouched');
       const help=page.locator('#dashInvestmentIndicators .field-help');
+      await help.scrollIntoViewIfNeeded();
       await help.hover();
       assert(await page.locator('#fieldExplanation').isVisible());
       await page.keyboard.press('Escape');
       await help.click();
       assert(await page.locator('#fieldExplanation').isVisible());
       await page.keyboard.press('Escape');
+      await page.evaluate(()=>window.scrollTo(0,0));
       assert.equal(await page.locator('.dash-summary > div').count(),4);
       assert(await page.locator('#dHeroTotal').isVisible());
       assert(!(await page.locator('#dashAllocation').isVisible()));

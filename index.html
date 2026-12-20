@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Legacy inline handlers remain allowed; external script origins and static bytes are restricted. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://dddojedzyrcjqasyomso.supabase.co wss://dddojedzyrcjqasyomso.supabase.co https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://api.coingecko.com https://min-api.cryptocompare.com https://data-api.binance.vision https://api.allorigins.win https://r.jina.ai https://dolarapi.com https://dolarazo.com.ar https://criptoya.com/api/dolar; frame-src https://www.tradingview.com https://s.tradingview.com https://*.tradingview-widget.com; worker-src 'self'">
-<meta name="mrp-release" content="2026-12-20.1">
+<meta name="mrp-release" content="2026-12-20.2">
 <title>MRP Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -816,6 +816,18 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
 #tab-dash > * { min-width:0; margin-bottom:0!important; }
 .dash-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
 .dash-summary > div { min-width:0; }
+.portfolio-insights{padding:10px 4px 14px;border-bottom:1px solid var(--br)}
+.portfolio-insights summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--tx1)}
+.portfolio-insights summary::marker{color:var(--ct2)}
+.portfolio-insights ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;list-style:none;padding:0;margin:12px 0 0}
+.portfolio-insights li{display:flex;align-items:baseline;gap:8px;font-size:13px;line-height:1.5;color:var(--tx2);overflow-wrap:anywhere}
+.portfolio-insights strong{color:var(--tx1);font-variant-numeric:tabular-nums}
+.portfolio-insights i{color:var(--ct2);font-size:16px}
+.portfolio-insights .gain :is(strong,i){color:var(--cg2)}
+.portfolio-insights .loss :is(strong,i){color:var(--cr2)}
+.portfolio-insights .insight-warning{grid-column:1/-1;color:var(--ca2)}
+.portfolio-insights .insight-warning i{color:inherit}
+@media(max-width:760px){.portfolio-insights ul{grid-template-columns:1fr;gap:8px}}
 .dash-quality { border-bottom:1px solid var(--br); padding:8px 4px 12px; }
 .dash-quality summary { cursor:pointer; display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; }
 .dash-quality .quality-title { font-weight:600; color:var(--tx1); }
@@ -1169,7 +1181,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
     <div>
       <div class="logo-name">MRP Portfolio</div>
       <div class="logo-sub" id="logoSub">Investment Tracker</div>
-      <div class="logo-version" title="Versión de la aplicación">v2026-12-20.1</div>
+      <div class="logo-version" title="Versión de la aplicación">v2026-12-20.2</div>
     </div>
   </div>
   <div class="topbar-right">
@@ -1360,6 +1372,10 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
         </div>
       </details>
   </section>
+  <details class="portfolio-insights" id="dashInsights" open hidden>
+    <summary data-text="insightsTitle">Tu cartera de un vistazo</summary>
+    <ul id="insightRows"></ul>
+  </details>
   <details class="dash-quality" id="dashQuality">
     <summary><span class="quality-title" id="dQualityTitle">Estado de datos</span><span class="quality-meta" id="dQualitySummary"></span><span class="quality-meta" id="dQualityTime"></span></summary>
     <ul id="dQualityItems"></ul>
@@ -3156,7 +3172,7 @@ const PALETTE = ['#7c3aed','#0891b2','#10b981','#f59e0b','#f43f5e','#ec4899','#8
 // STATE
 // ═══════════════════════════════════════════
 const SCHEMA_VERSION = 'position-v3';
-const APP_RELEASE = '2026-12-20.1';
+const APP_RELEASE = '2026-12-20.2';
 const PUBLIC_APP_URL = 'https://criptoscrazy.github.io/mrp-portfolio-finance/';
 const SKEY = 'mrp_portfolio_v3';
 const LEGACY_SKEY = 'mrp_portfolio_v2';
@@ -6820,6 +6836,59 @@ function renderFinancialLiquidity(summary){
   $('dHeroTotal').textContent=f.totalUSD==null?'N/D':fmt(f.totalUSD);
   $('dHeroTotalSub').textContent=valuationCoverage(f.pending,summary.oldValuations.length)||(LANG==='en'?'Valued USD':'USD valorados');
   $('dValueLabel').textContent=viewText('dashWealth');
+  renderPortfolioInsights(f);
+}
+function renderPortfolioInsights({investments:s,cash,totalUSD,pending}){
+  const panel=$('dashInsights'),list=$('insightRows');
+  if(!panel||!list)return;
+  const en=LANG==='en';
+  const rows=[];
+  function line(icon,label,value,tone=''){
+    const row=document.createElement('li'),symbol=document.createElement('i');
+    symbol.className='ti ti-'+icon;
+    symbol.setAttribute('aria-hidden','true');
+    row.className=tone;
+    const text=document.createElement('span');
+    text.textContent=label;
+    if(value){
+      const highlight=document.createElement('strong');
+      highlight.textContent=value;
+      text.append(': ',highlight);
+    }
+    row.append(symbol,text);
+    rows.push(row);
+  }
+  const share=ratio=>ratio.toLocaleString(en?'en-US':'es-ES',{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1});
+  const classes=Object.entries(s.byClass).sort((a,b)=>b[1]-a[1]);
+  if(s.totalUSD>0&&!s.pending.length){
+    const leaders=classes.filter(([,value])=>value===classes[0][1]);
+    const names=leaders.map(([name])=>name).join(' / ');
+    const each=leaders.length===1?'':en?' each':' cada una';
+    line('chart-pie',en?'Largest share of invested assets':'Mayor peso en activos invertidos',
+      names+' · '+share(classes[0][1]/s.totalUSD)+each);
+  }
+  if(totalUSD>0&&!pending){
+    line('wallet',en?'Available cash as a share of wealth':'Liquidez disponible sobre el patrimonio',
+      share(cash.available.value/totalUSD));
+  }
+  // Use the same positions and net amounts as the contribution table, without its six-row limit.
+  const best=s.pnlItems.reduce((top,item)=>item.pnlUSD>(top?.pnlUSD??0)?item:top,null);
+  const worst=s.pnlItems.reduce((low,item)=>item.pnlUSD<(low?.pnlUSD??0)?item:low,null);
+  for(const item of [best,worst]){
+    if(!item)continue;
+    const gain=item===best;
+    const label=gain?(en?'Largest unrealized gain':'Mayor ganancia no realizada'):(en?'Largest unrealized loss':'Mayor pérdida no realizada');
+    line(gain?'trending-up':'trending-down',label,
+      valuationLabel(item)+' · '+(gain?'+':'')+fmt(item.pnlUSD)+' USD',gain?'gain':'loss');
+  }
+  const flags=[];
+  if(pending)flags.push(en?'Partial valuation: prices or conversions missing':'Valoración parcial: faltan precios o conversiones');
+  if(s.incomplete.length)flags.push(en?'P/L only includes positions with price and cost':'La G/P solo incluye posiciones con precio y coste');
+  if(s.provisional.length)flags.push((en?'Provisional P/L: ':'G/P provisional: ')+[...new Set(s.provisional.map(item=>item.assetClass))].join(', '));
+  if(s.oldValuations.length)flags.push(en?'Old or undated data':'Datos antiguos o sin fecha');
+  if(flags.length)line('alert-triangle',flags.join(' · '),'','insight-warning');
+  list.replaceChildren(...rows);
+  panel.hidden=!rows.length;
 }
 function freeCashMarkup(cash){
   const money=(group,value)=>group.complete?fmt(value):'N/D';
@@ -8063,6 +8132,7 @@ function renderAEvol() {
 // TAB ROUTER
 // ═══════════════════════════════════════════
 const VIEW_COPY = {
+  insightsTitle:['Tu cartera de un vistazo','Portfolio at a glance'],
   navAlerts:['Alertas de precio','Price alerts'],
   cedLotSales:['Ver ventas en Historial','View sales in History'], cedLotClose:['Cerrar','Close'],
   cedAddExpense:['Añadir gasto','Add expense'],
