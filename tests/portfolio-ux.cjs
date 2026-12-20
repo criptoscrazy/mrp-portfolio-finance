@@ -91,7 +91,7 @@ const views=['dash','stocks','crypto','otros','liquidity','dca','risk','income',
       assert.match(await insights.textContent(),/Valoración parcial/);
       assert.match(await insights.textContent(),/G\/P provisional/);
       assert.doesNotMatch(await insights.textContent(),/%/,'Missing FX and bond valuation must not produce percentages');
-      await insights.locator('summary').click();
+      await insights.locator(':scope > summary').click();
       assert(await page.locator('#insightRows').isHidden());
       const showInsights=mode=>page.evaluate(mode=>{
         const item=(sym,assetClass,currentUSD,pnlUSD)=>({
@@ -100,6 +100,8 @@ const views=['dash','stocks','crypto','otros','liquidity','dca','risk','income',
         });
         const positions=[item('AAA','Acciones',60,10),item('BBB','Cripto',25,-15),item('CCC','Cripto',15,2)];
         if(mode==='tie')positions[0].currentUSD=40;
+        if(mode==='partial')positions[0].currentUSD=null;
+        if(mode==='isin')Object.assign(positions[0],{assetClass:'ETFs',sourceAsset:{isin:'IE00BK5BQT80'}});
         if(mode==='stale')positions[0].status='stale';
         if(mode==='missing')positions[1].costUSD=null;
         if(mode==='empty')positions.length=0;
@@ -118,11 +120,20 @@ const views=['dash','stocks','crypto','otros','liquidity','dca','risk','income',
       assert.match(full,/AAA.*\+\$10,00 USD/);
       assert.match(full,/BBB.*-\$15,00 USD/);
       assert(await page.locator('#insightRows').isHidden(),'Refresh respects the collapsed state');
-      await insights.locator('summary').click();
+      await insights.locator(':scope > summary').click();
+      assert.equal(await insights.locator('.orbit').count(),2);
+      await insights.locator('.orbit-key').first().locator('button').last().click();
+      assert.match(await insights.locator('.orbit').first().textContent(),/Cripto/);
+      assert.equal(await insights.locator('#riskReferences a').count(),0);
       assert(await insights.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
       if(width!==320)await insights.screenshot({path:artifactPath('mrp-insights-'+width+'.png')});
       assert.match(await showInsights('tie'),/Acciones \/ Cripto · 50,0% cada una/);
+      await showInsights('isin');
+      assert.equal(await insights.locator('#riskReferences a').count(),1);
+      await showInsights('partial');
+      assert.equal(await insights.locator('.orbit').count(),0);
       assert.match(await showInsights('stale'),/provisional.*Datos antiguos/);
+      assert(await page.locator('#exposureRings').isHidden());
       assert.doesNotMatch(await showInsights('missing'),/BBB/);
       assert.doesNotMatch(await showInsights('loss'),/ganancia/);
       assert.match(await showInsights('esc'),/<img src=x>/);
