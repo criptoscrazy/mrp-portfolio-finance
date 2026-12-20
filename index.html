@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Legacy inline handlers remain allowed; external script origins and static bytes are restricted. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://dddojedzyrcjqasyomso.supabase.co wss://dddojedzyrcjqasyomso.supabase.co https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://api.coingecko.com https://min-api.cryptocompare.com https://data-api.binance.vision https://api.allorigins.win https://r.jina.ai https://dolarapi.com https://dolarazo.com.ar https://criptoya.com/api/dolar; frame-src https://www.tradingview.com https://s.tradingview.com https://*.tradingview-widget.com; worker-src 'self'">
-<meta name="mrp-release" content="2026-12-20.2">
+<meta name="mrp-release" content="2026-12-20.3">
 <title>MRP Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -834,6 +834,18 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
 .dash-quality .quality-meta { color:var(--tx2); font-size:11px; }
 .dash-quality ul { margin:12px 0 0; padding-left:18px; color:var(--tx2); }
 .dash-quality li { margin:6px 0; }
+.quality-title{display:inline-flex;align-items:center;gap:7px}
+.quality-title::before{content:'›';color:var(--ct2);font-size:20px}
+.dash-quality[open] .quality-title::before{transform:rotate(90deg)}
+.health-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;margin-top:12px}
+.health-check{min-width:0;padding:13px 0;border-top:1px solid var(--br);overflow-wrap:anywhere}
+.health-check h4{display:flex;align-items:center;gap:8px;font-size:13px;margin:0;color:var(--tx1)}
+.health-check i{color:var(--ct2);font-size:16px}
+.health-check p,.health-check li{color:var(--tx2);font-size:13px;line-height:1.5;margin:6px 0 0}
+.health-check summary{font-size:13px;color:var(--ct2);margin-top:7px}
+.health-check .attention{color:var(--ca2)}
+.health-check ul{margin:0;max-height:180px;overflow:auto}
+@media(max-width:760px){.health-grid{grid-template-columns:1fr}}
 .dash-row-button { background:none; border:0; padding:0; color:var(--cv3); cursor:pointer; font:inherit; text-align:left; }
 .dash-row-button:hover { text-decoration:underline; }
 .dash-contribution-table td.num { white-space:nowrap; }
@@ -1181,7 +1193,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
     <div>
       <div class="logo-name">MRP Portfolio</div>
       <div class="logo-sub" id="logoSub">Investment Tracker</div>
-      <div class="logo-version" title="Versión de la aplicación">v2026-12-20.2</div>
+      <div class="logo-version" title="Versión de la aplicación">v2026-12-20.3</div>
     </div>
   </div>
   <div class="topbar-right">
@@ -1376,9 +1388,10 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
     <summary data-text="insightsTitle">Tu cartera de un vistazo</summary>
     <ul id="insightRows"></ul>
   </details>
-  <details class="dash-quality" id="dashQuality">
+  <details class="dash-quality" id="dashQuality" ontoggle="if(this.open)renderHealth(portfolioSummary())">
     <summary><span class="quality-title" id="dQualityTitle">Estado de datos</span><span class="quality-meta" id="dQualitySummary"></span><span class="quality-meta" id="dQualityTime"></span></summary>
-    <ul id="dQualityItems"></ul>
+    <div class="health-grid" id="healthGrid"></div>
+    <details><summary data-text="healthDetails">Detalle de valoración por posición</summary><ul id="dQualityItems"></ul></details>
   </details>
   <section class="dashboard-section" id="dashClassPanel">
     <div class="card-head"><i class="ti ti-arrows-diff" style="color:var(--cr2)"></i> <span id="dClassPnlTitle">G/P por clase de activo</span></div>
@@ -3172,7 +3185,7 @@ const PALETTE = ['#7c3aed','#0891b2','#10b981','#f59e0b','#f43f5e','#ec4899','#8
 // STATE
 // ═══════════════════════════════════════════
 const SCHEMA_VERSION = 'position-v3';
-const APP_RELEASE = '2026-12-20.2';
+const APP_RELEASE = '2026-12-20.3';
 const PUBLIC_APP_URL = 'https://criptoscrazy.github.io/mrp-portfolio-finance/';
 const SKEY = 'mrp_portfolio_v3';
 const LEGACY_SKEY = 'mrp_portfolio_v2';
@@ -3991,6 +4004,9 @@ async function runRecovery(){
       }
       recoveryGuard(s);
       const summary=compareCopies(ST,result.data,'Copia');
+      if(!rollback&&!s.conflict&&Number.isFinite(Date.parse(result.createdAt))&&Date.parse(result.createdAt)<=Date.now()){
+        verifiedFile={owner:s.owner,generation:s.generation,createdAt:result.createdAt};
+      }
       s.preview=result.data;s.initial=JSON.stringify(ST);
       info.textContent=(result.createdAt?'Copia verificada · '+madridDateTime(result.createdAt)+' (Madrid)':'JSON sin cifrar · estructura válida')+'\n'+summary;
       $('recoveryPass').value='';
@@ -7113,7 +7129,97 @@ function openAssetClass(assetClass) {
   const sub={CEDEARs:'cedeares',ETFs:'etf',Tokenizadas:'token',Bonos:'bonos'}[assetClass];
   if(sub){showTab('otros');showOtrosTab(sub);}
 }
+// Only an explicitly opened, authenticated file counts. Never persist file or owner metadata.
+let verifiedFile=null;
+function healthFindings(summary){
+  const en=LANG==='en',quotes=[],fees=[],duplicates=[],unlinked=[];
+  for(const item of summary.items){
+    const name=valuationLabel(item);
+    if(!isValuationAvailable(item))quotes.push(name+(en?' · missing quote or conversion':' · falta precio o conversión'));
+    else if(valuationUsesOldData(item))quotes.push(name+(en?' · old or undated':' · dato antiguo o sin fecha'));
+    if(item.feesComplete===false)fees.push(name+(en?' · open position':' · posición abierta'));
+  }
+  const accounts=liquidityAccounts(),seen=new Set(),repeated=new Set();
+  for(const entry of ST.hist){
+    if(!['COMPRA','VENTA'].includes(entry.type)||entry.operationStatus!=='confirmed'||entry.legacy)continue;
+    const h=entry.assetType==='cedeaar'&&entry.type==='VENTA'?effectiveCedearSale(entry):entry;
+    const label=[h.date,h.type,h.sym,h.custodian].filter(Boolean).join(' · ');
+    if(h.type==='VENTA'&&h.feeStatus==='not_recorded')fees.push(label);
+    // A broker order can have several fills. Prefer the trade ID, never the order ID.
+    if(h.sym&&h.custodian&&h.date&&(h.brokerTradeId||(Number(h.qty)>0&&Number(h.price)>0))){
+      const key=JSON.stringify([h.custodian,h.assetType,h.sym,h.type,h.currency,h.brokerTradeId||
+        [h.date,h.executionTimestamp||'',h.executionSequence||'',Number(h.qty),Number(h.price)]]);
+      if(seen.has(key)&&!repeated.has(key)){
+        repeated.add(key);
+        duplicates.push(label+' · '+h.qty+' × '+h.price+' '+(h.currency||''));
+      }
+      seen.add(key);
+    }
+    if(!h.liquidityId&&validLiquidityDate(h.date)&&accounts.some(a=>
+      compatibleCash(a,h.custodian,h.currency)&&h.date>=cashCut(a))&&cashTrade(entry)){
+      unlinked.push(label+' · '+h.currency);
+    }
+  }
+  return {quotes,fees,duplicates,unlinked};
+}
+function renderHealth(summary){
+  const grid=$('healthGrid');
+  if(!grid||!$('dashQuality')?.open)return;
+  const en=LANG==='en',findings=healthFindings(summary);
+  const expanded=new Set([...grid.querySelectorAll('details[open]')].map(el=>el.id));
+  grid.replaceChildren();
+  function check(key,icon,title,message,items=[]){
+    const section=document.createElement('section');
+    section.className='health-check';
+    const head=document.createElement('h4'),mark=document.createElement('i');
+    mark.className='ti ti-'+icon;mark.setAttribute('aria-hidden','true');
+    head.append(mark,title);
+    const text=document.createElement('p');text.id='health-'+key;text.textContent=message;
+    section.append(head,text);
+    if(items.length){
+      const details=document.createElement('details'),toggle=document.createElement('summary'),list=document.createElement('ul');
+      details.id='health-list-'+key;details.open=expanded.has(details.id);
+      toggle.className='attention';toggle.textContent=(en?'Review':'Revisar')+' ('+items.length+')';
+      for(const value of items){
+        const li=document.createElement('li');li.textContent=value;list.append(li);
+      }
+      details.append(toggle,list);section.append(details);
+    }
+    grid.append(section);
+  }
+  const {quotes,fees,duplicates,unlinked}=findings;
+  check('quotes','chart-line',en?'Investment quotes':'Cotizaciones de inversiones',
+    quotes.length?(en?'Missing or outdated valuations.':'Hay valoraciones pendientes o antiguas.'):
+    summary.items.length?(en?'No freshness warnings.':'Sin avisos de cotización.'):(en?'No positions.':'Sin posiciones.'),quotes);
+  check('fees','receipt',en?'Fees':'Comisiones',
+    fees.length?(en?'Unconfirmed fees may affect results.':'Hay costes sin confirmar. Los resultados pueden ser provisionales.'):
+    (en?'No flagged positions or sales.':'Sin avisos en posiciones y ventas revisadas.'),fees);
+  check('duplicates','copy',en?'Possible duplicates':'Posibles duplicados',
+    duplicates.length?(en?'Matches can be separate fills. Check the receipt.':'Las coincidencias pueden ser ejecuciones distintas. Contrastá el comprobante.'):
+    (en?'No matching confirmed trades detected.':'Sin coincidencias detectadas en operaciones confirmadas.'),duplicates);
+  check('cash','wallet',en?'Cash reconciliation':'Conciliación de liquidez',
+    !liquidityAccounts().length?(en?'No accounts to compare.':'Sin cuentas para comparar.'):
+    unlinked.length?(en?'Unlinked trades on or after the cutoff may use external funds.':'Operaciones sin vínculo desde el corte. Pueden incluir fondos externos o movimientos ya cubiertos por el saldo inicial.'):
+    (en?'No unlinked candidates since the cutoff.':'Sin operaciones compatibles pendientes de vínculo desde el corte.'),unlinked);
+  check('sync','cloud',en?'Sync':'Sincronización','');
+  renderHealthSync();
+  const file=verifiedFile&&verifiedFile.owner===currentPortfolioOwner()&&verifiedFile.generation===syncGeneration?verifiedFile:null;
+  const days=file?Math.floor((Date.now()-Date.parse(file.createdAt))/86400000):0;
+  check('backup','lock',en?'Encrypted backup':'Copia cifrada',file?
+    (en?'Last file checked in this session. Created: ':'Último archivo verificado en esta sesión. Creado: ')+madridDateTime(file.createdAt)+' (Madrid) · '+days+(en?' days old':' días de antigüedad'):
+    (en?'No file verified in this session. Check in Settings → Recovery Center.':'Sin archivo verificado en esta sesión. Comprobalo en Configuración → Centro de recuperación.'));
+}
+function renderHealthSync(){
+  const node=$('health-sync'),btn=$('btnSync');
+  if(!node||!btn?.classList?.contains)return;
+  const en=LANG==='en';
+  node.textContent=btn.classList.contains('connected')?(en?'Synced':'Sincronizado'):
+    btn.classList.contains('syncing')?(en?'Syncing…':'Sincronizando…'):
+    btn.classList.contains('error')?(en?'Sync not confirmed':'Sincronización no confirmada'):
+    (en?'No connection confirmed':'Sin conexión confirmada');
+}
 function renderDashboardDetails(summary) {
+  renderHealth(summary);
   const en=LANG==='en';
   const stale=summary.valued.filter(item=>['stale','freshness_unknown'].includes(item.status));
   const mepNeeded=summary.items.some(item=>item.assetClass==='CEDEARs');
@@ -7298,6 +7404,7 @@ function renderDash() {
   renderDashboardDetails(summary);
   const en=LANG==='en';
   const dashboardLabels={dValueLabel:en?'Current value':'Valor actual',dPnlLabel:en?'Unrealized P/L':'G/P no realizada',dCostLabel:en?'Valued open cost':'Coste abierto valorado',dCostSub:en?'With price and cost available':'Con precio y coste disponibles',dPositionsLabel:en?'Positions':'Posiciones',dPositionsSub:en?'Active positions':'Activas en cartera',dQualityTitle:en?'Data status':'Estado de datos',dCustodySub:en?'Current value by broker / wallet / exchange':'Valor actual por broker / wallet / exchange',dMarketTitle:en?'Market today':'Mercado hoy',dMarketSub:en?'Provider change · market reference':'Variación del proveedor · referencia de mercado',dContributionTitle:en?'Main contributions to P/L':'Principales contribuciones al resultado',dContributionSub:en?'Unrealized P/L in USD · by position and custodian':'G/P no realizada en USD · por posición y custodio',dContributionPosition:en?'Position':'Posición',dContributionClass:en?'Class':'Clase',dContributionValue:en?'Current value':'Valor actual',dContributionPnl:en?'Unrealized P/L':'G/P no realizada',dClassPnlWeightHead:en?'Valued weight':'Peso valorado',dReturnSub:en?'On open cost · by position and custodian':'Sobre coste abierto · por posición y custodio',dChartPnlSub:en?'Positions with price and cost available':'Posiciones con precio y coste disponibles',dEvolutionTitle:en?'Portfolio value history':'Evolución patrimonial',dEvolutionSub:en?'Recorded portfolio value · includes purchases and sales':'Valor de cartera registrado · incluye el efecto de compras y ventas'};
+  dashboardLabels.dQualityTitle=en?'Portfolio health':'Centro de salud del Portfolio';
   Object.entries(dashboardLabels).forEach(([id,text])=>{if($(id))$(id).textContent=text;});
 
   // Hero KPIs
@@ -8132,6 +8239,7 @@ function renderAEvol() {
 // TAB ROUTER
 // ═══════════════════════════════════════════
 const VIEW_COPY = {
+  healthDetails:['Detalle de valoración por posición','Valuation details by position'],
   insightsTitle:['Tu cartera de un vistazo','Portfolio at a glance'],
   navAlerts:['Alertas de precio','Price alerts'],
   cedLotSales:['Ver ventas en Historial','View sales in History'], cedLotClose:['Cerrar','Close'],
@@ -11209,6 +11317,7 @@ function updateSyncButton(state) {
     ico.className = 'ti ti-cloud';
     label.textContent = 'Conectar';
   }
+  renderHealthSync();
 }
 
 let loginInProgress = false,loginQueued=false;

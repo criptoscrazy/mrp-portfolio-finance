@@ -44,13 +44,23 @@ const html=fs.readFileSync('index.html','utf8');
       await page.waitForFunction(()=>!recoverySession.busy);
     };
     const damaged=Buffer.from(bytes);damaged[damaged.length-1]^=1;
+    assert(await page.evaluate(()=>verifiedFile===null));
     for(const [data,key] of [[damaged,pass],[bytes,'wrong']]){
       await input(data,key);
       assert.match(await page.innerText('#recoveryInfo'),/inválido/);
+      assert(await page.evaluate(()=>verifiedFile===null));
       assert.equal(await snapshot(),before);
     }
     await input(bytes,pass);
     assert.match(await page.innerText('#recoveryInfo'),/verificada/);
+    assert(await page.evaluate(()=>{
+      $('dashQuality').open=true;
+      renderHealth(portfolioSummary());
+      const verified=$('health-backup').textContent.includes('Último archivo verificado');
+      verifiedFile.generation--;
+      renderHealth(portfolioSummary());
+      return verified&&$('health-backup').textContent.includes('Sin archivo verificado');
+    }));
     assert(await page.evaluate(()=>recoveryBox.scrollWidth<=recoveryBox.clientWidth+1));
     await fill();
     await page.evaluate(()=>{

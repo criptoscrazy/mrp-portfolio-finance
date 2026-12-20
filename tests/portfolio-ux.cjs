@@ -131,6 +131,16 @@ const views=['dash','stocks','crypto','otros','liquidity','dca','risk','income',
       assert(await insights.isHidden());
       await page.evaluate(()=>renderDash());
       assert.equal(await unchanged(),before,'Insights leave portfolio data untouched');
+      const health=page.locator('#dashQuality');
+      await health.locator(':scope > summary').click();
+      await page.locator('#health-backup').waitFor();
+      assert.equal(await health.locator('.health-check').count(),6);
+      assert.match(await page.textContent('#health-backup'),/Sin archivo verificado/);
+      assert.match(await page.textContent('#health-quotes'),/pendientes/);
+      assert(await health.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      if(width!==320)await health.screenshot({path:artifactPath('mrp-health-'+width+'.png')});
+      await health.locator(':scope > summary').click();
+      assert.equal(await unchanged(),before,'Health checks do not modify portfolio data');
       const help=page.locator('#dashInvestmentIndicators .field-help');
       await help.scrollIntoViewIfNeeded();
       await help.hover();
@@ -224,6 +234,22 @@ const views=['dash','stocks','crypto','otros','liquidity','dca','risk','income',
         renderDash();
       });
       assert.match(await page.textContent('#dashInvestmentIndicators'),/Sin fondos asignados/);
+      const results=await page.evaluate(()=>{
+        const base={sym:'<img src=x>',custodian:'Custodio USD',currency:'USD',assetType:'stock',date:'2026-01-05',
+          type:'COMPRA',price:25,qty:2,operationStatus:'confirmed',brokerOrderId:'one'};
+        ST.hist=['a','b'].map(id=>({...base,operationId:id,brokerTradeId:id}));
+        const s=portfolioSummary();
+        const initial=healthFindings(s);
+        ST.hist.push({...base,operationId:'c',brokerTradeId:'a',date:'2025-12-01'});
+        ST.hist.push({type:'VINCULO_INCLUIDO',linkedOperationId:'b'});
+        const final=healthFindings(s);
+        $('dashQuality').open=true;
+        renderHealth(s);
+        updateSyncButton('error');
+        return [initial.duplicates.length,initial.unlinked.length,final.duplicates.length,
+          final.unlinked.length,$('health-sync').textContent,$('healthGrid').querySelectorAll('img').length];
+      });
+      assert.deepEqual(results,[0,2,1,1,'Sincronización no confirmada',0]);
       await page.context().close();
     }
     assert.deepEqual(errors,[]);
