@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Legacy inline handlers remain allowed; external script origins and static bytes are restricted. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://dddojedzyrcjqasyomso.supabase.co wss://dddojedzyrcjqasyomso.supabase.co https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://api.coingecko.com https://min-api.cryptocompare.com https://data-api.binance.vision https://api.allorigins.win https://r.jina.ai https://api.argentinadatos.com/v1/cotizaciones/dolares/bolsa https://dolarapi.com https://dolarazo.com.ar https://criptoya.com/api/dolar; frame-src https://www.tradingview.com https://s.tradingview.com https://*.tradingview-widget.com; worker-src 'self'">
-<meta name="mrp-release" content="2026-12-20.4">
+<meta name="mrp-release" content="2026-12-20.5">
 <title>MRP Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1246,6 +1246,55 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
 .risk-observation span{margin-left:auto;font-weight:650}
 .risk-observation small{flex-basis:100%}
 .risk-observation strong,#dynamicRisk output{color:var(--ca2)}
+/* Portfolio analysis workbench */
+#dynamicRisk{position:relative;padding:16px;border:1px solid var(--br);border-radius:8px;background:linear-gradient(115deg,#18b8b510,transparent 55%),var(--bg1);box-shadow:inset 3px 0 var(--ct2)}
+#dynamicRisk header{justify-content:flex-start;gap:12px}
+#dynamicRisk h3{margin:0;font-size:18px}
+#dynamicRisk .risk-refresh{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;min-height:44px;background:var(--ct2);color:var(--bg0);font-weight:750;padding:0 16px}
+#dynamicRisk .risk-refresh:disabled{opacity:.7;cursor:progress}
+#dynamicRisk output{color:var(--tx1);font-variant-numeric:tabular-nums}
+#dynamicRisk .risk-observation{background:var(--bg2);border-radius:4px;padding:12px}
+#dynamicRisk .risk-observation span{font-size:16px;font-variant-numeric:tabular-nums}
+#dynamicRisk .risk-observation small{display:flex;flex-wrap:wrap;gap:6px 16px}
+#dynamicRisk .risk-observation small span{font-size:12px;font-weight:500;margin:0}
+#dynamicRisk .field-help,.field-help{width:24px;height:24px;min-width:24px;font:bold 14px Georgia,serif;color:var(--ct2);background:var(--bg2);border-radius:50%;border:1px solid currentColor}
+#dynamicRisk .field-help:focus-visible,.field-help:focus-visible{outline:2px solid var(--cv3)}
+#riskDrawdowns td .field-help{display:none}
+.lab{border-block:1px solid var(--br);padding:14px 0;margin:12px 0;min-width:0}
+.lab summary{cursor:pointer;font-size:15px;font-weight:700;color:var(--tx1)}
+.lab summary::marker{color:var(--ct2)}
+.lab p,.lab label,.lab small{font-size:13px;color:var(--tx2);line-height:1.55;overflow-wrap:anywhere}
+.lab p{margin:8px 0}
+.lab-grid,.lab-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:12px;margin:12px 0}
+.lab-grid label{min-width:0}
+.lab-grid :is(input,select){display:block;width:100%;height:44px;min-width:0;background:var(--bg1);color:var(--tx1);border:1px solid var(--br2);border-radius:5px;padding:6px}
+.lab input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+.lab-values div{border-left:2px solid var(--ct2);padding:6px 10px}
+.lab-values dt{font-size:12px;color:var(--tx2)}
+.lab-values dd{font-weight:750;font-size:17px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#heatCanvas,#heatCanvas div{display:flex;min-width:0;min-height:0}
+#heatCanvas:not(:empty){height:320px;overflow:hidden;border-radius:6px}
+#heatCanvas button{width:100%;height:100%;display:grid;align-content:center;justify-items:center;gap:4px;border:1px solid var(--bg0);cursor:pointer;color:white;font-size:14px;overflow:hidden;min-width:0;min-height:0;padding:0}
+#heatCanvas button:is(:hover,:focus-visible){outline:2px solid white;outline-offset:-3px}
+#heatDetail{display:block;min-height:38px;margin-block:12px;color:var(--tx1)}
+#dashPriceHits{padding:10px;border:1px solid var(--ca2);color:var(--ca2);background:var(--bg1);cursor:pointer}
+@media(max-width:760px){
+  #dynamicRisk .risk-refresh{flex:1 0 100%}
+  #dynamicHelp{order:-1}
+  #scenarioLab .lab-grid label:first-child{grid-column:1/-1}
+  #dynamicRisk{padding:12px}
+  #riskDrawdowns td .field-help{display:inline-flex;margin-left:4px}
+  #riskDrawdowns th .field-help{display:none}
+  #heatCanvas:not(:empty){height:370px}
+}
+.range-line{flex-basis:100%;height:8px;position:relative;background:repeating-linear-gradient(90deg,var(--br) 0 calc(20% - 2px),transparent calc(20% - 2px) 20%);border-radius:3px}
+.range-line:before,.range-line:after{content:"";position:absolute;height:100%;border-radius:2px}
+.range-line:before{width:var(--known);background:var(--ct2)}
+.range-line:after{left:var(--known);width:var(--missing);background:repeating-linear-gradient(120deg,var(--ca2) 0 2px,transparent 2px 5px)}
+#noticeLog{max-height:200px;overflow:auto;padding:12px 24px;font-variant-numeric:tabular-nums}
+#noticeSettings label{margin-right:14px}
+#dynamicRisk .risk-refresh{background:#087e86;color:white;font-size:14px}
+#dynamicRisk .risk-refresh:hover{background:#076a72}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2" integrity="sha384-WgXwGL6fUsYJWNaKJgVbrJKGRQwc1vieh2oy4kw9nXqpNDz3tdSsqEYUgeHD/NuF" crossorigin="anonymous"></script>
 </head>
@@ -1258,7 +1307,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
     <div>
       <div class="logo-name">MRP Portfolio</div>
       <div class="logo-sub" id="logoSub">Investment Tracker</div>
-      <div class="logo-version" title="Versión de la aplicación">v2026-12-20.4</div>
+      <div class="logo-version" title="Versión de la aplicación">v2026-12-20.5</div>
     </div>
   </div>
   <div class="topbar-right">
@@ -1459,6 +1508,13 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
     <summary><span class="quality-title" id="dQualityTitle">Estado de datos</span><span class="quality-meta" id="dQualitySummary"></span><span class="quality-meta" id="dQualityTime"></span><span id="healthBrief"></span></summary>
     <div class="health-grid" id="healthGrid"></div>
     <details><summary data-text="healthDetails">Detalle de valoración por posición</summary><ul id="dQualityItems"></ul></details>
+  </details>
+  <details class="lab" id="heatMap" ontoggle="if(this.open)renderHeat(portfolioSummary())">
+    <summary>Mapa de calor · G/P acumulada</summary>
+    <p>Área por valor invertido · Verde: ganancia · Rojo: pérdida · Gris: neutro o N/D <span id="heatHelp"></span></p>
+    <small id="heatCoverage"></small><output id="heatDetail"></output>
+    <div id="heatCanvas"></div>
+    <details><summary>Detalle por posición</summary><div id="heatList"></div></details>
   </details>
   <section class="dashboard-section" id="dashClassPanel">
     <div class="card-head"><i class="ti ti-arrows-diff" style="color:var(--cr2)"></i> <span id="dClassPnlTitle">G/P por clase de activo</span></div>
@@ -1902,6 +1958,18 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
 </div>
 <!-- ═══ DCA ═══ -->
 <div class="section" id="tab-dca">
+  <details class="lab" id="scenarioLab" ontoggle="if(this.open)renderSimulator()">
+    <summary>Simular compra o venta parcial</summary>
+    <p>Simulación local · Sin operar ni afectar Liquidez <span id="scenarioHelp"></span></p>
+    <div class="lab-grid">
+      <label>Posición<select id="scenarioPosition" onchange="previewScenario(true)"></select></label>
+      <label>Operación<select id="scenarioSide" onchange="previewScenario()"><option value="buy">Compra</option><option value="sell">Venta</option></select></label>
+      <label>Cantidad<input id="scenarioQty" type="number" step="any" min="0" oninput="previewScenario()"></label>
+      <label>Precio unitario<input id="scenarioPrice" type="number" min="0" step="any" oninput="previewScenario()"></label>
+      <label>Comisión total<input id="scenarioFee" type="number" min="0" step="any" placeholder="0 si no aplica" oninput="previewScenario()"></label>
+    </div>
+    <small id="scenarioUnit"></small><div id="scenarioOutput" aria-live="polite"></div>
+  </details>
   <div class="sect-t"><i class="ti ti-calculator"></i> <span id="dcaTitle">Coste medio por posición</span>
     <span class="tip-wrap" style="position:relative;margin-left:4px" onmouseenter="showTip('tipDCA',this)" onmouseleave="hideTip('tipDCA')"><i class="tip-icon">i</i>
       <div class="tip-box" id="tipDCA"><div class="tip-box-title" id="dcaTipTitle">Coste medio por posición</div><span id="dcaTipText">Coste registrado de las unidades abiertas ÷ cantidad abierta. Cada custodio mantiene su propia posición. En CEDEARs se reutiliza el coste histórico USD; el precio actual comparable es cotización ARS ÷ MEP vigente. No sustituye al precio original de compra, que se conserva en posición e Historial. Los datos imprescindibles ausentes se muestran como N/D.</span></div>
@@ -1929,7 +1997,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
 <!-- ═══ RIESGO ═══ -->
 <div class="section" id="tab-risk">
   <section id="dynamicRisk">
-    <header><h3>Riesgo dinámico MRP</h3><output></output><button type="button" onclick="refreshDynamicRisk(true)"><i class="ti ti-refresh"></i></button></header>
+    <header><h3>Riesgo dinámico MRP</h3><output></output><button class="risk-refresh" type="button" onclick="refreshDynamicRisk(true)"><i class="ti ti-refresh"></i><span>Actualizar riesgo</span></button><span id="dynamicHelp"></span></header>
     <p></p><div class="risk-groups"></div>
   </section>
   <div class="g2">
@@ -2137,10 +2205,22 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
 
 <!-- ═══ EVOLUCIÓN ═══ -->
 <div class="section" id="tab-evol">
+  <section class="lab" id="periodReport">
+    <h3>Evolución patrimonial · USD <span id="periodHelp"></span></h3>
+    <p>Comparación temporal de dos cierres completos, independiente de la curva de inversiones. No se guarda.</p>
+    <div class="lab-grid" oninput="$('periodVerified').checked=false;renderPeriod()">
+      <label>Desde<input id="periodStart" type="date"></label>
+      <label>Patrimonio inicial (USD)<input id="periodInitial" type="number" min="0" step="any"></label>
+      <label>Hasta<input id="periodEnd" type="date"></label>
+      <label>Patrimonio final (USD)<input id="periodFinal" type="number" min="0" step="any"></label>
+    </div>
+    <label><input id="periodVerified" type="checkbox" onchange="renderPeriod()"> Ambos cierres incluyen inversiones y liquidez, y registré todos los aportes y retiros.</label>
+    <div id="periodValues" aria-live="polite"></div>
+  </section>
   <div class="g2">
     <div class="card">
-      <div class="card-head"><i class="ti ti-chart-line" style="color:var(--cv3)"></i> Evolución del portafolio total</div>
-      <div class="card-sub">Registrá el valor total en distintas fechas para ver la curva</div>
+      <div class="card-head"><i class="ti ti-chart-line" style="color:var(--cv3)"></i> Evolución de valores registrados</div>
+      <div class="card-sub">Los registros automáticos incluyen inversiones, no el efectivo. Los manuales reflejan el valor que ingresaste.</div>
       <div class="snap-row">
         <div><label>Fecha</label><input type="date" id="snapD" style="width:130px"></div>
         <div><label>Valor total (USD)</label><input type="number" id="snapV" placeholder="0" style="width:140px"></div>
@@ -2179,6 +2259,13 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
       <label>Nota<input id="alertNote" placeholder="Opcional"></label>
       <button type="button" class="btn-add" onclick="addAlert()"><i class="ti ti-plus"></i> Agregar alerta</button>
     </div>
+    <details class="lab" id="noticeSettings">
+      <summary>Avisos de esta sesión · <span id="noticeCount">0</span></summary>
+      <p>Se comprueban al actualizar precios con la app abierta. Los avisos visibles siguen activos.</p>
+      <label><input id="noticeAudio" type="checkbox" onchange="toggleNotice('audio')"> Sonido</label>
+      <label><input id="noticeDesktop" type="checkbox" onchange="toggleNotice('desktop')"> Notificación del navegador</label>
+      <ol id="noticeLog"></ol>
+    </details>
     <div id="alertsList"></div>
   </div>
 </div>
@@ -3149,7 +3236,7 @@ const fieldHelpText={
   other:'Dinero que destinás a otros gastos. Reduce la reserva disponible para invertir, pero no bloquea operaciones.'
 };
 function fieldHelp(key){
-  return `<button type="button" class="field-help" data-help="${key}" aria-label="Información: ${escapeHTML(fieldHelpText[key])}"><i class="ti ti-info-circle" aria-hidden="true"></i></button>`;
+  return `<button type="button" class="field-help" data-help="${key}" aria-label="Información: ${escapeHTML(fieldHelpText[key])}"><span aria-hidden="true">i</span></button>`;
 }
 function hideFieldHelp(){document.getElementById('fieldExplanation')?.remove();}
 function showFieldHelp(button){
@@ -3172,7 +3259,217 @@ document.addEventListener('pointerout',e=>{
   if(e.pointerType==='mouse'&&button&&!button.contains(e.relatedTarget))hideFieldHelp();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideFieldHelp();});
-document.addEventListener('scroll',hideFieldHelp,true);
+document.addEventListener('scroll',()=>{
+  const active=document.activeElement;
+  if(active?.classList?.contains('field-help')&&document.getElementById('fieldExplanation')){
+    const r=active.getBoundingClientRect();
+    if(r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth){
+      showFieldHelp(active);
+      return;
+    }
+  }
+  hideFieldHelp();
+},true);
+document.addEventListener('focusout',e=>{if(e.target.closest?.('.field-help'))hideFieldHelp();});
+Object.assign(fieldHelpText,{
+  'Retroceso (%)':'Cuánto bajó desde el mayor precio observado en tu posición. De 100 a 80: −20 %. No indica si perdés dinero respecto a tu compra.',
+  'Máximo observado':'Mayor precio por unidad que registró este navegador o recuperaste de una copia. Puede no coincidir con el máximo histórico del mercado.',
+  'Fecha del máximo':'Momento de la cotización máxima registrada. No es la fecha de compra.',
+  'Precio actual':'Última cotización disponible por unidad, en la moneda indicada.',
+  'Diferencia por unidad':'Precio actual menos máximo observado. Si pasó de 100 a 80, son −20 por unidad.',
+  'Estimación sobre cantidad actual':'Diferencia por unidad multiplicada por lo que tenés hoy. Con 5 unidades y −20 por unidad da −100. No es una pérdida realizada ni supone que ya tenías 5 en el máximo.',
+  dynamic:'El intervalo no es una predicción. Si ves 40 a 60, hay 40 puntos observados y hasta 20 pendientes por la liquidez del mercado.',
+  vola:'Volatilidad: cuánto fluctúan los precios en 90 sesiones, expresado a escala anual. No mide la pérdida esperada.',
+  speed:'Compara los últimos 30 cierres con 90. Si marca 1,5, la volatilidad reciente es un 50 % mayor.',
+  spread:'Distancia entre el mejor precio comprador y vendedor. Cuanto más amplia, más puede costar entrar y salir. No mide el saldo de tu cuenta.',
+  recent:'Caída respecto del mejor cierre de las últimas 90 sesiones. Es distinta del máximo registrado desde que tenés la posición.',
+  flows:'Cierre final menos cierre inicial menos aportes más retiros. Si pasaste de 100 a 125 y aportaste 20, la variación sin aportes es 5.',
+  heat:'El área representa el valor de cada posición sobre los activos valorados. El color muestra la rentabilidad acumulada sobre coste abierto. Gris indica datos insuficientes.',
+  simulation:'Ejemplo: si vendés 2 unidades a 50 con comisión total de 1, liberarías 99. Tu ganancia es 99 menos el coste de esas unidades.'
+});
+const labPct=n=>Number.isFinite(n)?n.toLocaleString(LANG==='en'?'en-US':'es-AR',{maximumFractionDigits:2})+' %':'N/D';
+const labMoney=n=>Number.isFinite(n)?fmt(n):'N/D';
+function labMetrics(pairs){
+  return '<dl class="lab-values">'+pairs.map(([label,value])=>'<div><dt>'+escapeHTML(label)+'</dt><dd>'+escapeHTML(String(value))+'</dd></div>').join('')+'</dl>';
+}
+
+// Compare two manually recorded end-of-day values. The listed components
+// are evidence, not additional terms of the cash-adjusted difference.
+function periodLedger(start,end,hist=ST.hist,income=ST.income){
+  const inside=row=>row.date>start.date&&row.date<=end.date;
+  const totals={APORTE:'0',RETIRO:'0',COMISION:'0'};
+  let sales=0,provisional=false,unknownSales=false,uncertain=false;
+  for(const entry of hist.filter(inside)){
+    if(entry.type==='VENTA'){
+      const pnl=realizedResult(entry);
+      const effective=entry.assetType==='cedeaar'?effectiveCedearSale(entry):entry;
+      if(pnl.amount===null||!['USD','USD_MEP','USD_CABLE'].includes(effective.currency))unknownSales=true;
+      else sales+=pnl.amount;
+      if(pnl.status==='provisional')provisional=true;
+    }
+    if(entry.assetType!=='liquidity')continue;
+    if(!['APORTE','RETIRO','COMISION','TRANSFERENCIA'].includes(entry.type)){
+      uncertain=true;continue;
+    }
+    const transfer=entry.type==='TRANSFERENCIA';
+    const value=dec(transfer?entry.feeDecimal:entry.amountDecimal);
+    if(transfer&&value==='0')continue;
+    if(entry.operationStatus!=='confirmed'||!['USD','USD_MEP','USD_CABLE'].includes(entry.currency)||!decPositive(value)){
+      uncertain=true;continue;
+    }
+    const key=transfer?'COMISION':entry.type;
+    totals[key]=decAdd(totals[key],value);
+  }
+  const delta=decSub(dec(end.value),dec(start.value));
+  const result=uncertain||delta==null?null:Number(decAdd(decSub(delta,totals.APORTE),totals.RETIRO));
+  return {result,uncertain,provisional,sales:unknownSales?null:sales,
+    income:income.filter(inside).reduce((sum,x)=>sum+Number(x.amt),0),...totals};
+}
+function renderPeriod(reset=false){
+  const panel=$('periodReport');
+  if(!panel?.querySelector)return;
+  const verify=$('periodVerified'),el=$('periodValues');
+  if(reset)verify.checked=false;
+  const start={date:$('periodStart').value,value:$('periodInitial').value};
+  const end={date:$('periodEnd').value,value:$('periodFinal').value};
+  if(![start,end].every(o=>validLiquidityDate(o.date)&&decCmp(o.value,'0')!==null&&decCmp(o.value,'0')>=0&&Number.isFinite(+o.value))||start.date>=end.date){
+    el.textContent='N/D · Faltan dos cierres válidos en fechas distintas y en orden cronológico.';
+    verify.disabled=true;return;
+  }
+  const p=periodLedger(start,end);
+  verify.disabled=p.uncertain;
+  const summary=portfolioSummary();
+  el.innerHTML=labMetrics([
+    ['Patrimonio inicial',labMoney(Number(start.value))],['Patrimonio final',labMoney(Number(end.value))],
+    ['Aportes',p.uncertain?'N/D':labMoney(+p.APORTE)],['Retiros',p.uncertain?'N/D':labMoney(+p.RETIRO)],
+    ['Variación sin flujos',verify.checked&&!p.uncertain?labMoney(p.result):'N/D'],
+    ['G/P realizada registrada'+(p.provisional?' · provisional':''),labMoney(p.sales)],
+    ['Ingresos registrados',labMoney(p.income)],['Gastos de liquidez',p.uncertain?'N/D':labMoney(+p.COMISION)],
+    ['G/P abierta hoy · referencia'+(summary.provisional.length?' · provisional':''),summary.incomplete.length?'N/D':labMoney(summary.pnlUSD)]
+  ])+'<p>'+(p.uncertain?'Hay altas, ajustes o movimientos que no pueden aislarse en USD. Resultado no calculado. ':'')+
+    'Desde el día siguiente al inicio hasta el cierre final. Ventas, ingresos y gastos son informativos: no se suman otra vez. Las comisiones de operación ya forman parte del coste o del neto.</p>';
+}
+
+function simulatePosition(item,side,qty,price,fee,summary){
+  const local=item.assetClass==='CEDEARs',asset=item.sourceAsset;
+  const held=local?asset.quantity:liquidityPositionDecimal(asset.qty);
+  if(!['buy','sell'].includes(side)||!decPositive(qty)||!decPositive(price)||fee==null||decCmp(fee,'0')<0||
+    ![held,qty,price,fee].every(v=>Number.isFinite(+v))||!decPositive(held))throw Error('Revisá la cantidad, el precio y la comisión.');
+  if(side==='sell'&&decCmp(fee,decMul(qty,price))>0)throw Error('La comisión supera el importe de venta.');
+  if(local&&dec(qty).includes('.'))throw Error('Usá cantidades enteras para CEDEARs.');
+  const buy=side==='buy';
+  if(!buy&&decCmp(qty,held)>0)throw Error('La cantidad supera la posición abierta.');
+  const remaining=buy?decAdd(held,qty):decSub(held,qty);
+  const gross=decMul(qty,price),net=buy?decSub('0',decAdd(gross,fee)):decSub(gross,fee);
+  let cost=liquidityPositionDecimal(item.costUSD),removed=null;
+  if(local){
+    const lots=cedearFifoLots(asset.lots).map(lot=>cedearLotValues(lot)).filter(v=>decPositive(v.quantity));
+    if(!lots.length||lots.some(v=>v.currency!=='USD_MEP'||v.crossCurrencyExpenses.length||!decPositive(v.originalTotal)))cost=null;
+    if(cost!=null&&!buy){
+      let pending=qty;
+      removed='0';
+      for(const lot of lots){
+        if(!decPositive(pending))break;
+        const take=decCmp(pending,lot.quantity)<0?pending:lot.quantity;
+        const basis=cedearProratedBasis(lot.originalTotal,decSub(lot.quantity,take),lot.originalQuantity);
+        removed=decAdd(removed,decSub(lot.total,basis));
+        pending=decSub(pending,take);
+      }
+      if(decPositive(pending))throw Error('Lotes insuficientes para simular.');
+    }
+  }else if(cost!=null&&!buy)removed=decDiv(decMul(cost,qty),held,18);
+  const next=cost==null?null:buy?decSub(cost,net):decSub(cost,removed);
+  const current=item.currentUSD,after=current*(+remaining/+held),denominator=summary.totalUSD-current+after;
+  const weight=summary.pending.length||summary.oldValuations.length||!(denominator>0)?null:100*after/denominator;
+  if(![net,remaining,next].every(v=>v===null||Number.isFinite(+v)))throw Error('Importe fuera de rango.');
+  return {remaining,net:+net,average:next!=null&&decPositive(remaining)?Number(decDiv(next,remaining,10)):null,
+    realized:buy||removed==null?null:Number(decSub(net,removed)),weight,
+    open:next!=null&&isValuationAvailable(item)&&!valuationUsesOldData(item)?after-Number(next):null};
+}
+function simulatorItems(s){
+  return s.items.filter(i=>['Acciones','Cripto','ETFs','CEDEARs'].includes(i.assetClass)&&
+    (i.assetClass==='CEDEARs'||(i.quoteCurrency==='USD'&&Number(i.sourceAsset.qty)>0)));
+}
+function renderSimulator(){
+  $('scenarioHelp').innerHTML=fieldHelp('simulation');
+  const select=$('scenarioPosition');
+  if(!select?.replaceChildren)return;
+  const entries=simulatorItems(portfolioSummary());
+  const prev=select.value;
+  select.replaceChildren(...entries.map(i=>new Option(valuationLabel(i)+' · '+i.assetClass,i.sourceAsset.positionId||i.id)));
+  if(entries.some(i=>(i.sourceAsset.positionId||i.id)===prev))select.value=prev;
+  previewScenario(prev!==select.value);
+}
+function previewScenario(reset=false){
+  const summary=portfolioSummary();
+  const item=simulatorItems(summary).find(i=>String(i.sourceAsset.positionId||i.id)===$('scenarioPosition').value);
+  const output=$('scenarioOutput');
+  if(reset)for(const id of ['scenarioQty','scenarioPrice','scenarioFee'])$(id).value='';
+  if(!item){$('scenarioUnit').textContent='';output.textContent='Sin posiciones compatibles.';return;}
+  const local=item.assetClass==='CEDEARs',side=$('scenarioSide').value;
+  $('scenarioUnit').textContent=(local?'USD MEP · FIFO':'USD · coste medio')+' · '+(local?item.sourceAsset.quantity:item.sourceAsset.qty)+' unidades abiertas';
+  try{
+    const values=['scenarioQty','scenarioPrice','scenarioFee'].map(id=>dec($(id).value));
+    if(values.some(value=>value==null)){output.textContent='Ingresá cantidad, precio y comisión total.';return;}
+    const p=simulatePosition(item,side,...values,summary);
+    output.innerHTML=labMetrics([['Cantidad final',p.remaining],['Coste medio final',labMoney(p.average)],
+      [side==='buy'?'Liquidez utilizada':'Liquidez liberada',labMoney(side==='buy'?-p.net:p.net)],
+      ...(side==='sell'?[['G/P realizada simulada',labMoney(p.realized)]]:[]),['G/P abierta simulada',labMoney(p.open)],['Peso tras la operación',labPct(p.weight)]])+
+      '<p>Peso y G/P abierta a cotización actual. '+(!item.feesComplete?'Costes provisionales. ':'')+'Sin movimientos reales.</p>';
+  }catch(error){output.textContent=error.message;}
+}
+function renderHeat(summary){
+  $('heatHelp').innerHTML=fieldHelp('heat');
+  $('heatList').replaceChildren();
+  const host=$('heatCanvas');
+  if(!host?.replaceChildren)return;
+  host.replaceChildren();
+  const detail=$('heatDetail');
+  const data=summary.valued.filter(i=>i.currentUSD>0).sort((a,b)=>b.currentUSD-a.currentUSD);
+  const missing=summary.items.length-data.length;
+  $('heatCoverage').textContent=missing?missing+' sin área · precio ausente o valor cero':'';
+  detail.textContent='Sin posiciones valoradas';
+  if(!data.length)return;
+  // Split near half of the total value, then subdivide the longest side.
+  function tile(parent,list,total,w,h){
+    if(list.length===1){
+      const item=list[0],result=openResult(item);
+      const roi=item.costUSD>0&&result.amount!==null&&!valuationUsesOldData(item)?100*result.amount/item.costUSD:null;
+      const pct=labPct(roi),name=valuationLabel(item);
+      const label=name+' · '+labMoney(item.currentUSD)+' · '+labPct(100*item.currentUSD/summary.totalUSD)+' del valor invertido conocido · G/P '+pct+(roi!==null&&result.status==='provisional'?' · Provisional':'');
+      const el=document.createElement('button');
+      el.type='button';el.title=label;el.setAttribute('aria-label',label);
+      el.style.background=roi==null||roi===0?'#36445a':'hsl('+(roi>0?165:345)+' 68% '+(16+Math.min(20,Math.abs(roi)*.45))+'%)';
+      el.innerHTML='<b>'+escapeHTML(item.sym)+'</b><span>'+pct+'</span>';
+      const show=()=>{detail.textContent=label;};
+      el.onfocus=el.onpointerenter=el.onclick=show;
+      if(item===data[0])show();
+      parent.append(el);return;
+    }
+    let cut=1,left=list[0].currentUSD;
+    while(cut<list.length-1&&Math.abs(total/2-left-list[cut].currentUSD)<Math.abs(total/2-left))left+=list[cut++].currentUSD;
+    const horizontal=w>=h;
+    parent.style.flexDirection=horizontal?'row':'column';
+    for(const part of [list.slice(0,cut),list.slice(cut)]){
+      const amount=part.reduce((a,b)=>a+b.currentUSD,0),ratio=amount/total;
+      const node=document.createElement('div');
+      node.style.flex=ratio+' 1 0px';
+      parent.append(node);
+      tile(node,part,amount,horizontal?w*ratio:w,horizontal?h:h*ratio);
+    }
+  }
+  tile(host,data,summary.totalUSD,host.clientWidth||720,host.clientHeight||300);
+  for(const button of host.querySelectorAll('button')){
+    for(const child of button.children)child.hidden=child.scrollWidth>button.clientWidth||button.clientHeight<42;
+  }
+  $('heatList').replaceChildren(...Array.from(host.querySelectorAll('button'),button=>{
+    const row=document.createElement('p');row.textContent=button.title;return row;
+  }),...summary.items.filter(i=>!isValuationAvailable(i)||!i.currentUSD).map(i=>{
+    const row=document.createElement('p');
+    row.textContent=valuationLabel(i)+' · '+(isValuationAvailable(i)?labMoney(i.currentUSD):'N/D');
+    return row;
+  }));
+}
 function showTip(id, el) {
   const tip = $(id); if (!tip) return;
   tip.classList.add('show');
@@ -3256,7 +3553,7 @@ const PALETTE = ['#7c3aed','#0891b2','#10b981','#f59e0b','#f43f5e','#ec4899','#8
 // STATE
 // ═══════════════════════════════════════════
 const SCHEMA_VERSION = 'position-v3';
-const APP_RELEASE = '2026-12-20.4';
+const APP_RELEASE = '2026-12-20.5';
 const PUBLIC_APP_URL = 'https://criptoscrazy.github.io/mrp-portfolio-finance/';
 const SKEY = 'mrp_portfolio_v3';
 const LEGACY_SKEY = 'mrp_portfolio_v2';
@@ -7575,6 +7872,7 @@ function renderDash() {
   const tot=summary.totalUSD;
   const pendingLabel=summary.incomplete.length?` · ${summary.incomplete.length} N/D`:'';
   renderClassPnlTable(summary);
+  if($('heatMap')?.open)renderHeat(summary);
   renderDashboardDetails(summary);
   const en=LANG==='en';
   const dashboardLabels={dValueLabel:en?'Current value':'Valor actual',dPnlLabel:en?'Unrealized P/L':'G/P no realizada',dCostLabel:en?'Valued open cost':'Coste abierto valorado',dCostSub:en?'With price and cost available':'Con precio y coste disponibles',dPositionsLabel:en?'Positions':'Posiciones',dPositionsSub:en?'Active positions':'Activas en cartera',dQualityTitle:en?'Data status':'Estado de datos',dCustodySub:en?'Current value by broker / wallet / exchange':'Valor actual por broker / wallet / exchange',dMarketTitle:en?'Market today':'Mercado hoy',dMarketSub:en?'Provider change · market reference':'Variación del proveedor · referencia de mercado',dContributionTitle:en?'Main contributions to P/L':'Principales contribuciones al resultado',dContributionSub:en?'Unrealized P/L in USD · by position and custodian':'G/P no realizada en USD · por posición y custodio',dContributionPosition:en?'Position':'Posición',dContributionClass:en?'Class':'Clase',dContributionValue:en?'Current value':'Valor actual',dContributionPnl:en?'Unrealized P/L':'G/P no realizada',dClassPnlWeightHead:en?'Valued weight':'Peso valorado',dReturnSub:en?'On open cost · by position and custodian':'Sobre coste abierto · por posición y custodio',dChartPnlSub:en?'Positions with price and cost available':'Posiciones con precio y coste disponibles',dEvolutionTitle:en?'Portfolio value history':'Evolución patrimonial',dEvolutionSub:en?'Recorded portfolio value · includes purchases and sales':'Valor de cartera registrado · incluye el efecto de compras y ventas'};
@@ -7860,6 +8158,7 @@ function positionCostMeanRows() {
 }
 
 function renderDCA() {
+  if($('scenarioLab')?.open)renderSimulator();
   [['dcaTitle','dcaTitle'],['dcaTipTitle','dcaTitle'],['dcaTipText','dcaTipText'],
     ['dcaChartTitle','dcaChartTitle'],['dcaChartSub','dcaChartSub'],['dcaSymHead','thSym'],['dcaNameHead','thName'],
     ['dcaTypeHead','dcaTypeHead'],['dcaQtyHead','thTotalUnits'],['dcaCostHead','thTotalInv'],['dcaAvgHead','thAvgPrice'],
@@ -7949,10 +8248,10 @@ function renderRiskDrawdowns(summary,threshold) {
   if(!node)return;
   const rows=rankedDrawdowns(summary,threshold);
   node.innerHTML=rows.length?`<div class="tbl-wrap"><table><thead><tr>
-    <th>Posición / custodio</th><th>Retroceso (%)</th><th>Máximo observado</th><th>Fecha del máximo</th><th>Precio actual</th><th>Diferencia por unidad</th><th>Estimación sobre cantidad actual</th><th>Alerta</th>
+    <th>Posición / custodio</th><th>Retroceso (%) ${fieldHelp('Retroceso (%)')}</th><th>Máximo observado ${fieldHelp('Máximo observado')}</th><th>Fecha del máximo ${fieldHelp('Fecha del máximo')}</th><th>Precio actual ${fieldHelp('Precio actual')}</th><th>Diferencia por unidad ${fieldHelp('Diferencia por unidad')}</th><th>Estimación sobre cantidad actual ${fieldHelp('Estimación sobre cantidad actual')}</th><th>Alerta</th>
     </tr></thead><tbody>${rows.map(({item,drawdown:d,alert})=>{
       const amount=value=>escapeHTML(quoteAmount(value,d.currency));
-      const cell=(value,label,cls='')=>`<td data-label="${label}" class="${cls}">${value}</td>`;
+      const cell=(value,label,cls='')=>`<td data-label="${label}" class="${cls}">${value}${fieldHelpText[label]?fieldHelp(label):''}</td>`;
       const position=cell(escapeHTML(valuationLabel(item)),'Posición / custodio','profit-position');
       if (!d.peak) {
         return `<tr>${position}<td class="profit-reasons muted" colspan="7" data-label="Retroceso">${d.status}</td></tr>`;
@@ -8239,6 +8538,35 @@ async function riskFxHistory(){
   if(!response.ok)throw Error('MEP');
   return new Map((await response.json()).filter(o=>o.casa==='bolsa'&&o.venta>0).map(o=>[o.fecha,o.venta]));
 }
+// Disabled until independent collection and permission to redistribute have been verified.
+const marketFeedEnabled=false;
+function mergeMarketSamples(local,data,today,now){
+  if(data?.source!=='binance-spot'||data.version!==1||!Number.isSafeInteger(data.asOf)||
+    data.asOf>now+300000||now-data.asOf>86400000||!isPlainRecord(data.hours))return local;
+  for(const [stamp,quotes] of Object.entries(data.hours)){
+    if(!/^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3])$/.test(stamp)||!isPlainRecord(quotes))continue;
+    const time=Date.parse(stamp+':00:00Z'),day=stamp.slice(0,10),hour=Number(stamp.slice(-2));
+    if(!Number.isFinite(time)||time<now-16*riskDayMs||time>data.asOf||day>=today||riskDay(time)!==day)continue;
+    for(const [symbol,value] of Object.entries(quotes)){
+      if(!/^[A-Z0-9]{2,20}USDT$/.test(symbol)||!Number.isFinite(value)||value<0||value>=200)continue;
+      const book=local[symbol]??={};
+      const slots=book[day]??={};
+      if(isPlainRecord(slots)&&!Object.hasOwn(slots,hour))slots[hour]=value;
+    }
+  }
+  return local;
+}
+async function marketSamples(today){
+  const local=readRiskSpreads();
+  if(!marketFeedEnabled)return local;
+  try{
+    const response=await fetch('https://raw.githubusercontent.com/criptoscrazy/mrp-market-observations/main/spreads.json',{
+      credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(8000)
+    });
+    if(response.ok)return mergeMarketSamples(local,await response.json(),today,Date.now());
+  }catch{}
+  return local;
+}
 let riskRun=null;
 function refreshDynamicRisk(force=false){
   const host=$('dynamicRisk');
@@ -8259,7 +8587,7 @@ function refreshDynamicRisk(force=false){
   renderDynamicRisk(run,items);
   if(!assets.size){run.loading=false;renderDynamicRisk(run,items);return;}
   const current=()=>riskRun===run&&run.generation===syncGeneration&&run.owner===currentPortfolioOwner();
-  const spreads=readRiskSpreads(),queue=[...assets.values()];
+  const spreads=marketSamples(today),queue=[...assets.values()];
   let fx;
   async function worker(){
     while(queue.length&&current()){
@@ -8267,7 +8595,7 @@ function refreshDynamicRisk(force=false){
       try{
         if(asset.local)fx??=riskFxHistory().catch(()=>new Map());
         const rows=await loadRiskHistory(asset,asset.local?await fx:null,today);
-        const series=riskSeries(rows,asset.crypto,asset.crypto?spreads[asset.symbol]:{});
+        const series=riskSeries(rows,asset.crypto,asset.crypto?(await spreads)[asset.symbol]:{});
         const point=series.at(-1);
         if(!point||point.day!==rows.at(-1)[0])throw Error('window');
         const age=(Date.parse(today)-Date.parse(point.day))/riskDayMs;
@@ -8312,15 +8640,18 @@ function renderDynamicRisk(run,items){
         note='<strong>'+flags.join(' · ')+'</strong>';
       }
       const origin=asset.crypto?'Binance · USDT':asset.local?'Yahoo · ARS / MEP ArgentinaDatos':'Yahoo · USD';
-      info=p.day+' · '+origin+' · Vol. 90: '+num(p.vol)+' % · '+(en?'Drawdown':'Retroceso')+': '+num(p.drawdown)+' % · Vol. 30/90: '+num(p.acceleration)+' · Spread: '+(partial?'N/D':num(p.spread)+' %');
-      if(!partial&&p.level!==riskTier(p.score))info+=' · '+(en?'Confirmed: ':'Confirmado: ')+tiers[p.level];
+      info=p.day+' · '+origin+'<span>Vol. 90: '+num(p.vol)+' % '+fieldHelp('vola')+'</span><span>'+(en?'Drawdown':'Retroceso')+': '+num(p.drawdown)+' % '+fieldHelp('recent')+'</span><span>Vol. 30/90: '+num(p.acceleration)+' '+fieldHelp('speed')+'</span><span>Spread: '+(partial?'N/D':num(p.spread)+' %')+' '+fieldHelp('spread')+'</span>';
     }
     const group=groups.get(item.assetClass)||[];
-    group.push('<div class="risk-observation"><b>'+label+'</b><span>'+value+'</span><small>'+info+'</small>'+note+'</div>');
+    if(p&&!run.loading&&p.score!==null&&p.level!==riskTier(p.score))info+=' · '+(en?'Confirmed: ':'Confirmado: ')+tiers[p.level];
+    const bar=p?'<div class="range-line" aria-hidden="true" style="--known:'+p.min+'%;--missing:'+(p.max-p.min)+'%"></div>':'';
+    group.push('<div class="risk-observation"><b>'+label+'</b><span>'+value+'</span>'+bar+'<small>'+info+'</small>'+note+'</div>');
     groups.set(item.assetClass,group);
   }
-  const refresh=host.querySelector('button');
+  const refresh=host.querySelector('.risk-refresh');
   refresh.disabled=run.loading;
+  $('dynamicHelp').innerHTML=fieldHelp('dynamic');
+  refresh.querySelector('span').textContent=run.loading?(en?'Updating…':'Actualizando…'):(en?'Refresh risk':'Actualizar riesgo');
   refresh.title=refresh.ariaLabel=en?'Refresh risk':'Actualizar riesgo';
   host.querySelector('h3').textContent=en?'MRP dynamic risk':'Riesgo dinámico MRP';
   host.querySelector('p').textContent=en?'Experimental · Daily closes. Partial range without spread (3 distinct UTC hours per day required). Not an official rating.':'Experimental · Cierres diarios. Intervalo parcial sin spread (mínimo 3 horas distintas por día UTC). No es una calificación oficial.';
@@ -8563,6 +8894,7 @@ function renderHist() {
 // RENDER EVOLUCIÓN
 // ═══════════════════════════════════════════
 function renderEvol() {
+  renderPeriod(true);
   destroyChart('evol');
   const snaps = ST.snaps;
   if (snaps.length >= 2) {
@@ -8665,6 +8997,7 @@ document.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&document.querySelector('.portfolio-nav .nav-group[open]'))closePortfolioMenus(true);
 });
 function showTab(n) {
+  if(n==='evol'&&$('periodHelp'))$('periodHelp').innerHTML=fieldHelp('flows');
   document.querySelectorAll('.portfolio-nav [data-view]').forEach(button=>{
     const active=button.dataset.view===n;
     button.classList.toggle('active',active);
@@ -10955,7 +11288,65 @@ function removeAlert(id){
   save(); renderAlerts();
 }
 
+// Session-only notices: no portfolio data uploaded, no persistent device permissions requested on load.
+let alertSession={owner:null,items:[],audio:null,desktop:false};
+function currentAlerts(){
+  const owner=currentPortfolioOwner();
+  if(owner!==alertSession.owner){
+    alertSession.audio?.close().catch(()=>{});
+    alertSession={owner,items:[],audio:null,desktop:false};
+  }
+  return alertSession;
+}
+async function toggleNotice(setting){
+  const session=currentAlerts();
+  try{
+    if(setting==='audio'){
+      if(session.audio){await session.audio.close();session.audio=null;}
+      else{
+        const audio=new AudioContext();
+        await audio.resume();
+        session.audio=audio;
+      }
+    }else if(session.desktop)session.desktop=false;
+    else if('Notification' in window&&await Notification.requestPermission()==='granted')session.desktop=true;
+    else throw Error();
+  }catch{showToast('Aviso no disponible. Se mantienen los avisos visuales.','warn');}
+  renderNoticeLog();
+}
+function renderNoticeLog(){
+  const panel=$('noticeLog');
+  if(!panel?.replaceChildren)return;
+  const session=currentAlerts();
+  $('noticeAudio').checked=!!session.audio;
+  $('noticeDesktop').checked=session.desktop;
+  $('noticeCount').textContent=session.items.length;
+  panel.replaceChildren(...session.items.map(text=>{
+    const row=document.createElement('li');row.textContent=text;return row;
+  }));
+}
+function notifyPrices(triggered){
+  if(!$('noticeLog')?.replaceChildren)return;
+  const session=currentAlerts();
+  for(const a of triggered){
+    const currency=a.assetClass==='CEDEARs'?'ARS':'USD';
+    session.items.unshift(madridDateTime(Date.now())+' · '+a.sym+' · '+(a.cond==='above'?'≥ ':'≤ ')+fmt(a.price)+' '+currency);
+  }
+  session.items.length=Math.min(50,session.items.length);
+  renderNoticeLog();
+  try{
+    if(session.audio){
+      const ctx=session.audio,osc=ctx.createOscillator(),gain=ctx.createGain();
+      gain.gain.value=.045;
+      gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.35);
+      osc.frequency.value=660;osc.connect(gain);gain.connect(ctx.destination);
+      osc.start();osc.stop(ctx.currentTime+.36);
+    }
+  }catch{}
+  try{if(session.desktop&&Notification.permission==='granted')new Notification('MRP Portfolio',{body:'Hay objetivos de precio para revisar.'});}catch{}
+}
 function renderAlerts(){
+  renderNoticeLog();
   const el=$('alertsList'); if(!el) return;
   const alerts=ST.alerts||[];
   const notice=$('dashPriceHits');
@@ -11006,6 +11397,7 @@ function checkAlerts(){
     else if(!hit){a.triggered=false;}
   });
   if(triggered.length>0){
+    notifyPrices(triggered);
     showToast(`🔔 Alerta: ${triggered.map(a=>[a.sym,a.assetClass].filter(Boolean).join(' ')).join(', ')} alcanzó objetivo`,'warn',5000);
     renderAlerts();
   }
@@ -11091,8 +11483,23 @@ function renderBenchmarks() {
 // ═══════════════════════════════════════════
 // RENDER ALL
 // ═══════════════════════════════════════════
+let analysisOwner;
+function resetAnalysisOnOwnerChange(){
+  if(!$('periodReport')?.querySelector)return;
+  const owner=currentPortfolioOwner();
+  if(analysisOwner===owner)return;
+  analysisOwner=owner;
+  for(const id of ['periodInitial','periodFinal','periodStart','periodEnd','scenarioQty','scenarioPrice','scenarioFee'])$(id).value='';
+  $('periodVerified').checked=false;
+  for(const id of ['periodValues','scenarioOutput','scenarioUnit','scenarioPosition','heatCanvas','heatList','heatDetail','heatCoverage'])$(id).replaceChildren();
+  $('dynamicRisk').querySelector('.risk-groups').replaceChildren();
+  $('dynamicRisk').querySelector('output').textContent='';
+  riskRun=null;
+  hideFieldHelp();
+}
 function renderAll() {
   if(liquidityTransactionDepth)return;
+  resetAnalysisOnOwnerChange();
   renderLiquidity();
   renderKPIs();
   renderTbl(ST.stocks.filter(asset=>asset.status!=='closed'&&Number(asset.qty)>0), 'sTb', 'stock');
@@ -11103,6 +11510,7 @@ function renderAll() {
   if($('alertsList')) renderAlerts();
   renderBenchmarks();
   if($('tab-dca')?.classList.contains('active')) renderDCA();
+  if($('tab-evol')?.classList.contains('active'))renderPeriod(true);
   if($('tab-risk')?.classList.contains('active')) renderRisk();
 }
 

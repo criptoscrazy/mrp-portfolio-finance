@@ -1,0 +1,26 @@
+# Template only. Move to a dedicated public market-data repository AFTER review.
+name: Public market observations
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 1,5,9,13,17,21 * * *'
+permissions:
+  contents: write
+concurrency: public-spread-snapshot
+jobs:
+  record:
+    if: github.event.repository.name == 'mrp-market-observations' && github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - run: node collect.mjs
+      - name: Save market data only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- spreads.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update public spread observations" -- spreads.json
+            git push origin HEAD:main
+          fi
