@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Legacy inline handlers remain allowed; external script origins and static bytes are restricted. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://dddojedzyrcjqasyomso.supabase.co wss://dddojedzyrcjqasyomso.supabase.co https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://api.coingecko.com https://min-api.cryptocompare.com https://data-api.binance.vision https://api.allorigins.win https://r.jina.ai https://dolarapi.com https://dolarazo.com.ar https://criptoya.com/api/dolar; frame-src https://www.tradingview.com https://s.tradingview.com https://*.tradingview-widget.com; worker-src 'self'">
-<meta name="mrp-release" content="2026-12-18.1">
+<meta name="mrp-release" content="2026-12-20.1">
 <title>MRP Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -726,6 +726,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
 
 /* ── TOAST ── */
 .toast{
+  pointer-events:none;max-width:calc(100vw - 44px);overflow-wrap:anywhere;
   position:fixed;bottom:22px;right:22px;
   background:var(--tooltip-bg);
   border:1px solid rgba(52,211,153,.4);
@@ -1086,6 +1087,21 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
 .recovery-info{font-size:13px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere;color:var(--tx2)}
 #conflictModalOverlay>div{max-height:90dvh;overflow:auto}
 .position-table{width:100%;min-width:0!important}
+.position-identity .alert-shortcut{float:right;color:var(--ct2);width:32px;height:32px;margin:0 0 3px 4px;border:1px solid var(--br2);border-radius:8px;cursor:pointer;background:transparent;font-size:16px}
+.position-identity .alert-shortcut:hover{border-color:currentColor}
+@media(max-width:760px){.position-identity .alert-shortcut{width:42px;height:42px}}
+#alertForm{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:16px 0}
+#alertForm label{flex:1 1 145px;min-width:0;color:var(--tx2);font-size:13px}
+#alertForm :is(input,select){display:block;width:100%;height:40px;margin-top:5px;background:var(--input-bg);color:var(--tx1);border:1px solid var(--br2);border-radius:8px;padding:0 10px;font:inherit}
+#alertForm :is(input,select):focus{outline:2px solid var(--cv)}
+@media(max-width:760px){
+  #alertForm :is(input,select){font-size:16px}
+  .toast{bottom:calc(68px + env(safe-area-inset-bottom))}
+}
+#alertForm button{height:40px}
+#dClassPnlTb .class-total td{font-weight:700;border-top:2px solid var(--br2);background:var(--bg3)}
+.field-help{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;color:var(--ct2);background:none;border:0;width:26px;height:26px;font-size:18px;cursor:help}
+#fieldExplanation{position:fixed;z-index:100000;max-width:min(310px,calc(100vw - 24px));padding:12px;background:var(--bg2);color:var(--tx1);border:1px solid var(--br2);border-radius:8px;box-shadow:0 5px 20px #0003;font-size:14px;line-height:1.45}
 .position-table-expanded{min-width:max-content!important}
 .position-table:not(.position-table-expanded) .position-extra{display:none}
 .position-table .position-identity{min-width:136px;max-width:220px;white-space:normal;overflow-wrap:anywhere}
@@ -1153,7 +1169,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
     <div>
       <div class="logo-name">MRP Portfolio</div>
       <div class="logo-sub" id="logoSub">Investment Tracker</div>
-      <div class="logo-version" title="Versión de la aplicación">v2026-12-18.1</div>
+      <div class="logo-version" title="Versión de la aplicación">v2026-12-20.1</div>
     </div>
   </div>
   <div class="topbar-right">
@@ -1302,6 +1318,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
       <button type="button" class="tab" data-view="evol" onclick="showTab('evol')"><i class="ti ti-chart-line" aria-hidden="true"></i> <span data-text="tabEvol">Evolución</span></button>
       <button type="button" class="tab" data-view="income" onclick="showTab('income')"><i class="ti ti-cash" aria-hidden="true"></i> <span data-text="tabIncome">Ingresos</span></button>
       <div class="nav-label" data-text="navMarket">Mercado</div>
+      <button type="button" class="tab" data-view="alerts" onclick="showTab('alerts')"><i class="ti ti-bell" aria-hidden="true"></i> <span data-text="navAlerts">Alertas de precio</span></button>
       <button type="button" class="tab" data-view="news" onclick="showTab('news')"><i class="ti ti-news" aria-hidden="true"></i> <span data-text="tabNews">Noticias</span></button>
       <button type="button" class="tab" data-view="tv" onclick="showTab('tv')"><i class="ti ti-chart-candle" aria-hidden="true"></i> <span data-text="tabTV">TradingView</span></button>
       <button type="button" class="tab" data-view="trading" onclick="showTab('trading')"><i class="ti ti-chart-candle" aria-hidden="true"></i> <span data-text="tabTrading">Trading Desk</span></button>
@@ -2046,6 +2063,25 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
 </div>
 
 <!-- ═══ CONFIG ═══ -->
+<div class="section" id="tab-alerts">
+  <div class="card">
+    <div class="card-head"><i class="ti ti-bell" aria-hidden="true"></i> <span data-text="navAlerts">Alertas de precio</span></div>
+    <div class="card-sub">Avisos visuales al actualizar precios de posiciones con cotización disponible.</div>
+    <div id="alertForm">
+      <label>Clase<select id="alertClass" onchange="updateAlertUnit()">
+        <option value="">Acciones / Cripto</option>
+        <option>Acciones</option><option>Cripto</option><option>ETFs</option>
+        <option>CEDEARs</option><option>Tokenizadas</option>
+      </select></label>
+      <label>Símbolo<input id="alertSym" placeholder="BTC" maxlength="30"></label>
+      <label>Condición<select id="alertCond"><option value="above">Sube sobre</option><option value="below">Baja de</option></select></label>
+      <label><span id="alertUnit">Precio (USD)</span><input id="alertPrice" type="number" step="any" min="0" placeholder="0,00"></label>
+      <label>Nota<input id="alertNote" placeholder="Opcional"></label>
+      <button type="button" class="btn-add" onclick="addAlert()"><i class="ti ti-plus"></i> Agregar alerta</button>
+    </div>
+    <div id="alertsList"></div>
+  </div>
+</div>
 <div class="section" id="tab-cfg">
   <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:12px">
     <div class="card">
@@ -2085,26 +2121,7 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
         <button class="btn-tool danger" onclick="clearAll()"><i class="ti ti-trash"></i> Borrar todos los datos</button>
       </div>
     </div>
-    <div class="card" style="grid-column:1/-1">
-        <div class="card-head"><i class="ti ti-bell" style="color:var(--ca2)"></i> Alertas de precio
-          <span class="tip-wrap" style="position:relative" onmouseenter="showTip('tipAlerts',this)" onmouseleave="hideTip('tipAlerts')"><i class="tip-icon">i</i>
-            <div class="tip-box" id="tipAlerts"><div class="tip-box-title">Alertas de precio</div>Definí un precio objetivo para cualquier activo. Al actualizar precios, la app te avisa visualmente si se alcanzó la condición.</div>
-          </span>
-        </div>
-        <div class="card-sub">Recibí una alerta visual cuando el precio alcance tu objetivo</div>
-        <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px">
-          <div><label style="font-size:9px;color:var(--tx3);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.07em">Símbolo</label><input id="alertSym" style="height:32px;padding:0 10px;background:var(--input-bg);border:1px solid var(--br2);border-radius:8px;color:var(--tx1);font-size:11px;width:90px" placeholder="BTC" oninput="this.value=this.value.toUpperCase()"></div>
-          <div><label style="font-size:9px;color:var(--tx3);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.07em">Condición</label>
-            <select id="alertCond" style="height:32px;padding:0 8px;background:var(--input-bg);border:1px solid var(--br2);border-radius:8px;color:var(--tx1);font-size:11px">
-              <option value="above">Sube sobre</option><option value="below">Baja de</option>
-            </select>
-          </div>
-          <div><label style="font-size:9px;color:var(--tx3);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.07em">Precio (USD)</label><input id="alertPrice" type="number" step="0.01" style="height:32px;padding:0 10px;background:var(--input-bg);border:1px solid var(--br2);border-radius:8px;color:var(--tx1);font-size:11px;width:120px" placeholder="0.00"></div>
-          <div><label style="font-size:9px;color:var(--tx3);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.07em">Nota</label><input id="alertNote" style="height:32px;padding:0 10px;background:var(--input-bg);border:1px solid var(--br2);border-radius:8px;color:var(--tx1);font-size:11px;width:140px" placeholder="Tomar ganancias..."></div>
-          <button onclick="addAlert()" style="height:32px;padding:0 14px;background:linear-gradient(135deg,var(--ca),var(--ca2));border:none;border-radius:8px;color:#000;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;font-family:'Inter',system-ui"><i class="ti ti-plus"></i> Agregar alerta</button>
-        </div>
-        <div id="alertsList"></div>
-      </div>
+
     <div class="card">
       <div class="card-head"><i class="ti ti-info-circle" style="color:var(--ct2)"></i> Sobre MRP Portfolio</div>
       <div class="card-sub">Información técnica de la aplicación</div>
@@ -3025,6 +3042,37 @@ document.addEventListener('click', e => {
 // ═══════════════════════════════════════════
 // TOOLTIPS
 // ═══════════════════════════════════════════
+const fieldHelpText={
+  cut:'El saldo ya incluye las operaciones hasta esa fecha. Por ejemplo, si tenías 500 y recibiste 1.000, indicá 1.500. No vuelvas a registrar esa transferencia.',
+  review:'Fijar saldo registra la diferencia. Vincular asocia una operación ya incluida sin mover dinero. Aplicar modifica el saldo: solo para operaciones no incluidas.',
+  reserve:'Es la parte de tu saldo que decidís apartar para invertir. No mueve ni bloquea dinero. Podés tener liquidez aunque no hayas reservado nada.',
+  other:'Dinero que destinás a otros gastos. Reduce la reserva disponible para invertir, pero no bloquea operaciones.'
+};
+function fieldHelp(key){
+  return `<button type="button" class="field-help" data-help="${key}" aria-label="Información: ${escapeHTML(fieldHelpText[key])}"><i class="ti ti-info-circle" aria-hidden="true"></i></button>`;
+}
+function hideFieldHelp(){document.getElementById('fieldExplanation')?.remove();}
+function showFieldHelp(button){
+  hideFieldHelp();
+  const tip=document.createElement('div'),rect=button.getBoundingClientRect();
+  tip.id='fieldExplanation';tip.role='tooltip';tip.textContent=fieldHelpText[button.dataset.help];
+  document.body.append(tip);
+  tip.style.left=Math.max(12,Math.min(innerWidth-tip.offsetWidth-12,rect.left-12))+'px';
+  tip.style.top=(rect.bottom+tip.offsetHeight+12<innerHeight?rect.bottom+6:Math.max(8,rect.top-tip.offsetHeight-6))+'px';
+}
+for(const event of ['pointerover','focusin','click']){
+  document.addEventListener(event,e=>{
+    const button=e.target.closest?.('.field-help');
+    if(button)showFieldHelp(button);
+    else if(event!=='pointerover')hideFieldHelp();
+  });
+}
+document.addEventListener('pointerout',e=>{
+  const button=e.target.closest?.('.field-help');
+  if(e.pointerType==='mouse'&&button&&!button.contains(e.relatedTarget))hideFieldHelp();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideFieldHelp();});
+document.addEventListener('scroll',hideFieldHelp,true);
 function showTip(id, el) {
   const tip = $(id); if (!tip) return;
   tip.classList.add('show');
@@ -3108,7 +3156,7 @@ const PALETTE = ['#7c3aed','#0891b2','#10b981','#f59e0b','#f43f5e','#ec4899','#8
 // STATE
 // ═══════════════════════════════════════════
 const SCHEMA_VERSION = 'position-v3';
-const APP_RELEASE = '2026-12-18.1';
+const APP_RELEASE = '2026-12-20.1';
 const PUBLIC_APP_URL = 'https://criptoscrazy.github.io/mrp-portfolio-finance/';
 const SKEY = 'mrp_portfolio_v3';
 const LEGACY_SKEY = 'mrp_portfolio_v2';
@@ -6595,7 +6643,11 @@ function reclassifyLiquidityToCrypto(liquidityId,input){
   return asset;
 }
 
-function liquidityField(id,label,control){return `<div class="modal-field"><label for="${id}">${escapeHTML(label)}</label>${control}</div>`;}
+function liquidityField(id,label,control){
+  const key={reviewMode:'review',reviewValue:'cut',liqReserveInvestment:'reserve',liqReserveOther:'other'}[id];
+  const title=`<label for="${id}">${escapeHTML(label)}</label>`;
+  return `<div class="modal-field">${key?'<div style="display:flex;align-items:center">'+title+fieldHelp(key)+'</div>':title}${control}</div>`;
+}
 function liquidityInput(id,value='',attributes=''){return `<input id="${id}" value="${escapeHTML(String(value))}" ${attributes}>`;}
 function liquiditySelect(id,options,value=''){return `<select id="${id}">${options.map(([key,label])=>`<option value="${escapeHTML(key)}"${key===value?' selected':''}>${escapeHTML(label)}</option>`).join('')}</select>`;}
 function liquidityChoice(id,options,value,otherLabel){
@@ -6679,7 +6731,7 @@ function openLiquidityAccount(id=''){
     liquidityField('liqKind','Tipo',liquiditySelect('liqKind',[['fiat','Efectivo'],['stablecoin','Stablecoin'],['investment','Producto con riesgo / plazo']],a.assetKind))+
     liquidityField('liqAvailability','Disponibilidad',liquiditySelect('liqAvailability',Object.entries(LIQUIDITY_AVAILABILITY),a.availability))+
     liquidityField('liqProduct','Cuenta / producto (opcional)',liquidityInput('liqProduct',a.product,'placeholder="Spot, Earn flexible, cuenta personal…"'))+
-    (!account?'<label class="modal-field full"><span><input id="liqVerified" type="checkbox" style="width:auto"> Saldo verificado al corte · incluye operaciones anteriores</span></label>':'')+
+    (!account?'<div class="modal-field full"><label><input id="liqVerified" type="checkbox" style="width:auto"> Saldo verificado al corte · incluye operaciones anteriores</label>'+fieldHelp('cut')+'</div>':'')+
     liquidityField('liqNotes','Observaciones (opcional)',liquidityInput('liqNotes',a.notes)), 'saveLiquidityAccount');
   if(account)$('liqKind').disabled=true;
   if(!account){
@@ -7122,17 +7174,21 @@ function renderClassPnlTable(summary) {
     return;
   }
 
-  tb.innerHTML = orderedClasses.filter(assetClass=>groups.has(assetClass)).map((assetClass,index) => {
-    const group = portfolioSummary(groups.get(assetClass));
-  const unresolved = group.incomplete.length;
+  const classes=orderedClasses.filter(assetClass=>groups.has(assetClass));
+  tb.innerHTML = [...classes,null].map((assetClass,index) => {
+    const total=assetClass===null;
+    const group=total?summary:portfolioSummary(groups.get(assetClass));
+    const unresolved = group.incomplete.length;
     const roi = group.roiUSD;
     const pnlColor = group.pnlItems.length ? (group.pnlUSD >= 0 ? 'var(--cg2)' : 'var(--cr2)') : 'var(--tx3)';
     const status = [unresolved?t('dClassPnlPartial').replace('{n}',unresolved):'',
       group.provisional.length?resultStatusLabel('provisional'):'',
       valuationCoverage(0,group.oldValuations.length)].filter(Boolean).join(' · ');
     const statusClass = status ? 'pill-y' : 'pill-g';
-    return `<tr>
+    const heading=total?'<tr class="class-total"><td>TOTAL</td>':`<tr>
       <td class="sym"><span class="leg-dot" style="display:inline-block;background:${PALETTE[index%PALETTE.length]};margin-right:6px"></span><button class="dash-row-button" type="button" onclick="openAssetClass(${inlineArg(assetClass)})">${escapeHTML(assetClass)}</button></td>
+      `;
+    return heading+`
       <td class="num">${group.pnlItems.length ? fmt(group.costUSD) : 'N/D'}</td>
       <td class="num">${group.totalUSD==null?'N/D':fmt(group.totalUSD)}</td>
       <td class="num" style="color:${pnlColor};font-weight:700">${group.pnlItems.length ? fmt(group.pnlUSD) : 'N/D'}</td>
@@ -7335,6 +7391,16 @@ function layoutPortfolioTable(body) {
     const cells=Array.from(row.cells);
     if(cells.length!==layout.labels.length)continue;
     const symbol=cells[0].firstElementChild?.textContent||cells[0].textContent.trim();
+    const alertClass=ALERT_CLASSES[body.id];
+    if(alertClass){
+      const bell=document.createElement('button');
+      bell.type='button';bell.className='alert-shortcut';
+      bell.title=viewText('navAlerts')+' · '+symbol;
+      bell.setAttribute('aria-label',bell.title);
+      bell.innerHTML='<i class="ti ti-bell" aria-hidden="true"></i>';
+      bell.addEventListener('click',()=>openPriceAlert(symbol,alertClass));
+      cells[0].prepend(bell);
+    }
     for(const index of profile.identity){
       const label=cells[index].textContent.trim();
       if(!label||label==='—')continue;
@@ -7518,10 +7584,13 @@ function rankedDrawdowns(summary,threshold=profitReviewSettings().drawdownThresh
 function renderDashboardInvestmentIndicators(summary) {
   const node=$('dashInvestmentIndicators');
   if(!node)return;
-  const reserve=[...liquidityReserveSummary().byCurrency].filter(([,row])=>decPositive(row.available))
+  const {byCurrency,rows:reserveRows}=liquidityReserveSummary();
+  const reserve=[...byCurrency].filter(([,row])=>decPositive(row.available))
     .map(([currency,row])=>liquidityMoney(row.available,currency));
   const worst=rankedDrawdowns(summary).find(row=>row.drawdown.percent<0);
-  node.innerHTML=`<div><button type="button" class="indicator-link" onclick="showTab('liquidity')">Reserva de liquidez para inversiones</button> <strong>${reserve.length?reserve.join(' · '):'Sin fondos disponibles para recompras'}</strong></div>
+  const unavailable=reserveRows.some(row=>decPositive(row.earmarked));
+  const emptyReserve=unavailable?'Reserva asignada sin saldo disponible':'Sin fondos asignados a la reserva de inversión';
+  node.innerHTML=`<div><button type="button" class="indicator-link" onclick="showTab('liquidity')">Reserva de liquidez para inversiones</button>${fieldHelp('reserve')} <strong>${reserve.length?reserve.join(' · '):emptyReserve}</strong></div>
     <div><button type="button" class="indicator-link" onclick="showTab('risk')">Mayor retroceso registrado</button> <strong>${worst?escapeHTML(valuationLabel(worst.item))+' '+fmtPct(worst.drawdown.percent):'—'}</strong></div>
     <button type="button" class="indicator-link" onclick="showTab('hist')">G/P realizada en Historial</button>`;
 }
@@ -7994,6 +8063,7 @@ function renderAEvol() {
 // TAB ROUTER
 // ═══════════════════════════════════════════
 const VIEW_COPY = {
+  navAlerts:['Alertas de precio','Price alerts'],
   cedLotSales:['Ver ventas en Historial','View sales in History'], cedLotClose:['Cerrar','Close'],
   cedAddExpense:['Añadir gasto','Add expense'],
   navHome:['Inicio','Home'], navAssets:['Activos','Assets'], navMore:['Más','More'],
@@ -8048,6 +8118,7 @@ function showTab(n) {
   }
   if (n==='tv') renderTV();
   if (n==='news') fetchNews();
+  if (n==='alerts') renderAlerts();
   if (n==='liquidity') renderLiquidity();
   if (n==='otros') renderOtros();
   if (n==='trading') initTradingDesk();
@@ -10268,14 +10339,45 @@ function closeCEDLots(){$('cedLotsModalOverlay').classList.remove('open');}
 // ═══════════════════════════════════════════
 // PRICE ALERTS
 // ═══════════════════════════════════════════
+const ALERT_CLASSES={sTb:'Acciones',cTb:'Cripto',etfTb:'ETFs',cedTb:'CEDEARs',tokTb:'Tokenizadas'};
+function updateAlertUnit(){
+  $('alertUnit').textContent=$('alertClass').value==='CEDEARs'?'Precio (ARS)':'Precio (USD)';
+  $('alertSym').placeholder={'CEDEARs':'NVO','ETFs':'VWRA','Acciones':'AAPL','Tokenizadas':'Símbolo'}[$('alertClass').value]||'BTC';
+  $('alertPrice').value='';
+}
+function openPriceAlert(symbol,assetClass){
+  showTab('alerts');
+  $('alertSym').value=symbol;
+  $('alertClass').value=assetClass;
+  $('alertNote').value='';
+  updateAlertUnit();
+  window.scrollTo(0,0);
+  $('alertPrice').focus();
+}
+// Legacy alerts without an asset class keep their original USD lookup.
+function alertQuotes(alerts){
+  const legacy=[...ST.stocks,...ST.crypto];
+  const items=alerts.some(a=>a.assetClass)?portfolioValuations():[];
+  return alert=>{
+    if(!alert.assetClass)return legacy.find(x=>x.sym===alert.sym);
+    const item=items.find(x=>x.assetClass===alert.assetClass&&x.sym===alert.sym);
+    if(!item)return;
+    if(alert.assetClass==='CEDEARs')return {
+      cur:Number(item.sourceAsset.currentPriceARS),priceStatus:item.sourceAsset.priceStatus,
+      priceSourceTimestamp:item.sourceTimestamp
+    };
+    return item.currentUSD==null?undefined:item.sourceAsset;
+  };
+}
 function addAlert() {
+  const assetClass=$('alertClass').value;
   const sym=$('alertSym')?.value.trim().toUpperCase();
   const cond=$('alertCond')?.value;
   const price=parseFloat($('alertPrice')?.value);
   const note=$('alertNote')?.value.trim();
-  if (!sym||!price){showToast('Completá símbolo y precio','warn');return;}
+  if (!sym||!Number.isFinite(price)||price<=0){showToast('Completá símbolo y precio positivo','warn');return;}
   if (!ST.alerts) ST.alerts=[];
-  ST.alerts.push({id:uid(),sym,cond,price,note,triggered:false,addedDate:today()});
+  ST.alerts.push({id:uid(),sym,assetClass,cond,price,note,triggered:false,addedDate:today()});
   [$('alertSym'),$('alertPrice'),$('alertNote')].forEach(el=>{if(el)el.value='';});
   save(); renderAlerts();
   showToast(`Alerta para ${sym} agregada`);
@@ -10291,10 +10393,11 @@ function renderAlerts(){
   const el=$('alertsList'); if(!el) return;
   const alerts=ST.alerts||[];
   if(!alerts.length){el.innerHTML='<div style="text-align:center;padding:16px;color:var(--tx3);font-size:11px">Sin alertas configuradas</div>';return;}
-  const all=[...ST.stocks,...ST.crypto];
+  const quote=alertQuotes(alerts);
   el.replaceChildren();
   alerts.forEach(a=>{
-    const asset=all.find(x=>x.sym===a.sym),status=priceStatusFor(asset);
+    const asset=quote(a),status=priceStatusFor(asset);
+    const unit=a.assetClass==='CEDEARs'?'ARS':'USD';
     const triggered=priceAlertHit(a,asset)===true;
     const condText=a.cond==='above'?'sube sobre':'baja de';
     const row=document.createElement('div');
@@ -10302,11 +10405,11 @@ function renderAlerts(){
     row.classList.toggle('reached',triggered);
     row.innerHTML='<i class="ti" aria-hidden="true"></i><div class="price-alert-text"><strong></strong><div></div><small></small></div><button type="button" class="btn-del" aria-label="Eliminar alerta"><i class="ti ti-x" aria-hidden="true"></i></button>';
     row.firstElementChild.classList.add(triggered?'ti-bell-ringing':'ti-clock');
-    row.querySelector('strong').textContent=[a.sym,condText,fmt(a.price),triggered?'¡ALCANZADO!':''].filter(Boolean).join(' ');
+    row.querySelector('strong').textContent=[a.sym,a.assetClass,condText,fmt(a.price),unit,triggered?'¡ALCANZADO!':''].filter(Boolean).join(' ');
     const note=row.querySelector('.price-alert-text div');
     note.textContent=a.note||'';note.hidden=!a.note;
     row.querySelector('small').textContent=asset?.cur>0
-      ? fmt(asset.cur)+' · '+QUOTE_STATUS_LABELS[status] : QUOTE_STATUS_LABELS.pending;
+      ? fmt(asset.cur)+' '+unit+' · '+QUOTE_STATUS_LABELS[status] : QUOTE_STATUS_LABELS.pending;
     row.querySelector('button').addEventListener('click',()=>removeAlert(a.id));
     el.appendChild(row);
   });
@@ -10320,17 +10423,17 @@ function priceAlertHit(alert,asset){
 
 function checkAlerts(){
   const alerts=ST.alerts||[];
-  const all=[...ST.stocks,...ST.crypto];
+  const quote=alertQuotes(alerts);
   let triggered=[];
   alerts.forEach(a=>{
-    const asset=all.find(x=>x.sym===a.sym);
+    const asset=quote(a);
     const hit=priceAlertHit(a,asset);
     if(hit===null)return;
     if(hit&&!a.triggered){a.triggered=true;triggered.push(a);}
     else if(!hit){a.triggered=false;}
   });
   if(triggered.length>0){
-    showToast(`🔔 Alerta: ${triggered.map(a=>a.sym).join(', ')} alcanzó objetivo`,'warn',5000);
+    showToast(`🔔 Alerta: ${triggered.map(a=>[a.sym,a.assetClass].filter(Boolean).join(' ')).join(', ')} alcanzó objetivo`,'warn',5000);
     renderAlerts();
   }
 }

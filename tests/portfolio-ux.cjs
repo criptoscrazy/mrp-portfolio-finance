@@ -10,7 +10,7 @@ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const baseline=process.env.MRP_UX_BASE;
 const previous=baseline&&execFileSync('git',['show',baseline+':index.html'],{cwd:root,encoding:'utf8'});
 const now=new Date().toISOString();
-const views=['dash','stocks','crypto','otros','liquidity','dca','risk','income','hist','evol','news','tv','trading','cfg'];
+const views=['dash','stocks','crypto','otros','liquidity','dca','risk','income','hist','evol','news','tv','trading','alerts','cfg'];
 
 (async()=>{
   const server=http.createServer((req,res)=>{
@@ -74,17 +74,26 @@ const views=['dash','stocks','crypto','otros','liquidity','dca','risk','income',
         const old=await open(width,origin+'/baseline');
         await old.evaluate(state=>{ST=state;renderAll();},JSON.parse(before));
         assert.equal(await financial(page),await financial(old),'All financial objects must match the published baseline');
-        for(const selector of ['#dHeroTotal','#dHeroPnl','#dHeroPnlPct','#dCap','#dPositions','#dClassPnlTb']){
+        assert.deepEqual(await page.locator('#dClassPnlTb tr:not(.class-total) td').allTextContents(),await old.locator('#dClassPnlTb tr td').allTextContents());
+        for(const selector of ['#dHeroTotal','#dHeroPnl','#dHeroPnlPct','#dCap','#dPositions']){
           assert.equal(await page.locator(selector).textContent(),await old.locator(selector).textContent(),selector+' displays the same figure(s)');
         }
-        const oldValues=await old.locator('#dashLiquidityTotals strong').allTextContents();
-        assert.equal(await page.locator('#dashInvested strong').textContent(),oldValues[0]);
-        assert.equal(await page.locator('#dashAvailable strong').textContent(),oldValues[3]);
+        for(const selector of ['#dashInvested strong','#dashAvailable strong','#dashLiquidityTotals strong']){
+          assert.deepEqual(await page.locator(selector).allTextContents(),await old.locator(selector).allTextContents(),selector);
+        }
         await old.context().close();
         console.log('OK: same input state, identical valuations, lot costs, history and reserves against '+baseline);
       }
       assert.equal(await page.locator('.portfolio-nav > :is(button,details)').count(),5);
-      assert.equal(await page.locator('.portfolio-nav [data-view]').count(),14);
+      assert.equal(await page.locator('.portfolio-nav [data-view]').count(),views.length);
+      assert.equal(await page.locator('.class-total td').nth(3).textContent(),await page.locator('#dHeroPnl').textContent());
+      const help=page.locator('#dashInvestmentIndicators .field-help');
+      await help.hover();
+      assert(await page.locator('#fieldExplanation').isVisible());
+      await page.keyboard.press('Escape');
+      await help.click();
+      assert(await page.locator('#fieldExplanation').isVisible());
+      await page.keyboard.press('Escape');
       assert.equal(await page.locator('.dash-summary > div').count(),4);
       assert(await page.locator('#dHeroTotal').isVisible());
       assert(!(await page.locator('#dashAllocation').isVisible()));
@@ -142,15 +151,37 @@ const views=['dash','stocks','crypto','otros','liquidity','dca','risk','income',
       await page.evaluate(()=>closeCEDLots());
       if(width!==320)await page.locator('#cedTb-table').screenshot({path:artifactPath('mrp-ux-ce-dear-'+width+'.png'),animations:'disabled'});
       assert.equal(await unchanged(),before,'Reading assets, reserves or lots does not change the portfolio');
+      await page.locator('#cedTb .alert-shortcut').click();
+      assert.equal(await page.inputValue('#alertSym'),'CED');
+      assert.equal(await page.inputValue('#alertClass'),'CEDEARs');
+      assert.equal(await page.textContent('#alertUnit'),'Precio (ARS)');
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      assert.equal(await unchanged(),before,'Opening an alert changes no holdings');
+      await page.fill('#alertPrice','105');
+      await page.click('#alertForm button');
+      assert.match(await page.textContent('#alertsList'),/ARS.*ALCANZADO/);
+      assert.equal(await page.evaluate(()=>{
+        ST.stocks[0].sym='CED';
+        checkAlerts();
+        return ST.alerts[0].triggered&&alertQuotes(ST.alerts)({sym:'CED'}).cur===70;
+      }),true,'Legacy USD and CEDEAR ARS thresholds use separate prices');
+      if(width!==320)await page.screenshot({path:artifactPath('mrp-ux-alerts-'+width+'.png'),animations:'disabled'});
       assert.equal(await page.evaluate(()=>{
         const account=liquidityAccounts().find(item=>item.currency==='USD');
         applyLiquidityMovement({liquidityId:account.liquidityId,type:'RETIRO',amountDecimal:'40',date:'2026-01-04'});
         return findLiquidity(account.liquidityId).balanceDecimal;
       }),'60','Existing reserves remain informational and do not block a permitted movement');
+      await page.evaluate(()=>showTab('dash'));
+      assert.match(await page.textContent('#dashInvestmentIndicators'),/Reserva asignada sin saldo disponible/);
+      await page.evaluate(()=>{
+        setLiquidityReserve(liquidityAccounts().find(a=>a.currency==='USD'),'0','0');
+        renderDash();
+      });
+      assert.match(await page.textContent('#dashInvestmentIndicators'),/Sin fondos asignados/);
       await page.context().close();
     }
     assert.deepEqual(errors,[]);
-    console.log('OK: five accesses, 14 routes, mobile asset actions, disclosures and read-only state at 1440, 390 and 320 px.');
+    console.log('OK: five accesses, 15 routes, totals, alerts, reserves, help and asset actions at 1440, 390 and 320 px.');
   }finally{
     if(browser)await browser.close();
     await new Promise(resolve=>server.close(resolve));

@@ -64,7 +64,7 @@ const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
     check((await page.locator('#detailGrid').textContent()).includes(inert),'Operation notes are shown as text');
     await page.evaluate(()=>{closeDetailModal();showTab('liquidity');});
     check((await page.locator('#liquidityTb').textContent()).includes(inert),'Liquidity custodian is shown as text');
-    await page.evaluate(()=>showTab('cfg'));
+    await page.evaluate(()=>showTab('alerts'));
     const alerts=page.locator('#alertsList');
     check((await alerts.textContent()).includes(inert+' '+longText),'Long alert text and special characters survive rendering');
     check(await alerts.locator('[data-audit-fixture], [onfocus]').count()===0,'Inert markup and empty event attributes are never DOM nodes');
@@ -77,9 +77,10 @@ const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
       await alerts.screenshot({path:artifactPath('mrp-integrity-alerts-'+width+'.png')});
       await page.evaluate(()=>showTab('dash'));
       check(await page.locator('#dHeroTotalSub').isVisible(),'Freshness warning remains visible at '+width);
-      await page.evaluate(()=>showTab('cfg'));
+      await page.evaluate(()=>showTab('alerts'));
     }
 
+    await page.evaluate(()=>showTab('cfg'));
     const downloading=page.waitForEvent('download');
     await page.getByRole('button',{name:/Exportar backup/}).click();
     const buffer=fs.readFileSync(await (await downloading).path());
