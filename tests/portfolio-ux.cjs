@@ -46,7 +46,7 @@ const views=['dash','stocks','crypto','otros','liquidity','dca','risk','income',
         purchaseCurrency:'ARS',feeStatus:'confirmed_zero',cclAtPurchaseDecimal:'100',cur:110,priceUpdatedAt:now});
       ST.otros=[position('VWRA','etf',{type:'etf',market:'LSE',priceSymbol:'VWRA.L',listingCurrency:'USD'}),ced,
         position('TOK','token',{type:'token',exchange:'Custodio tokenizado'}),
-        position('BON','bono',{type:'bono',nominal:1000,capUSD:900,buyPct:90,rate:5})];
+        position('BON','bono',{type:'bono',currency:'USD',nominal:1000,capUSD:900,openCost:900,buyPct:90,rate:5})];
       applyCedearSale(ced.positionId,{qty:5,price:100,comm:0,currency:'ARS',date:'2026-01-03',feeStatus:'confirmed_zero'});
       ST.cedearCurrentMepDecimal='100';ST.cedearCurrentMepUpdatedAt=now;ST.cedearCurrentMepSourceTimestamp=now;
       const cash=createLiquidityAccount({custodian:'Custodio USD',currency:'USD',balanceDecimal:'100',date:'2026-01-01'});

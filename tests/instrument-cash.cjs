@@ -19,7 +19,7 @@ const {chromium,browserExecutable}=require('./browser-runtime.cjs');
       return r.abort();
     });
     await page.goto(url);
-    assert.equal(await page.evaluate(()=>APP_RELEASE),'2026-12-20.5');
+    assert.equal(await page.evaluate(()=>APP_RELEASE),'2026-12-21.1');
     await page.evaluate(()=>{
       ST=emptyPortfolioState();
       const lot={sym:'NVOD',type:'cedeaar',broker:'Demo',name:'Novo',positionId:'pos_test',

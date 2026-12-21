@@ -10,7 +10,7 @@ const forceReader=process.env.MRP_FORCE_YAHOO_READER==='1';
 const publicUrl='https://criptoscrazy.github.io/mrp-portfolio-finance/';
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const expected=html.match(/<meta name="mrp-release" content="([^"]+)"/)[1];
-const providerHosts=new Set(['data-api.binance.vision','api.coingecko.com','min-api.cryptocompare.com',
+const providerHosts=new Set(['data-api.binance.vision','api.coingecko.com',
   'query1.finance.yahoo.com','query2.finance.yahoo.com','api.allorigins.win','r.jina.ai','dolarapi.com','dolarazo.com.ar']);
 
 (async()=>{

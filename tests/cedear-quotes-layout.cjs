@@ -27,6 +27,13 @@ vm.runInContext(outer.app+String.raw`
   check(immutable()===holdingsBefore&&ST.hist.length===0,'Quotes do not alter quantities, costs, IDs, broker or history');
   check(localStorage.getItem('mrp_last_local_change')==='2026-01-01T00:00:00Z','Automatic quote refresh does not change the portfolio edit date');
   check(JSON.parse(localStorage.getItem(SKEY)).otros[0].cur===16000,'Quote persists in the existing state');
+  for(const stamp of [null,new Date(Date.now()-5*86400000).toISOString()]){
+    ST.cedearCurrentMepUpdatedAt=ST.cedearCurrentMepSourceTimestamp=stamp;
+    const pendingReview=profitReviewData(portfolioSummary());
+    check(!pendingReview.weightReliable&&!pendingReview.rows.length&&pendingReview.pending===2,
+      'Fresh ARS quotes cannot compensate for missing or stale MEP timestamps');
+  }
+  ST.cedearCurrentMepUpdatedAt=ST.cedearCurrentMepSourceTimestamp=new Date().toISOString();
   let summary=portfolioSummary(),review=profitReviewData(summary);
   check(Math.abs(summary.totalUSD-275.39)<0.000001,'Dashboard uses the updated CEDEAR valuations');
   check(review.rows.some(row=>row.item.sym==='AAPL'&&row.gainHit&&row.partial),'Fresh Apple above 30% enters profit review using shared valuations');

@@ -72,7 +72,7 @@ No debe utilizarse un símbolo inventado como si fuera una cotización oficial.
 
 Cada combinación de activo y custodio es una posición independiente. `BTC · Binance` y `BTC · Exodus` conservan cantidades y precios promedio diferentes. Las operaciones posteriores se realizan desde los botones de su fila.
 
-Las cotizaciones se consultan primero mediante el par Spot `USDT` de Binance. Si el par no está disponible o el proveedor falla, la aplicación prueba CoinGecko y después CryptoCompare. La tabla muestra la fuente y la hora utilizada junto al precio.
+Las cotizaciones se consultan primero mediante el par Spot `USDT` de Binance. Si el par no está disponible o el proveedor falla, la aplicación prueba CoinGecko. La tabla muestra la fuente y la hora utilizada junto al precio.
 
 ## 5. Otros activos
 
@@ -101,7 +101,7 @@ Para una posición ETF antigua sin mercado o ISIN, abre el lápiz de esa fila y 
 
 Pulsa **Actualizar precios** en la cabecera.
 
-- Las criptomonedas se consultan mediante Binance Spot (`USDT`), con CoinGecko y CryptoCompare como respaldos.
+- Las criptomonedas se consultan mediante Binance Spot (`USDT`), con CoinGecko como respaldo.
 - Las acciones, ETFs, CEDEARs y acciones tokenizadas se consultan mediante Yahoo Finance y servicios de respaldo para resolver restricciones CORS. En ETFs, el símbolo consultado se deriva del ticker y mercado registrado o de un símbolo de precio validado. Los CEDEARs usan el sufijo `.BA` para obtener su cotización local en ARS.
 - La fuente y la hora de cada cotización se conservan con el activo y pueden consultarse en **Más información**.
 - La aplicación informa cuántos precios se actualizaron y cuántos quedaron sin datos.
@@ -391,7 +391,7 @@ Con conexión, la copia local abre automáticamente la URL pública. La versión
 - PostgreSQL/Supabase con RLS para sincronización.
 - Estado V3 centrado en posiciones y tabla `portfolio_data_v3` separada de V2. Los ETF conservan `ticker + mercado`, ISIN, moneda de listado y símbolo de cotización como metadatos compatibles.
 - Chart.js para gráficos.
-- Binance Spot, CoinGecko, CryptoCompare y Yahoo Finance para precios. DolarApi.com y CriptoYa para la referencia MEP.
+- Binance Spot, CoinGecko y Yahoo Finance para precios. DolarApi.com y CriptoYa para la referencia MEP.
 - TradingView para gráficos técnicos.
 
 ### Preparación para futuras conciliaciones de broker

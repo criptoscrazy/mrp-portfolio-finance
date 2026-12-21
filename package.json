@@ -1,7 +1,7 @@
 {
   "name": "mrp-portfolio-finance",
   "private": true,
-  "version": "2026.10.16-1",
+  "version": "2026.12.21-1",
   "scripts": { "test": "node tests/run.cjs" },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.10",
