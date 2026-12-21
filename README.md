@@ -89,13 +89,31 @@ Utiliza la categoría que represente realmente el instrumento. No registres una 
 
 Cada ETF se identifica internamente por **ticker + mercado de cotización** y, cuando está disponible, también por su **ISIN**. Así se evita mezclar dos listados del mismo fondo en mercados o monedas diferentes. El broker/custodio sigue formando parte de la posición: el mismo ETF en dos brokers son dos posiciones.
 
-1. En **Otros > ETFs**, escribe el ticker y pulsa **Buscar ETF** para completar nombre, mercado, moneda y símbolo de cotización cuando Yahoo Finance disponga de esos datos.
+1. En **Activos > ETFs**, escribe el ticker y pulsa **Buscar ETF** para completar nombre, mercado, moneda y símbolo de cotización cuando Yahoo Finance disponga de esos datos.
 2. Revisa el mercado antes de guardar. Para Londres, selecciona **LSE**: la aplicación resolverá el símbolo de Yahoo como `TICKER.L`.
 3. Añade el ISIN si lo conoces. Es una verificación adicional, no sustituye al mercado de cotización.
 4. Escribe la comisión sólo si la conoces; si se deja vacía, el historial muestra `N/D` para la comisión y el total de operación, en vez de presentar un cero que no fue confirmado.
 5. El TER no se completa automáticamente: es un dato del producto que debes verificar en la ficha oficial antes de introducirlo o modificarlo.
 
 Para una posición ETF antigua sin mercado o ISIN, abre el lápiz de esa fila y completa mercado, ISIN, símbolo Yahoo y moneda de listado antes de esperar una cotización automática. También puedes registrar allí la comisión de la compra inicial mientras la posición no tenga otras compras o ventas; se actualizan el mismo evento histórico y el coste medio sin duplicar la posición. La aplicación no adivina el mercado a partir del ticker, porque el mismo ticker puede corresponder a listados distintos.
+
+### ETF en EUR, GBP, GBp o ARS
+
+Registra el precio de compra por unidad y la comisión en **USD al ejecutar la operación**, aunque el ETF cotice en otra moneda. Usa el comprobante, no el cambio de hoy. Si no conoces el coste en USD, no introduzcas el importe extranjero como si fueran dólares.
+
+Para valorar la posición actual o resolver **Conversión pendiente**:
+
+1. Abre **Liquidez > Tipos de cambio · USD por unidad > Registrar cotización**.
+2. Selecciona EUR, GBP o ARS. Indica cuántos USD vale **una unidad** de esa moneda, la fuente y su fecha y hora. Guarda la cotización.
+3. Para **GBp** (peniques), elige **GBP** e introduce USD por libra. La aplicación divide entre 100: si 1 GBP vale 1,25 USD, una cotización de 200 GBp equivale a 2,50 USD por unidad.
+
+La referencia es manual y también se usa para los saldos de esa moneda. Si falta, no es válida o tiene más de 96 horas, la valoración queda pendiente (N/D). Actualizar el cambio no modifica el coste histórico. Sin una serie histórica de cambios no se calcula el riesgo dinámico en USD del ETF extranjero.
+
+### Bonos en ARS o USD
+
+En **Activos > Bonos**, elige la moneda del bono e introduce el nominal y la comisión en esa moneda. El precio se expresa como porcentaje del nominal. En **Capital / coste con gastos**, la primera cifra es el capital sin gastos y la segunda es el coste abierto con las comisiones registradas.
+
+Ejemplo: 100.000 ARS nominales al 50 % representan 50.000 ARS de capital. Con 500 ARS de comisión, el coste es 50.500 ARS, no USD. Si el historial no permite separar el capital de los gastos, el capital aparece como N/D. El coste no sustituye a la cotización de mercado.
 
 ## 6. Actualizar precios
 
@@ -305,6 +323,10 @@ No se recomienda crear commits automáticos sin contenido útil únicamente para
 Supabase no publica un umbral exacto ni garantiza que estas consultas técnicas impidan toda pausa. Si vuelve a ocurrir con la pauta diaria validada, revisar las ejecuciones y evaluar otra solución gratuita antes de añadir más actividad o privilegios. En GitHub, revisar las preferencias de notificación de fallos de Actions; el workflow muestra los errores, pero la recepción de emails depende de esas preferencias personales.
 
 ## 15. Privacidad y seguridad
+
+Los proveedores de precios y sus intermediarios reciben símbolos y consultas. TradingView recibe el símbolo. Para noticias, Supabase recibe el símbolo, nombre y clase del activo. La cartera se sincroniza con Supabase solo con sesión iniciada.
+
+Las consultas de precios pueden pasar por Yahoo Finance, Binance, CoinGecko y servicios intermediarios como AllOrigins y Jina Reader. Estos servicios pueden ver la dirección IP de la conexión incluso sin iniciar sesión.
 
 - El repositorio y el HTML son públicos.
 - La clave `anon` de Supabase es una clave pública de navegador; no debe confundirse con una clave `service_role`.

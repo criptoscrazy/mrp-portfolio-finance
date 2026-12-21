@@ -2318,7 +2318,10 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--tx4);op
         <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--br);padding:6px 0"><span style="color:var(--tx3)">Precios cripto</span><span>Binance Spot · respaldo CoinGecko</span></div>
         <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--br);padding:6px 0"><span style="color:var(--tx3)">Acciones / ETFs / CEDEARs</span><span>Yahoo Finance · BYMA (.BA)</span></div>
         <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--br);padding:6px 0"><span style="color:var(--tx3)">Almacenamiento</span><span>localStorage (local)</span></div>
-        <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--br);padding:6px 0"><span style="color:var(--tx3)">Datos enviados al exterior</span><span style="color:var(--cg2)">Ninguno</span></div>
+        <div style="border-bottom:1px solid var(--br);padding:6px 0;line-height:1.5">
+          <span style="color:var(--tx3)" data-text="cfgDataSent">Datos enviados al exterior</span>
+          <div data-text="cfgExternalData">Los proveedores de precios y sus intermediarios reciben símbolos y consultas. TradingView recibe el símbolo. Para noticias, Supabase recibe el símbolo, nombre y clase del activo. La cartera se sincroniza con Supabase solo con sesión iniciada.</div>
+        </div>
         <div style="display:flex;justify-content:space-between;padding:6px 0"><span style="color:var(--tx3)">Próxima entrega</span><span>CEDEARs · ETFs · Alertas · S&P comparador</span></div>
       </div>
       <div style="margin-top:16px;padding:12px;background:var(--bg3);border-radius:10px;border:1px solid var(--br);font-size:10px;color:var(--tx3);line-height:1.7">
@@ -9305,7 +9308,8 @@ const I18N = {
     cfgAboutSub: 'Información técnica de la aplicación',
     cfgVersion: 'Versión', cfgCryptoPrices: 'Precios cripto',
     cfgStockPrices: 'Precios acciones', cfgStorage: 'Almacenamiento',
-    cfgDataSent: 'Datos enviados al exterior', cfgNone: 'Ninguno',
+    cfgDataSent: 'Datos enviados al exterior',
+    cfgExternalData: 'Los proveedores de precios y sus intermediarios reciben símbolos y consultas. TradingView recibe el símbolo. Para noticias, Supabase recibe el símbolo, nombre y clase del activo. La cartera se sincroniza con Supabase solo con sesión iniciada.',
     cfgNextRelease: 'Próxima entrega',
     cfgDisclaimer: '⚠️ Esta app es una herramienta de seguimiento personal. No constituye asesoramiento financiero. Siempre consultá con un profesional antes de tomar decisiones de inversión.',
     // TRADINGVIEW
@@ -9509,7 +9513,8 @@ const I18N = {
     cfgAboutSub: 'Technical information',
     cfgVersion: 'Version', cfgCryptoPrices: 'Crypto prices',
     cfgStockPrices: 'Stock prices', cfgStorage: 'Storage',
-    cfgDataSent: 'Data sent externally', cfgNone: 'None',
+    cfgDataSent: 'Data sent externally',
+    cfgExternalData: 'Price providers and their intermediaries receive symbols and queries. TradingView receives the symbol. For news, Supabase receives the asset symbol, name and class. Your portfolio syncs with Supabase only when you are signed in.',
     cfgNextRelease: 'Next release',
     cfgDisclaimer: '⚠️ This app is a personal tracking tool. It does not constitute financial advice. Always consult a professional before making investment decisions.',
     // TRADINGVIEW
